@@ -26,10 +26,9 @@
             ],
             estilos: ["Clássico Tradicional", "Pop Internacional Acústico", "Trilhas Sonoras de Filmes", "Música Sacra & Religiosa", "MPB Orquestrada"],
             playlist: [
-                { titulo: "A Thousand Years", artista: "Christina Perri (Arranjo Bravo)", tempo: "4:45" },
-                { titulo: "Canon in D", artista: "Johann Pachelbel", tempo: "5:20" },
-                { titulo: "Viva La Vida", artista: "Coldplay (Cordas & Piano)", tempo: "4:02" },
-                { titulo: "She", artista: "Elvis Costello", tempo: "3:30" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/18135207304270197/", rotulo: "Destaques no Instagram" },
+                { titulo: "If I Ain't Got You", tipo: "youtube", url: "https://www.youtube.com/watch?v=XpkNdDeai5s", rotulo: "Gravação ao vivo" },
+                { titulo: "Forever", tipo: "youtube", url: "https://www.youtube.com/watch?v=TfT9vkEUsJw", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1200&q=80"
         },
@@ -56,10 +55,9 @@
             ],
             estilos: ["Música Erudita / Barroca / Romântica", "Clássicos Universais", "Música Sacra Tradicional", "Arranjos Clássicos de Rock Suave"],
             playlist: [
-                { titulo: "Marcha Nupcial", artista: "Mendelssohn / Wagner", tempo: "3:40" },
-                { titulo: "As Quatro Estações - Primavera", artista: "Antonio Vivaldi", tempo: "3:35" },
-                { titulo: "Gabriel's Oboe", artista: "Ennio Morricone", tempo: "3:10" },
-                { titulo: "Yellow", artista: "Coldplay (Arranjo Quarteto)", tempo: "4:15" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/bravo_tatui/", rotulo: "Destaques no Instagram" },
+                { titulo: "BravoClassic", tipo: "youtube", url: "https://www.youtube.com/watch?v=epcryT_9A5M", rotulo: "Gravação ao vivo" },
+                { titulo: "Hallelujah", tipo: "youtube", url: "https://youtu.be/9RB5nHngf3o", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1200&q=80"
         },
@@ -70,15 +68,15 @@
             prefixo: "Bravo",
             cor: "#F7B345",
             badge: "GRANDIOSIDADE SOLENE & CLARINS",
-            subtitulo: "Voz, violino, violoncelo, piano elétrico, dois clarins triunfais e percussão",
+            subtitulo: "Cantor(a), violino, violoncelo, piano elétrico, dois clarins (triunfais) e percussão",
             descricao: "Concebida para ser verdadeiramente inesquecível. A formação Bravo Gold une a emoção arrebatadora da voz ao calor das cordas e do piano, culminando no anúncio régio dos clarins triunfais com estandartes e na pulsação solene da percussão. Ideal para noivos e anfitriões que desejam impacto visual e sonoro de cinema no momento de maior ápice da celebração.",
             instrumentos: [
-                { nome: "Voz Solista", desc: "Interpretação emocionante e lirismo vocal" },
-                { nome: "2 Clarins Triunfais", desc: "Anúncio heráldico da entrada da noiva" },
+                { nome: "Cantor(a)", desc: "Interpretação emocionante e lirismo vocal" },
                 { nome: "Violino", desc: "Melodia aveludada e solos virtuosos" },
                 { nome: "Violoncelo", desc: "Base nobre e ressonância emocional" },
                 { nome: "Piano Elétrico", desc: "Harmonia encorpada e dinâmica orquestral" },
-                { nome: "Percussão Sinfônica", desc: "Clímax rítmico, pratos e tímpanos" }
+                { nome: "2 Clarins Triunfais", desc: "Anúncio heráldico da entrada da noiva" },
+                { nome: "Percussão", desc: "Clímax rítmico, pratos e tímpanos" }
             ],
             ocasioes: [
                 { titulo: "Cortejo Nupcial de Grande Porte", desc: "Anúncio triunfal que arrepia todos os convidados" },
@@ -88,10 +86,10 @@
             ],
             estilos: ["Temas Épicos de Cinema", "Música Sacra e Grandes Hinos", "Árias e Canções Solenes", "Pop Lírico (estilo Bocelli & Dion)"],
             playlist: [
-                { titulo: "Clarins de Claridade & Marcha Nupcial", artista: "Tradicional / Bravo Tatuí", tempo: "4:10" },
-                { titulo: "Hallelujah", artista: "Leonard Cohen (Voz & Orquestra)", tempo: "4:30" },
-                { titulo: "The Prayer", artista: "Andrea Bocelli & Céline Dion", tempo: "4:25" },
-                { titulo: "Con Te Partirò", artista: "Francesco Sartori", tempo: "4:00" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/17963013034881477/", rotulo: "Destaques no Instagram" },
+                { titulo: "Can't Help Falling in Love", tipo: "youtube", url: "https://www.youtube.com/watch?v=ZughbhsROz8", rotulo: "Gravação ao vivo" },
+                { titulo: "Clarinada + Marcha Nupcial", tipo: "youtube", url: "https://www.youtube.com/watch?v=D0Djxcl6I7A", rotulo: "Gravação ao vivo" },
+                { titulo: "Anunciação", tipo: "youtube", url: "https://www.youtube.com/watch?v=T_sxnhW6MuM", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80"
         },
@@ -117,10 +115,9 @@
             ],
             estilos: ["Pop Romântico Contemporâneo", "Trilhas Sonoras Disney & Cinema", "MPB Sofisticada", "Clássicos Românticos"],
             playlist: [
-                { titulo: "Perfect", artista: "Ed Sheeran", tempo: "4:20" },
-                { titulo: "All of Me", artista: "John Legend", tempo: "4:30" },
-                { titulo: "Beauty and the Beast", artista: "Alan Menken", tempo: "3:50" },
-                { titulo: "Como É Grande o Meu Amor Por Você", artista: "Roberto Carlos", tempo: "3:40" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/17907511661153022/", rotulo: "Destaques no Instagram" },
+                { titulo: "Stand by me", tipo: "youtube", url: "https://www.youtube.com/watch?v=55-yZMkQNLM", rotulo: "Gravação ao vivo" },
+                { titulo: "Marcha Nupcial + A Thousand Years", tipo: "youtube", url: "https://www.youtube.com/results?search_query=Bravo+Tatui+Marcha+Nupcial+A+Thousand+Years", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1520523839898-50712825e617?auto=format&fit=crop&w=1200&q=80"
         },
@@ -131,7 +128,7 @@
             prefixo: "Bravo",
             cor: "#6CCAD5",
             badge: "ORQUESTRAÇÃO COMPACTA & METAIS",
-            subtitulo: "Quarteto de cordas, piano, percussão e dois trompetes",
+            subtitulo: "Quarteto de cordas, piano, percussão e 2 trompetes",
             descricao: "A potência e o brilho orquestral condensados com maestria. Ao somar o quarteto de cordas completo à força expansiva dos trompetes, do piano e da percussão rítmica, o Bravo Master cria um espetáculo capaz de preencher igrejas monumentais e salões imponentes com energia triunfante e emoção ininterrupta.",
             instrumentos: [
                 { nome: "Quarteto de Cordas", desc: "2 violinos, viola e violoncelo para textura clássica" },
@@ -147,10 +144,9 @@
             ],
             estilos: ["Trilhas Cinematográficas de Hollywood", "Música Sinfônica Festiva", "Arranjos Clássicos de Rock", "Hinos e Grandes Temas"],
             playlist: [
-                { titulo: "Conquest of Paradise", artista: "Vangelis", tempo: "4:48" },
-                { titulo: "Pompa e Circunstância", artista: "Edward Elgar", tempo: "4:00" },
-                { titulo: "Stand by Me (Sinfônico)", artista: "Ben E. King", tempo: "3:45" },
-                { titulo: "Cinema Paradiso", artista: "Ennio Morricone", tempo: "3:30" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/17949787873596039/", rotulo: "Destaques no Instagram" },
+                { titulo: "Estou Apaixonado (personalizado)", tipo: "youtube", url: "https://www.youtube.com/watch?v=rcIf6LnKzd8", rotulo: "Gravação ao vivo" },
+                { titulo: "Photograph", tipo: "youtube", url: "https://www.youtube.com/watch?v=NLTKIcuaTKM", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80"
         },
@@ -175,10 +171,10 @@
             ],
             estilos: ["Bossa Nova & MPB Acústica", "Baladas Românticas Internacionais", "Clássicos Franceses & Jazz Suave", "Temas Românticos"],
             playlist: [
-                { titulo: "La Vie En Rose", artista: "Édith Piaf", tempo: "3:15" },
-                { titulo: "Garota de Ipanema", artista: "Tom Jobim", tempo: "3:30" },
-                { titulo: "Photograph", artista: "Ed Sheeran", tempo: "4:15" },
-                { titulo: "Pela Luz dos Olhos Teus", artista: "Vinicius de Moraes", tempo: "3:00" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/18042897037372130/", rotulo: "Destaques no Instagram" },
+                { titulo: "Photograph", tipo: "youtube", url: "https://www.youtube.com/watch?v=JcuvAa4eH9I", rotulo: "Gravação ao vivo" },
+                { titulo: "Logo Eu (Jorge & Mateus)", tipo: "youtube", url: "https://www.youtube.com/watch?v=DDsPTENUZTA", rotulo: "Gravação ao vivo" },
+                { titulo: "Game of Thrones", tipo: "youtube", url: "https://www.youtube.com/watch?v=peeDFtSbPJw", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1445375011782-238468d778a0?auto=format&fit=crop&w=1200&q=80"
         },
@@ -205,10 +201,10 @@
             ],
             estilos: ["Pop Internacional Contemporâneo", "Gospel & Louvor Emocionante", "MPB e Músicas Nacionais", "Baladas Românticas"],
             playlist: [
-                { titulo: "De Janeiro a Janeiro", artista: "Roberta Campos", tempo: "3:10" },
-                { titulo: "Shallow", artista: "Lady Gaga & Bradley Cooper", tempo: "3:35" },
-                { titulo: "Oceanos", artista: "Hillsong (Arranjo Bravo)", tempo: "5:00" },
-                { titulo: "Somewhere Over the Rainbow", artista: "H. Arlen", tempo: "3:30" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/18041289349405753/", rotulo: "Destaques no Instagram" },
+                { titulo: "Viva La Vida", tipo: "youtube", url: "https://www.youtube.com/watch?v=X2cKXRtgNso", rotulo: "Gravação ao vivo" },
+                { titulo: "Just The Way You Are", tipo: "youtube", url: "https://youtu.be/ZL8Pnc2F_SE", rotulo: "Gravação ao vivo" },
+                { titulo: "Photograph", tipo: "youtube", url: "https://youtu.be/MpMjZqcTaAk", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=1200&q=80"
         },
@@ -219,7 +215,7 @@
             prefixo: "Bravo",
             cor: "#14B8A6",
             badge: "SOLISTA VIRTUOSO & PLAYBACK",
-            subtitulo: "Apenas um instrumento acompanhado por playback profissional",
+            subtitulo: "Apenas um instrumento acompanhado por playback",
             descricao: "O virtuosismo e a expressividade de um músico de elite, amparado por arranjos gravados em estúdio profissional. Garante a imponência de uma banda completa com a discrição espacial e orçamentária de um único instrumentista. Perfeito para entradas pontuais ou recepções descontraídas.",
             instrumentos: [
                 { nome: "Instrumento Solista", desc: "Escolha entre Saxofone, Violino, Violoncelo ou Piano" },
@@ -233,10 +229,9 @@
             ],
             estilos: ["Smooth Jazz & Sax Lounge", "Violino Pop Eletrônico ou Clássico", "Baladas Românticas", "Bossa Nova Moderna"],
             playlist: [
-                { titulo: "Careless Whisper (Sax Solo)", artista: "George Michael", tempo: "4:00" },
-                { titulo: "Isn't She Lovely", artista: "Stevie Wonder", tempo: "3:20" },
-                { titulo: "Czardas (Violino Solo)", artista: "Vittorio Monti", tempo: "3:40" },
-                { titulo: "Fly Me to the Moon", artista: "Frank Sinatra", tempo: "2:50" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/18087785623311334/", rotulo: "Destaques no Instagram" },
+                { titulo: "Sugar", tipo: "youtube", url: "https://youtu.be/s8TqIaq-vBM", rotulo: "Gravação ao vivo" },
+                { titulo: "Forever Yours", tipo: "youtube", url: "https://youtu.be/FthUlz0oPc4", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1525994886773-080587e161c2?auto=format&fit=crop&w=1200&q=80"
         },
@@ -250,9 +245,9 @@
             subtitulo: "Piano elétrico, violino, dois trompetes e percussão",
             descricao: "Uma injeção de entusiasmo, clareza e vigor sonoro. A combinação audaciosa de dois trompetes com o violino e uma forte base rítmica de piano e percussão produz uma atmosfera radiante, ideal para casamentos e formaturas repletas de alegria e momentos de êxtase coletivo.",
             instrumentos: [
-                { nome: "2 Trompetes", desc: "Fanfarras triunfais e linhas melódicas brilhantes" },
-                { nome: "Violino", desc: "Contrapontos expressivos e textura clássica" },
                 { nome: "Piano Elétrico", desc: "Harmonia encorpada e ritmo" },
+                { nome: "Violino", desc: "Contrapontos expressivos e textura clássica" },
+                { nome: "2 Trompetes", desc: "Fanfarras triunfais e linhas melódicas brilhantes" },
                 { nome: "Percussão Dinâmica", desc: "Condução rítmica envolvente" }
             ],
             ocasioes: [
@@ -263,10 +258,10 @@
             ],
             estilos: ["Pop Festivo Revisitado", "Marchas Triunfais Clássicas", "Trilhas de Cinema", "Soul & Funk Instrumental"],
             playlist: [
-                { titulo: "Trumpet Voluntary", artista: "Jeremiah Clarke", tempo: "2:50" },
-                { titulo: "Happy", artista: "Pharrell Williams", tempo: "3:40" },
-                { titulo: "Can't Take My Eyes Off You", artista: "Frankie Valli", tempo: "3:30" },
-                { titulo: "Don't Stop Believin'", artista: "Journey", tempo: "4:10" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/18045876190702061/", rotulo: "Destaques no Instagram" },
+                { titulo: "A Bela e a Fera", tipo: "youtube", url: "https://www.youtube.com/watch?v=DlIRtbsjS1Q", rotulo: "Gravação ao vivo" },
+                { titulo: "Clarinada + Marcha Nupcial", tipo: "youtube", url: "https://www.youtube.com/watch?v=T9eQZplcFYo", rotulo: "Gravação ao vivo" },
+                { titulo: "Clarinada + Marcha Nupcial + A Melhor Parte de Mim", tipo: "youtube", url: "https://www.youtube.com/watch?v=T9eQZplcFYo", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1200&q=80"
         },
@@ -277,14 +272,15 @@
             prefixo: "Bravo",
             cor: "#C27848",
             badge: "RÚSTICO, AFETIVO & AMADEIRADO",
-            subtitulo: "Acordeon, ukulelê, gaita, violão, contrabaixo e cajon",
+            subtitulo: "Acordeon, ukelê, gaita, violão, contrabaixo e cajon",
             descricao: "Aconchegante, nostálgico e transbordando poesia orgânica. O Bravo Folk transporta seus convidados para a atmosfera bucólica de um entardecer no campo, unindo o fole comovente do acordeon, os timbres dedilhados de violão e ukulelê, e o balanço do cajon e contrabaixo.",
             instrumentos: [
                 { nome: "Acordeon", desc: "Fole emotivo, calor regional e harmonia" },
-                { nome: "Violão Folk & Ukulelê", desc: "Dedilhado rítmico e texturas ensolaradas" },
-                { nome: "Gaita de Boca", desc: "Solos nostálgicos e estilo country-folk" },
+                { nome: "Ukelê", desc: "Leveza, brilho acústico e atmosfera solar" },
+                { nome: "Gaita", desc: "Solos nostálgicos e estilo country-folk" },
+                { nome: "Violão", desc: "Dedilhado rítmico e texturas orgânicas" },
                 { nome: "Contrabaixo", desc: "Graves acústicos quentes e redondos" },
-                { nome: "Cajon / Percussão Orgânica", desc: "Batida acústica suave e despretensiosa" }
+                { nome: "Cajon", desc: "Batida acústica percussiva e despretensiosa" }
             ],
             ocasioes: [
                 { titulo: "Casamentos no Campo & Fazendas", desc: "Total sinergia com feno, luzes de gambiarra e verde" },
@@ -294,10 +290,7 @@
             ],
             estilos: ["Indie Folk Internacional", "Country & Bluegrass Acústico", "MPB Raiz & Regional Sofisticada", "Baladas Acústicas"],
             playlist: [
-                { titulo: "Ho Hey", artista: "The Lumineers", tempo: "3:00" },
-                { titulo: "Home", artista: "Edward Sharpe & The Magnetic Zeros", tempo: "4:15" },
-                { titulo: "Anunciação", artista: "Alceu Valença (Arranjo Folk)", tempo: "3:40" },
-                { titulo: "I Will Wait", artista: "Mumford & Sons", tempo: "4:05" }
+                { titulo: "Marcha Nupcial + Trevo", tipo: "youtube", url: "https://youtu.be/SUYLcOY-C44", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1200&q=80"
         },
@@ -308,14 +301,14 @@
             prefixo: "Bravo",
             cor: "#F43F5E",
             badge: "FORMAÇÃO COMPLETA & CLÁSSICA",
-            subtitulo: "Voz, quarteto de cordas, piano elétrico, percussão e dois clarins",
+            subtitulo: "Cantor(a), quarteto de cordas, piano elétrico, percussão e 2 clarins",
             descricao: "O termo clássico italiano 'Tutti' traduz a reunião de todas as forças instrumentais em conjunto. Esta formação integra o quarteto de cordas, piano, percussão, voz e clarins heráldicos, criando a mais rica paleta sonora disponível para celebrações que não admitem concessões em requinte e plenitude.",
             instrumentos: [
-                { nome: "Voz Solista", desc: "Interpretação lírica sublime" },
+                { nome: "Cantor(a)", desc: "Interpretação e lirismo vocal sublime" },
                 { nome: "Quarteto de Cordas", desc: "2 violinos, viola e violoncelo em harmonia pura" },
-                { nome: "2 Clarins Triunfais", desc: "Anúncios solenes de abertura" },
                 { nome: "Piano Elétrico", desc: "Amarração harmônica densa e rica" },
-                { nome: "Percussão Sinfônica", desc: "Dinâmicas dramáticas e grandiosas" }
+                { nome: "Percussão Sinfônica", desc: "Dinâmicas dramáticas e grandiosas" },
+                { nome: "2 Clarins Triunfais", desc: "Anúncios solenes de abertura e clarinada régia" }
             ],
             ocasioes: [
                 { titulo: "Grandes Casamentos Tradicionais", desc: "Cerimônias completas com cortejos amplos" },
@@ -325,10 +318,11 @@
             ],
             estilos: ["Música Erudita Tradicional", "Árias Célebres de Ópera", "Música Sacra de Concerto", "Grandes Baladas Clássicas"],
             playlist: [
-                { titulo: "Nessun Dorma", artista: "Giacomo Puccini", tempo: "3:45" },
-                { titulo: "Ave Maria", artista: "Franz Schubert", tempo: "4:10" },
-                { titulo: "My Way", artista: "Frank Sinatra (Arranjo Orquestral)", tempo: "4:30" },
-                { titulo: "Amazing Grace", artista: "Tradicional", tempo: "3:50" }
+                { titulo: "Stories — Instagram", tipo: "instagram", url: "https://www.instagram.com/stories/highlights/17942520965068268/", rotulo: "Destaques no Instagram" },
+                { titulo: "Photograph", tipo: "youtube", url: "https://youtu.be/v1Nd4UKatXk", rotulo: "Gravação ao vivo" },
+                { titulo: "Pai Nosso", tipo: "youtube", url: "https://www.youtube.com/watch?v=LpHHbNSQQe0", rotulo: "Gravação ao vivo" },
+                { titulo: "Hey Soul Sister", tipo: "youtube", url: "https://youtu.be/vk5G6c5v5ng", rotulo: "Gravação ao vivo" },
+                { titulo: "Piratas do Caribe", tipo: "youtube", url: "https://youtu.be/PqjaUHorqGQ", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1200&q=80"
         },
@@ -339,14 +333,14 @@
             prefixo: "Bravo",
             cor: "#AE7257",
             badge: "BANDA ACÚSTICA CONTEMPORÂNEA",
-            subtitulo: "Voz, piano elétrico, violino, contrabaixo e bateria",
+            subtitulo: "Cantor, piano elétrico, violino, contrabaixo e bateria",
             descricao: "O vigor contagiante de uma banda moderna suavizado pelo requinte erudito do violino. O Bravo Acustic transita com elegância ímpar entre baladas de amor emocionantes na cerimônia e uma recepção descontraída, sofisticada e cheia de balanço.",
             instrumentos: [
-                { nome: "Voz Solista", desc: "Vocal cativante e versátil" },
-                { nome: "Violino", desc: "O toque orquestral e nobre" },
+                { nome: "Cantor", desc: "Vocal cativante, versátil e expressivo" },
                 { nome: "Piano Elétrico", desc: "Harmonias ricas e solos modernos" },
+                { nome: "Violino", desc: "O toque orquestral e nobre" },
                 { nome: "Contrabaixo", desc: "Groove e peso rítmico encorpado" },
-                { nome: "Bateria / Percussão", desc: "Pulso e dinâmica para cada andamento" }
+                { nome: "Bateria", desc: "Pulso e dinâmica para cada andamento" }
             ],
             ocasioes: [
                 { titulo: "Recepções de Casamento & Jantares", desc: "Trilha sonora moderna e vibrante durante a festa" },
@@ -356,10 +350,8 @@
             ],
             estilos: ["Pop Rock Acústico", "Soul & R&B Romântico", "MPB Contemporânea", "Hits Internacionais Revisitados"],
             playlist: [
-                { titulo: "Thinking Out Loud", artista: "Ed Sheeran", tempo: "4:40" },
-                { titulo: "Valerie", artista: "Amy Winehouse", tempo: "3:30" },
-                { titulo: "Trevo (Tu)", artista: "Anavitória", tempo: "3:25" },
-                { titulo: "Just The Way You Are", artista: "Bruno Mars", tempo: "3:40" }
+                { titulo: "Just The Way You Are", tipo: "youtube", url: "https://youtu.be/b1j3EuMxsAg", rotulo: "Gravação ao vivo" },
+                { titulo: "Viva La Vida", tipo: "youtube", url: "https://www.youtube.com/watch?v=XPgEPA0Vh4o", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80"
         },
@@ -370,11 +362,12 @@
             prefixo: "Bravo",
             cor: "#F9975E",
             badge: "JAZZ CLUB & BOSSA NOVA",
-            subtitulo: "Voz, violino, violoncelo, guitarra, piano elétrico, dois trompetes e percussão",
+            subtitulo: "Cantora, violino, violoncelo, guitarra, piano elétrico, dois trompetes e percussão",
             descricao: "O ápice do charme cosmopolita e da elegância despretensiosa. Inspirado nos clubes de jazz lendários de Nova York e na sofisticação da Bossa Nova carioca, o Bravo Jazz une naipes nobres de cordas e trompetes ao balanço da guitarra semi-acústica e da voz aveludada.",
             instrumentos: [
-                { nome: "Voz Jazz", desc: "Timbre aveludado e interpretação intimista" },
-                { nome: "Violino & Violoncelo", desc: "Arranjos cinematográficos de cordas jazzísticas" },
+                { nome: "Cantora", desc: "Timbre aveludado e interpretação intimista" },
+                { nome: "Violino", desc: "Melodias refinadas e frases líricas de cordas" },
+                { nome: "Violoncelo", desc: "Contrapontos aveludados e riqueza acústica" },
                 { nome: "Guitarra Semi-Acústica", desc: "Acordes refinados e fraseados limpos" },
                 { nome: "Piano Elétrico", desc: "Harmonias complexas e improvisos de bom gosto" },
                 { nome: "2 Trompetes com Surdina", desc: "Timbre clássico vintage e intervenções brilhantes" },
@@ -388,10 +381,8 @@
             ],
             estilos: ["Standard Jazz & Swing", "Bossa Nova Autêntica", "Blues Suave & Vintage Soul", "Releituras Jazzísticas de Músicas Pop"],
             playlist: [
-                { titulo: "Cheek to Cheek", artista: "Ella Fitzgerald & Louis Armstrong", tempo: "3:50" },
-                { titulo: "Autumn Leaves", artista: "Miles Davis / Nat King Cole", tempo: "4:10" },
-                { titulo: "Wave", artista: "Tom Jobim", tempo: "3:30" },
-                { titulo: "What a Wonderful World", artista: "Louis Armstrong", tempo: "3:20" }
+                { titulo: "A Thousand Years", tipo: "youtube", url: "https://youtu.be/-ln52psiAnc", rotulo: "Gravação ao vivo" },
+                { titulo: "Beautiful Day", tipo: "youtube", url: "https://youtu.be/WDHig4lfLnw", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=1200&q=80"
         },
@@ -402,7 +393,7 @@
             prefixo: "Bravo",
             cor: "#F5D696",
             badge: "ORQUESTRA SINFÔNICA COMPLETA",
-            subtitulo: "Orquestra sinfônica completa sob regência de Maestro",
+            subtitulo: "Orquestra sinfônica completa",
             descricao: "A experiência máxima e definitiva da arte musical humana. Dezenas de músicos sinfônicos reunidos sob a batuta atenta do Maestro, unindo naipes completos de cordas, madeiras, metais brilhantes, percussão orquestral e tímpanos. Cada acorde ecoa com magnitude arrebatadora, transformando sua cerimônia em um marco lendário.",
             instrumentos: [
                 { nome: "Naipe de Cordas Completo", desc: "Violinos I e II, Violas, Violoncelos e Contrabaixos" },
@@ -420,10 +411,9 @@
             ],
             estilos: ["Repertório Sinfônico Completo", "Grandes Trilhas Épicas de Cinema", "Óperas e Poemas Sinfônicos", "Clássicos Universais"],
             playlist: [
-                { titulo: "O Fortuna (Carmina Burana)", artista: "Carl Orff", tempo: "3:20" },
-                { titulo: "Bolero", artista: "Maurice Ravel", tempo: "5:00" },
-                { titulo: "Jurassic Park Theme", artista: "John Williams", tempo: "4:30" },
-                { titulo: "Intermezzo (Cavalleria Rusticana)", artista: "Pietro Mascagni", tempo: "3:40" }
+                { titulo: "Nessun Dorma", tipo: "youtube", url: "https://www.youtube.com/watch?v=A53vrjDd9gk", rotulo: "Gravação ao vivo" },
+                { titulo: "Game Of Thrones", tipo: "youtube", url: "https://youtu.be/0c7akWvuI04", rotulo: "Gravação ao vivo" },
+                { titulo: "Star Wars", tipo: "youtube", url: "https://www.youtube.com/watch?v=Uc9C027j_O8", rotulo: "Gravação ao vivo" }
             ],
             imagem: "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=1200&q=80"
         },
@@ -434,12 +424,13 @@
             prefixo: "Bravo",
             cor: "#818CF8",
             badge: "LIVE SHOW ELETRÔNICO",
-            subtitulo: "Trio Bravo Electro (Violino Elétrico, Live DJ & Percussão / Sax)",
+            subtitulo: "Dois violinos e violoncelo eletrônicos com base mixada (Opção com cantor)",
             descricao: "O encontro eletrizante do virtuosismo acústico com a pulsação frenética das pistas mundiais. Munidos de violino com iluminação LED interna, sintetizadores, live beats e saxofone ou percussão ao vivo, o Trio Bravo Electro explode de energia para incendiar a abertura de pista da sua festa.",
             instrumentos: [
-                { nome: "Violino Elétrico LED", desc: "Solos incendiários com efeitos e visual futurista" },
-                { nome: "Live DJ & Sintetizadores", desc: "Beats eletrônicos, transições fluidas e synths" },
-                { nome: "Saxofone ou Percussão Eletrônica", desc: "Swing ao vivo e interação direta na pista de dança" }
+                { nome: "Dois Violinos Eletrônicos", desc: "Execução virtuosa de clássicos e hits com roupagem moderna" },
+                { nome: "Violoncelo Eletrônico", desc: "Graves encorpados e imponência acústica orquestral eletrificada" },
+                { nome: "Base Eletrônica & Músicas Mixadas", desc: "Produção musical exclusiva mixada para o espetáculo proposto" },
+                { nome: "Cantor Solista", desc: "Opcional — Trio Bravo Electro com cantor" }
             ],
             ocasioes: [
                 { titulo: "Abertura de Pista de Dança", desc: "Momento de transição bombástica após o cortejo" },
@@ -449,10 +440,9 @@
             ],
             estilos: ["Melodic House & Deep House", "Pop Eletrônico & Dance Internacional", "Violin EDM / Festival Hits", "Remixes Eletrônicos Exclusivos"],
             playlist: [
-                { titulo: "Titanium (Violin Live Remix)", artista: "David Guetta & Sia", tempo: "3:40" },
-                { titulo: "Wake Me Up", artista: "Avicii", tempo: "4:00" },
-                { titulo: "Levels", artista: "Avicii", tempo: "3:20" },
-                { titulo: "Rather Be (Live)", artista: "Clean Bandit", tempo: "3:45" }
+                { titulo: "Canal Bravo Electro no YouTube", tipo: "youtube", url: "https://www.youtube.com/channel/UCCiskyVo97Xunl1OxVRTG2g", rotulo: "Canal Oficial no YouTube" },
+                { titulo: "Bravo Electro no Instagram", tipo: "instagram", url: "https://www.instagram.com/bravo_electro/", rotulo: "@bravo_electro" },
+                { titulo: "Bravo Electro no Facebook", tipo: "facebook", url: "https://www.facebook.com/search/top?q=bravo%20electro", rotulo: "Página no Facebook" }
             ],
             imagem: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80"
         },
@@ -785,31 +775,53 @@
                 `).join("");
             }
 
-            // Atualizar Playlist de Demonstração
+            // Atualizar Vídeos e Demonstração de Repertório
             const playlistContainer = document.getElementById("playlistContainer");
             if (playlistContainer) {
-                playlistContainer.innerHTML = dados.playlist.map((musica) => `
-                    <div class="playlist-track" onclick="window.toggleTrackPlay(this)">
-                        <div class="track-left">
-                            <button type="button" class="btn-play-sim" title="Ouvir demonstração">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                </svg>
-                            </button>
-                            <div class="track-names">
-                                <span class="track-title">${musica.titulo}</span>
-                                <span class="track-artist">${musica.artista}</span>
-                            </div>
-                        </div>
-                        <div class="track-wave">
-                            <span class="wave-bar"></span>
-                            <span class="wave-bar"></span>
-                            <span class="wave-bar"></span>
-                            <span class="wave-bar"></span>
-                        </div>
-                        <span class="track-time">${musica.tempo}</span>
-                    </div>
-                `).join("");
+                if (dados.playlist && dados.playlist.length > 0) {
+                    playlistContainer.innerHTML = dados.playlist.map((musica) => {
+                        const isYoutube = musica.tipo === "youtube";
+                        const isInstagram = musica.tipo === "instagram";
+                        const isFacebook = musica.tipo === "facebook";
+
+                        let iconeSvg = '';
+                        let tagTexto = musica.rotulo || (isYoutube ? "Vídeo ao vivo no YouTube" : isInstagram ? "Destaques no Instagram" : "Página no Facebook");
+                        let btnTexto = isYoutube ? "Assistir Vídeo" : isInstagram ? "Ver Stories" : "Acessar";
+
+                        if (isYoutube) {
+                            iconeSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`;
+                        } else if (isInstagram) {
+                            iconeSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`;
+                        } else {
+                            iconeSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`;
+                        }
+
+                        return `
+                            <a href="${musica.url || '#'}" target="_blank" rel="noopener noreferrer" class="playlist-track video-track-link" title="Assistir ${musica.titulo}">
+                                <div class="track-left">
+                                    <div class="video-play-icon ${isYoutube ? 'yt-icon' : isInstagram ? 'ig-icon' : 'fb-icon'}">
+                                        ${iconeSvg}
+                                    </div>
+                                    <div class="track-names">
+                                        <span class="track-title">${musica.titulo}</span>
+                                        <span class="track-artist">${tagTexto}</span>
+                                    </div>
+                                </div>
+                                <div class="track-action">
+                                    <span class="btn-watch-badge">
+                                        <span>${btnTexto}</span>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="7" y1="17" x2="17" y2="7"></line>
+                                            <polyline points="7 7 17 7 17 17"></polyline>
+                                        </svg>
+                                    </span>
+                                </div>
+                            </a>
+                        `;
+                    }).join("");
+                } else {
+                    playlistContainer.innerHTML = `<div class="nenhum-video">Consulte nossa equipe para demonstrações personalizadas em vídeo desta formação.</div>`;
+                }
             }
 
             // Atualizar link padrão do WhatsApp

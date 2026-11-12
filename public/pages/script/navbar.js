@@ -102,12 +102,18 @@
         );
         nav.classList.add(temaPagina);
 
+        // Identifica se está na página do Instituto Musical (Aulas / Instrumentos)
+        const isInstituto = (paginaAtual.includes("instrumentos") || isInstSelecionado) && !isOrquestra;
+        const logoSrc = isInstituto ? "../images/logo_imbt.png" : "../images/logo_bravo.png";
+        const logoTexto = isInstituto ? "IMBT" : "BRAVO TATUÍ";
+        const logoTitulo = isInstituto ? "IMBT" : "Instituto Musical Bravo Tatuí";
+
         // Logo
         const logoHtml = `
             <div class="logo-container">
-                <a href="./index.html" class="logo-link" title="Instituto Musical Bravo Tatuí">
-                    <img src="../images/logo_bravo.png" alt="Instituto Musical Bravo Tatuí" class="logo-tilapia logo-img">
-                    <span class="logo-text">BRAVO TATUÍ</span>
+                <a href="./index.html" class="logo-link" title="${logoTitulo}">
+                    <img src="${logoSrc}" alt="${logoTitulo}" class="logo-tilapia logo-img">
+                    <span class="logo-text">${logoTexto}</span>
                 </a>
             </div>
         `;
@@ -239,6 +245,7 @@
             isIndex,
             isFormacoes,
             isInstrumentos,
+            isInstituto,
             isCardapio,
             isCalendario,
             isLogin,
@@ -368,13 +375,18 @@
             instaNomeDrawer = "@coffee_bravo";
         }
 
+        const isInstitutoMobile = paginas.isInstituto || (paginas.isInstrumentos && !paginas.isOrquestra);
+        const logoSrcMobile = isInstitutoMobile ? "../images/logo_imbt.png" : "../images/logo_bravo.png";
+        const logoTextoMobile = isInstitutoMobile ? "IMBT" : "BRAVO TATUÍ";
+        const logoTituloMobile = isInstitutoMobile ? "IMBT" : "Instituto Musical Bravo Tatuí";
+
         const drawerHtml = `
             <div id="menuMobileDrawer" class="menu-mobile-drawer-overlay ${drawerTemaClasse}" role="dialog" aria-modal="true" aria-label="Menu de Navegação">
                 <div class="menu-mobile-drawer">
                     <div class="menu-mobile-header">
-                        <a href="./index.html" class="menu-mobile-logo-link" onclick="window.fecharMenuMobile();">
-                            <img src="../images/logo_bravo.png" alt="Instituto Musical Bravo Tatuí" class="menu-logo-img">
-                            <span class="menu-logo-text">BRAVO TATUÍ</span>
+                        <a href="./index.html" class="menu-mobile-logo-link" onclick="window.fecharMenuMobile();" title="${logoTituloMobile}">
+                            <img src="${logoSrcMobile}" alt="${logoTituloMobile}" class="menu-logo-img">
+                            <span class="menu-logo-text">${logoTextoMobile}</span>
                         </a>
                         <button type="button" class="btn-fechar-menu-mobile" id="btnFecharMenuMobile" aria-label="Fechar menu">&times;</button>
                     </div>

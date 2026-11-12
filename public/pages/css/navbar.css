@@ -158,6 +158,7 @@ header.header a:hover {
 #nav-bar .logo-container {
     display: flex;
     align-items: center;
+    min-width: 198px; /* Mantém o mesmo alinhamento dos links centrais das demais páginas */
 }
 
 #nav-bar .logo-link {
@@ -1054,6 +1055,10 @@ header.header a:hover {
         min-height: 58px !important;
         max-height: 58px !important;
         padding: 0 14px !important;
+    }
+
+    #nav-bar .logo-container {
+        min-width: auto !important;
     }
 
     #nav-bar .nav-links-center {

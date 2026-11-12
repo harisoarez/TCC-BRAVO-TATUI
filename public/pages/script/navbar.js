@@ -261,10 +261,132 @@
         if (usuario && (usuario.tipo === "owner" || usuario.tipo === "admin")) {
             injetarModalCriarConta(usuario);
         }
+
+        // Unifica cabeçalho superior (.header) e navbar (#nav-bar) em um wrapper sticky único em y=0
+        // Isso elimina a colisão e parada mecânica que ocorria quando a navbar tentava grudar no topo
+        let wrapper = document.getElementById("bravoHeaderGlobalWrapper");
+        const headerTop = nav.previousElementSibling;
+        if (!wrapper && headerTop && (headerTop.classList.contains("header") || headerTop.classList.contains("header-top") || headerTop.tagName === "HEADER")) {
+            wrapper = document.createElement("div");
+            wrapper.id = "bravoHeaderGlobalWrapper";
+            headerTop.parentNode.insertBefore(wrapper, headerTop);
+            wrapper.appendChild(headerTop);
+            wrapper.appendChild(nav);
+        }
+
+        // Configuração da Navbar Inteligente (Hide on Scroll Down, Show on Scroll Up)
+        configurarNavbarScroll(nav, wrapper);
+    }
+
+    // Configuração de comportamento de rolagem inteligente para a navbar
+    function configurarNavbarScroll(nav, wrapper) {
+        const elementoAlvo = wrapper || nav;
+        if (!elementoAlvo || elementoAlvo.dataset.scrollConfigurado === "true") return;
+        elementoAlvo.dataset.scrollConfigurado = "true";
+
+        let lastScrollY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+        let accumulatedDelta = 0;
+        let ticking = false;
+
+        function isInteracaoAberta() {
+            // Se o menu mobile drawer estiver aberto, não esconde a navbar
+            const mobileDrawer = document.getElementById("menuMobileDrawer");
+            if (mobileDrawer && mobileDrawer.classList.contains("aberto")) return true;
+
+            // Se o modal de perfil de usuário estiver aberto, não esconde
+            const modalPerfil = document.getElementById("modalPerfilGlobalSite");
+            if (modalPerfil && !modalPerfil.classList.contains("oculto")) return true;
+
+            // Se o modal de criação de conta estiver aberto, não esconde
+            const modalConta = document.getElementById("modalCriarContaGlobal");
+            if (modalConta && !modalConta.classList.contains("oculto")) return true;
+
+            // Se o foco de teclado/acessibilidade estiver dentro da navbar, mantém visível
+            if (nav.contains(document.activeElement) && document.activeElement !== document.body) return true;
+
+            return false;
+        }
+
+        function ocultarHeader() {
+            if (wrapper) {
+                wrapper.classList.add("header-hidden");
+                wrapper.classList.remove("header-visible");
+            }
+            nav.classList.add("nav-hidden");
+            nav.classList.remove("nav-visible");
+        }
+
+        function exibirHeader() {
+            if (wrapper) {
+                wrapper.classList.remove("header-hidden");
+                wrapper.classList.add("header-visible");
+            }
+            nav.classList.remove("nav-hidden");
+            nav.classList.add("nav-visible");
+        }
+
+        function onScroll() {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const currentScrollY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+                    const delta = currentScrollY - lastScrollY;
+
+                    if (isInteracaoAberta()) {
+                        exibirHeader();
+                        accumulatedDelta = 0;
+                    } else if (currentScrollY <= 8) {
+                        // No topo absoluto da página: sempre visível
+                        exibirHeader();
+                        accumulatedDelta = 0;
+                    } else if (delta > 0) {
+                        // Rolagem para baixo (scroll down)
+                        if (accumulatedDelta < 0) accumulatedDelta = 0;
+                        accumulatedDelta += delta;
+
+                        // Esconde imediatamente com a rolagem para baixo, sem esperar e sem congelar
+                        if (accumulatedDelta > 4) {
+                            ocultarHeader();
+                        }
+                    } else if (delta < 0) {
+                        // Rolagem para cima (scroll up)
+                        if (accumulatedDelta > 0) accumulatedDelta = 0;
+                        accumulatedDelta += delta;
+
+                        // Se rolou para cima pelo menos 5px, reaparece suavemente
+                        if (accumulatedDelta < -5) {
+                            exibirHeader();
+                        }
+                    }
+
+                    lastScrollY = currentScrollY;
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+
+        // Garante exibição caso a navegação por âncoras mude o scroll
+        window.addEventListener("hashchange", () => {
+            exibirHeader();
+            accumulatedDelta = 0;
+        });
+
+        window.__exibirHeaderGlobal = exibirHeader;
     }
 
     // Navbar
     window.abrirMenuMobile = function () {
+        if (typeof window.__exibirHeaderGlobal === "function") {
+            window.__exibirHeaderGlobal();
+        } else {
+            const nav = document.getElementById("nav-bar");
+            if (nav) {
+                nav.classList.remove("nav-hidden");
+                nav.classList.add("nav-visible");
+            }
+        }
         const drawer = document.getElementById("menuMobileDrawer");
         if (drawer) {
             drawer.classList.add("aberto");
@@ -369,7 +491,7 @@
         let instaNomeDrawer = "@bravo_tatui";
         if (paginas.isInstrumentos || paginas.isOrquestra || paginas.isInstSelecionado) {
             instaLinkDrawer = "https://www.instagram.com/imbtoficial/";
-            instaNomeDrawer = "@imbt_oficial";
+            instaNomeDrawer = "@imbtoficial";
         } else if (paginas.isCardapio) {
             instaLinkDrawer = "https://www.instagram.com/coffee_bravo/";
             instaNomeDrawer = "@coffee_bravo";
@@ -667,6 +789,15 @@
     };
 
     window.abrirModalCriarConta = function () {
+        if (typeof window.__exibirHeaderGlobal === "function") {
+            window.__exibirHeaderGlobal();
+        } else {
+            const nav = document.getElementById("nav-bar");
+            if (nav) {
+                nav.classList.remove("nav-hidden");
+                nav.classList.add("nav-visible");
+            }
+        }
         const modal = document.getElementById("modalCriarContaGlobal");
         if (!modal) return;
         window.gerarNovaSenha();
@@ -832,6 +963,15 @@
         document.body.appendChild(modalDiv);
 
         window.abrirModalPerfilGlobal = function() {
+            if (typeof window.__exibirHeaderGlobal === "function") {
+                window.__exibirHeaderGlobal();
+            } else {
+                const nav = document.getElementById("nav-bar");
+                if (nav) {
+                    nav.classList.remove("nav-hidden");
+                    nav.classList.add("nav-visible");
+                }
+            }
             modalDiv.classList.remove("oculto");
             modalDiv.style.display = "flex";
         };

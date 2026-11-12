@@ -64,6 +64,40 @@ header.header a:hover {
     text-decoration: none !important;
 }
 
+/* ================================================================
+   WRAPPER UNIFICADO DE CABEÇALHO (Elimina colisão e travamento no topo)
+   Agrupa o cabeçalho superior (.header) e o navbar (#nav-bar) em um único elemento sticky em y=0
+   ================================================================ */
+#bravoHeaderGlobalWrapper {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000 !important;
+    width: 100% !important;
+    transform: translateY(0);
+    will-change: transform;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#bravoHeaderGlobalWrapper.header-hidden {
+    transform: translateY(-100%) !important;
+    pointer-events: none;
+    transition: transform 0.22s ease-in;
+}
+
+#bravoHeaderGlobalWrapper.header-visible {
+    transform: translateY(0) !important;
+    pointer-events: auto;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Quando agrupado no wrapper unificado, o navbar se comporta em fluxo interno direto */
+#bravoHeaderGlobalWrapper #nav-bar {
+    position: relative !important;
+    top: auto !important;
+    transform: none !important;
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
+}
+
 /* Navbar */
 
 #nav-bar {
@@ -82,9 +116,25 @@ header.header a:hover {
     z-index: 1000 !important;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     line-height: 1.2 !important;
-    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    transform: translateY(0);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     width: 100% !important;
+    will-change: transform;
+}
+
+/* Navbar Inteligente: Hide on Scroll Down, Show on Scroll Up (Fallback direto) */
+#nav-bar.nav-hidden {
+    transform: translateY(-110%) !important;
+    box-shadow: none !important;
+    pointer-events: none;
+    transition: transform 0.22s ease-in, box-shadow 0.22s ease;
+}
+
+#nav-bar.nav-visible {
+    transform: translateY(0) !important;
+    pointer-events: auto;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 /* ================================================================

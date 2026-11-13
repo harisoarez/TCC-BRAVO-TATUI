@@ -89,8 +89,10 @@ CREATE TABLE IF NOT EXISTS aula (
   sala INT NOT NULL,
   data_aula DATETIME NOT NULL,
   duracao_minutos INT DEFAULT 60,
-  status ENUM('normal', 'reposicao', 'cancelada') DEFAULT 'normal',
+  status ENUM('normal', 'reposicao', 'cancelada', 'experimental') DEFAULT 'normal',
   observacoes TEXT,
+  recorrencia_id VARCHAR(50) NULL,
+  INDEX idx_aula_recorrencia (recorrencia_id),
   FOREIGN KEY (professor_idprofessor) 
     REFERENCES professor(idprofessor)
     ON DELETE CASCADE,

@@ -190,6 +190,7 @@
                 <h3>Legenda</h3>
                 <ul>
                     <li><span class="dot normal"></span> Normal</li>
+                    <li><span class="dot experimental"></span> Experimental</li>
                     <li><span class="dot reposicao"></span> Reposição</li>
                     <li><span class="dot cancelada"></span> Cancelada</li>
                 </ul>
@@ -274,6 +275,7 @@
                     <label>Tipo de Aula</label>
                     <select id="formTipo">
                         <option value="normal">Normal</option>
+                        <option value="experimental">Aula Experimental</option>
                         <option value="reposicao">Reposição</option>
                         <option value="cancelada">Cancelada</option>
                     </select>
@@ -282,6 +284,60 @@
                     <label>Observações</label>
                     <textarea id="formObs" rows="2"></textarea>
                 </div>
+
+                <!-- Configuração de Recorrência (Meses Seguintes) -->
+                <div class="campo campo-grande bloco-recorrencia" id="blocoRecorrencia">
+                    <div class="recorrencia-cabecalho">
+                        <label class="checkbox-recorrencia-label" for="formRepetir">
+                            <input type="checkbox" id="formRepetir">
+                            <span class="custom-checkbox"></span>
+                            <span class="texto-checkbox">Repetir esta aula nos meses seguintes</span>
+                        </label>
+                    </div>
+
+                    <div id="opcoesRecorrencia" class="opcoes-recorrencia oculto">
+                        <div class="grid-subcampos">
+                            <div class="campo">
+                                <label>Frequência</label>
+                                <div class="campo-fixo-recorrencia">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="23 4 23 10 17 10"></polyline>
+                                        <polyline points="1 20 1 14 7 14"></polyline>
+                                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                    </svg>
+                                    <span>Semanal (mesmo dia e horário)</span>
+                                </div>
+                                <input type="hidden" id="formFrequenciaRecorrencia" value="semanal">
+                            </div>
+                            <div class="campo">
+                                <label>Duração da Repetição</label>
+                                <select id="formMesesRecorrencia">
+                                    <option value="6" selected>6 meses (1 semestre)</option>
+                                    <option value="12">1 ano (12 meses)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="info-recorrencia" id="infoTextoRecorrencia">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span id="textoDicaRecorrencia">A aula se repetirá semanalmente ao longo dos próximos 6 meses.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aviso para Edição/Remarcação de Aula -->
+                <div class="campo campo-grande aviso-remarcacao-box oculto" id="avisoRemarcacao">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span><strong>Remarcação individual:</strong> Qualquer alteração feita aqui afetará <strong>somente esta semana/mês</strong>. As aulas das demais semanas e meses permanecerão nos horários originais.</span>
+                </div>
+
                 <div class="campo campo-grande modal-botoes">
                     <button type="button" class="btn-secundario"
                         onclick="fecharModal('modalFormulario')">Cancelar</button>
@@ -293,18 +349,47 @@
 
     <!-- Modal 3: Opções de Exclusão -->
     <div id="modalExcluir" class="modal-overlay oculto">
-        <div class="modal" style="width: 350px;">
+        <div class="modal modal-excluir-box" style="width: 440px; max-width: 95%;">
             <div class="modal-header">
-                <h2>Excluir Aula</h2>
+                <h2>Excluir / Cancelar Aula</h2>
                 <button class="btn-fechar" onclick="fecharModal('modalExcluir')">&times;</button>
             </div>
             <div class="modal-content">
-                <p style="margin-bottom: 20px; font-size: 14px;">Como deseja processar a exclusão desta aula no
-                    calendário?</p>
+                <div id="boxEscopoExclusao" class="box-escopo-recorrencia oculto">
+                    <div class="aviso-serie-tag">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span>Esta aula possui repetições nos meses seguintes</span>
+                    </div>
+                    <p style="font-size: 13px; margin: 12px 0 8px 0; color: var(--text-main); font-weight: 600;">Selecione o alcance desta exclusão:</p>
+                    <div class="grupo-radios-escopo">
+                        <label class="radio-opcao-escopo selecionado" id="labelEscopoSeguintes">
+                            <input type="radio" name="escopoExclusao" value="seguintes" checked>
+                            <div class="radio-texto">
+                                <strong>Esta aula e as dos meses seguintes</strong>
+                                <small>Apaga esta aula e todas as repetições futuras agendadas</small>
+                            </div>
+                        </label>
+                        <label class="radio-opcao-escopo" id="labelEscopoIndividual">
+                            <input type="radio" name="escopoExclusao" value="individual">
+                            <div class="radio-texto">
+                                <strong>Apenas esta aula específica</strong>
+                                <small>Mantém inalteradas as aulas das demais semanas e meses</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <p id="textoPerguntaExclusao" style="margin: 14px 0 16px 0; font-size: 13px; color: var(--text-muted);">
+                    Como deseja processar esta ação no calendário?
+                </p>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <button class="btn-secundario" onclick="processarExclusao('cancelar')">Apenas marcar como
                         Cancelada</button>
-                    <button class="btn-secundario" style="border-color: #111; font-weight: 600;"
+                    <button class="btn-secundario btn-perigo-excluir"
                         onclick="processarExclusao('apagar')">Excluir Definitivamente</button>
                 </div>
             </div>

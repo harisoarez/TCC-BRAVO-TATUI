@@ -44,6 +44,34 @@
             </div>
         </div>
 
+        <!-- Coluna: Aulas Experimentais -->
+        <div class="kanban-coluna" data-status="experimental">
+            <div class="kanban-coluna-titulo" style="color: #a855f7;">
+                Experimentais (<%= aulas.filter(a => a.tipo === 'experimental').length %>)
+            </div>
+            <div class="kanban-coluna-corpo" id="coluna-experimental">
+                <% aulas.filter(a => a.tipo === 'experimental').forEach(function(aula) { %>
+                    <div class="kanban-card" data-id="<%= aula.id %>" style="border-left: 4px solid #a855f7;">
+                        <strong><%= aula.hora %> - <%= aula.titulo %></strong>
+                        <div class="kanban-card-instrumento"><%= aula.instrumento %> | <%= aula.sala == 5 ? 'Sala de Bateria' : 'Sala ' + aula.sala %></div>
+                        <div class="kanban-card-info">
+                            Prof: <%= aula.professor %><br>
+                            <% if (aula.aluno_nome && aula.aluno_nome !== 'Não vinculado') { %>
+                                Aluno: <%= aula.aluno_nome %><br>
+                            <% } %>
+                            Data: <%= aula.data %>
+                        </div>
+                        <% if (souAdmin) { %>
+                            <div style="margin-top: 8px; display: flex; gap: 5px;">
+                                <button type="button" class="botao" style="font-size: 11px; padding: 3px 6px;" onclick="alterarStatus(<%= aula.id %>, 'normal')">Mover p/ Regular</button>
+                                <button type="button" class="kanban-card-excluir" onclick="alterarStatus(<%= aula.id %>, 'cancelada')">Cancelar</button>
+                            </div>
+                        <% } %>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+
         <!-- Coluna: Reposições -->
         <div class="kanban-coluna" data-status="reposicao">
             <div class="kanban-coluna-titulo" style="color: #d97706;">

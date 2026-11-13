@@ -33,6 +33,25 @@ async function autoInicializarBanco() {
             }
         }
 
+        // Garante a coluna recorrencia_id e índice para repetição de aulas
+        try {
+            await pool.query("ALTER TABLE aula ADD COLUMN recorrencia_id VARCHAR(50) NULL AFTER observacoes");
+        } catch (colErr) {
+            // Ignora se coluna já existir
+        }
+        try {
+            await pool.query("CREATE INDEX idx_aula_recorrencia ON aula(recorrencia_id)");
+        } catch (idxErr) {
+            // Ignora se índice já existir
+        }
+
+        // Garante suporte ao tipo 'experimental' no status da aula
+        try {
+            await pool.query("ALTER TABLE aula MODIFY COLUMN status ENUM('normal', 'reposicao', 'cancelada', 'experimental') DEFAULT 'normal'");
+        } catch (statusErr) {
+            // Ignora se já estiver atualizado
+        }
+
         // 2. Verifica se existem usuários no banco; se vazio, executa o seed inicial automaticamente
         const [usuarios] = await pool.query("SELECT COUNT(*) AS total FROM usuario_login");
         if (usuarios[0].total === 0) {

@@ -59,6 +59,7 @@
             <label for="tipo">Status / Tipo de Aula</label>
             <select id="tipo" name="tipo">
                 <option value="normal">Normal (Regular)</option>
+                <option value="experimental">Aula Experimental</option>
                 <option value="reposicao">Reposição</option>
                 <option value="cancelada">Cancelada</option>
             </select>
@@ -72,6 +73,29 @@
         <div class="campo">
             <label for="observacoes">Observações Internas</label>
             <textarea id="observacoes" name="observacoes" rows="3" placeholder="Informações pedagógicas ou observações da aula..."></textarea>
+        </div>
+
+        <div class="campo" style="background: rgba(255,255,255,0.04); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-transform: none; font-size: 14px;">
+                <input type="checkbox" id="repetir" name="repetir" value="true" onchange="document.getElementById('box-recorrencia').style.display = this.checked ? 'grid' : 'none'">
+                <strong>Repetir esta aula nos meses seguintes</strong>
+            </label>
+            <div id="box-recorrencia" style="display: none; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 10px;">
+                <div class="campo">
+                    <label>Frequência</label>
+                    <div style="padding: 9px 12px; background: rgba(255,255,255,0.06); border-radius: 6px; font-size: 13px; color: #bae6fd;">
+                        Semanal (mesmo dia e horário)
+                    </div>
+                    <input type="hidden" name="recorrencia_frequencia" value="semanal">
+                </div>
+                <div class="campo">
+                    <label for="recorrencia_meses">Duração da Repetição</label>
+                    <select id="recorrencia_meses" name="recorrencia_meses">
+                        <option value="6" selected>6 meses (1 semestre)</option>
+                        <option value="12">1 ano (12 meses)</option>
+                    </select>
+                </div>
+            </div>
         </div>
 
         <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">

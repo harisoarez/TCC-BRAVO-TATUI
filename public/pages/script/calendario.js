@@ -596,9 +596,12 @@ function configurarNavegacao() {
 
     document.getElementById("btnLixeira").addEventListener("click", () => {
         if (!isPrivilegiado()) return;
+        const idAtual = document.getElementById("aulaId").value;
         fecharModal("modalFormulario");
-        document.getElementById("modalExcluir").classList.remove("oculto");
+        iniciarExclusao(idAtual);
     });
+
+    configurarControlesRecorrencia();
 }
 
 function filtrarAulasBusca(termo) {
@@ -707,11 +710,13 @@ function renderizarCalendario() {
         let indicadoresMobileHtml = "";
         if (aulasDoDia.length > 0) {
             const temNormal = aulasDoDia.some(a => a.tipo === "normal");
+            const temExperimental = aulasDoDia.some(a => a.tipo === "experimental");
             const temReposicao = aulasDoDia.some(a => a.tipo === "reposicao");
             const temCancelada = aulasDoDia.some(a => a.tipo === "cancelada");
 
             indicadoresMobileHtml = `<div class="mob-indicadores-aulas">`;
             if (temNormal) indicadoresMobileHtml += `<span class="mob-barra-aula normal" title="Aula Normal"></span>`;
+            if (temExperimental) indicadoresMobileHtml += `<span class="mob-barra-aula experimental" title="Aula Experimental"></span>`;
             if (temReposicao) indicadoresMobileHtml += `<span class="mob-barra-aula reposicao" title="Reposição"></span>`;
             if (temCancelada) indicadoresMobileHtml += `<span class="mob-barra-aula cancelada" title="Cancelada"></span>`;
             indicadoresMobileHtml += `</div>`;
@@ -841,6 +846,109 @@ function fecharModal(id) {
     document.getElementById(id).classList.add("oculto");
 }
 
+let aulaParaExcluir = null;
+
+// Gerador de datas para repetição de aulas (semanal ou mensal)
+function gerarDatasRecorrentes(dataInicioStr, horaStr, frequencia, qtdMeses) {
+    const [ano, mes, dia] = dataInicioStr.split("-").map(Number);
+    const dataInicial = new Date(ano, mes - 1, dia);
+    const mesesNum = Math.min(Math.max(parseInt(qtdMeses, 10) || 6, 1), 24);
+    const dataLimite = new Date(ano, mes - 1 + mesesNum, dia, 23, 59, 59);
+    const datas = [];
+
+    if (frequencia === "semanal") {
+        let atual = new Date(dataInicial);
+        while (atual <= dataLimite) {
+            const a = atual.getFullYear();
+            const m = String(atual.getMonth() + 1).padStart(2, "0");
+            const d = String(atual.getDate()).padStart(2, "0");
+            datas.push(`${a}-${m}-${d}`);
+            atual.setDate(atual.getDate() + 7);
+        }
+    } else if (frequencia === "mensal") {
+        for (let i = 0; i <= mesesNum; i++) {
+            const temp = new Date(ano, (mes - 1) + i, 1);
+            const ult = new Date(temp.getFullYear(), temp.getMonth() + 1, 0).getDate();
+            temp.setDate(Math.min(dia, ult));
+            const a = temp.getFullYear();
+            const m = String(temp.getMonth() + 1).padStart(2, "0");
+            const d = String(temp.getDate()).padStart(2, "0");
+            datas.push(`${a}-${m}-${d}`);
+        }
+    } else {
+        datas.push(dataInicioStr);
+    }
+    return datas;
+}
+
+function atualizarTextoDicaRecorrencia() {
+    const elTexto = document.getElementById("textoDicaRecorrencia");
+    if (!elTexto) return;
+
+    const dataVal = document.getElementById("formData")?.value;
+    const horaVal = document.getElementById("formHora")?.value || "";
+    const meses = parseInt(document.getElementById("formMesesRecorrencia")?.value, 10) === 12 ? 12 : 6;
+
+    const diasSemanaNomes = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+
+    let diaSemanaStr = "";
+    if (dataVal) {
+        const [a, m, d] = dataVal.split("-").map(Number);
+        const dataObj = new Date(a, m - 1, d);
+        diaSemanaStr = diasSemanaNomes[dataObj.getDay()];
+    }
+
+    const sufixoHora = horaVal ? ` às ${horaVal}` : "";
+    const rotuloMeses = meses === 12 ? "ao longo do próximo ano (12 meses)" : "ao longo dos próximos 6 meses (1 semestre)";
+    const rotuloDia = diaSemanaStr ? ` (toda ${diaSemanaStr}${sufixoHora})` : "";
+
+    elTexto.textContent = `A aula se repetirá semanalmente${rotuloDia} ${rotuloMeses}.`;
+}
+
+function atualizarEstiloRadiosEscopo() {
+    const radios = document.querySelectorAll('input[name="escopoExclusao"]');
+    radios.forEach(r => {
+        const label = r.closest(".radio-opcao-escopo");
+        if (label) {
+            if (r.checked) {
+                label.classList.add("selecionado");
+            } else {
+                label.classList.remove("selecionado");
+            }
+        }
+    });
+}
+
+function configurarControlesRecorrencia() {
+    const chkRepetir = document.getElementById("formRepetir");
+    const boxOpcoes = document.getElementById("opcoesRecorrencia");
+
+    if (chkRepetir && boxOpcoes) {
+        chkRepetir.addEventListener("change", () => {
+            if (chkRepetir.checked) {
+                boxOpcoes.classList.remove("oculto");
+            } else {
+                boxOpcoes.classList.add("oculto");
+            }
+            atualizarTextoDicaRecorrencia();
+        });
+    }
+
+    const camposMonitorados = ["formData", "formHora", "formFrequenciaRecorrencia", "formMesesRecorrencia"];
+    camposMonitorados.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("change", atualizarTextoDicaRecorrencia);
+            el.addEventListener("input", atualizarTextoDicaRecorrencia);
+        }
+    });
+
+    const radiosEscopo = document.querySelectorAll('input[name="escopoExclusao"]');
+    radiosEscopo.forEach(radio => {
+        radio.addEventListener("change", atualizarEstiloRadiosEscopo);
+    });
+}
+
 // 1. Resumo da Aula (Modal de Leitura)
 function abrirResumo(id, evento) {
     if (evento) evento.stopPropagation();
@@ -848,11 +956,13 @@ function abrirResumo(id, evento) {
     if (!aula) return;
 
     const iconeLapis = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
+    const iconeLixeira = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
 
     const acoesResumo = document.getElementById("acoesResumo");
     if (acoesResumo) {
         acoesResumo.innerHTML = isPrivilegiado()
-            ? `<button onclick="abrirEdicao(${aula.id})" class="btn-icon" title="Editar Aula">${iconeLapis}</button>`
+            ? `<button onclick="abrirEdicao(${aula.id})" class="btn-icon" title="Editar / Remarcar Aula">${iconeLapis}</button>
+               <button onclick="iniciarExclusaoPeloResumo(${aula.id})" class="btn-icon btn-icon-lixeira" title="Excluir / Cancelar Aula">${iconeLixeira}</button>`
             : "";
     }
 
@@ -860,6 +970,9 @@ function abrirResumo(id, evento) {
     const nomeSala = formatarNomeSala(aula.sala);
     const ehBateria = String(aula.sala) === "5" || String(aula.sala).toLowerCase().includes("bateria");
     const nomeAluno = aula.aluno_nome && aula.aluno_nome !== "Não vinculado" ? aula.aluno_nome : "Aula em Grupo / Sem aluno vinculado";
+    const recorrenciaTagHtml = aula.recorrencia_id
+        ? `<p><strong>Programação:</strong> <span class="badge-recorrencia-tag">🔁 Recorrente (Meses seguintes)</span></p>`
+        : "";
 
     document.getElementById("detalhesAulaConteudo").innerHTML = `
         <p><strong>Título:</strong> ${escapeHtml(aula.titulo)}</p>
@@ -869,6 +982,7 @@ function abrirResumo(id, evento) {
         <p><strong>Data/Hora:</strong> ${dataFormatadaBR} às ${escapeHtml(aula.hora || "")}</p>
         <p><strong>Sala:</strong> <span class="badge-sala-info ${ehBateria ? 'tag-bateria' : ''}">${escapeHtml(nomeSala)}</span></p>
         <p><strong>Status:</strong> <span class="evento-badge-tipo ${escapeHtml(aula.tipo)}" style="text-transform: capitalize; display: inline-block;">${escapeHtml(aula.tipo)}</span></p>
+        ${recorrenciaTagHtml}
         <p><strong>Observações:</strong> ${escapeHtml(aula.observacoes || "Nenhuma observação registrada.")}</p>
     `;
 
@@ -887,6 +1001,22 @@ function abrirNovoAgendamento() {
     document.getElementById("formData").value = formatarData(dataSelecionada);
     document.getElementById("tituloModalForm").textContent = "Agendar Nova Aula";
     document.getElementById("btnLixeira").classList.add("oculto");
+
+    const blocoRecorrencia = document.getElementById("blocoRecorrencia");
+    const avisoRemarcacao = document.getElementById("avisoRemarcacao");
+    const chkRepetir = document.getElementById("formRepetir");
+    const opcoesRecorrencia = document.getElementById("opcoesRecorrencia");
+
+    if (blocoRecorrencia) blocoRecorrencia.classList.remove("oculto");
+    if (avisoRemarcacao) avisoRemarcacao.classList.add("oculto");
+    if (chkRepetir) chkRepetir.checked = false;
+    if (opcoesRecorrencia) opcoesRecorrencia.classList.add("oculto");
+
+    const selFreq = document.getElementById("formFrequenciaRecorrencia");
+    if (selFreq) selFreq.value = "semanal";
+    const selMeses = document.getElementById("formMesesRecorrencia");
+    if (selMeses) selMeses.value = "6";
+    atualizarTextoDicaRecorrencia();
 
     const selectSala = document.getElementById("formSala");
     if (selectSala) {
@@ -929,6 +1059,12 @@ function abrirEdicao(id) {
     document.getElementById("formTipo").value = aula.tipo || "normal";
     document.getElementById("formObs").value = aula.observacoes || "";
 
+    // Na edição/remarcação, oculta opção de gerar nova série e exibe aviso de que a remarcação é somente pontual
+    const blocoRecorrencia = document.getElementById("blocoRecorrencia");
+    const avisoRemarcacao = document.getElementById("avisoRemarcacao");
+    if (blocoRecorrencia) blocoRecorrencia.classList.add("oculto");
+    if (avisoRemarcacao) avisoRemarcacao.classList.remove("oculto");
+
     const selectProf = document.getElementById("formProfessor");
     if (selectProf) {
         if (aula.professor_idprofessor) {
@@ -948,7 +1084,7 @@ function abrirEdicao(id) {
         selectAluno.value = aula.aluno_idaluno || "";
     }
 
-    document.getElementById("tituloModalForm").textContent = "Editar Aula";
+    document.getElementById("tituloModalForm").textContent = "Editar / Remarcar Aula";
     document.getElementById("btnLixeira").classList.remove("oculto");
 
     document.getElementById("modalFormulario").classList.remove("oculto");
@@ -988,6 +1124,18 @@ async function salvarAula(e) {
         observacoes: document.getElementById("formObs").value.trim(),
     };
 
+    // Se for novo cadastro, verifica opções de repetição nos meses seguintes
+    if (!idAtual) {
+        const deveRepetir = document.getElementById("formRepetir")?.checked || false;
+        const meses = parseInt(document.getElementById("formMesesRecorrencia")?.value, 10) === 12 ? 12 : 6;
+
+        if (deveRepetir) {
+            dadosForm.repetir = true;
+            dadosForm.recorrencia_frequencia = "semanal";
+            dadosForm.recorrencia_meses = meses;
+        }
+    }
+
     const url = idAtual ? `${API_BASE}/api/aulas/${idAtual}` : `${API_BASE}/api/aulas`;
     const metodo = idAtual ? "PUT" : "POST";
 
@@ -1006,7 +1154,7 @@ async function salvarAula(e) {
         if (retorno.sucesso) {
             fecharModal("modalFormulario");
             await carregarAulas();
-            alert(idAtual ? "Aula atualizada com sucesso!" : "Aula agendada com sucesso!");
+            alert(retorno.mensagem || (idAtual ? "Aula atualizada com sucesso!" : "Aula agendada com sucesso!"));
         } else {
             alert(retorno.mensagem || "Não foi possível salvar a aula.");
         }
@@ -1014,10 +1162,24 @@ async function salvarAula(e) {
         console.warn("Falha de rede ao salvar na API. Atualizando localmente:", err.message);
         if (idAtual) {
             const idx = aulas.findIndex(a => a.id == idAtual);
-            if (idx >= 0) aulas[idx] = { id: parseInt(idAtual, 10), ...dadosForm };
+            if (idx >= 0) aulas[idx] = { ...aulas[idx], ...dadosForm };
         } else {
-            const novoId = aulas.length ? Math.max(...aulas.map(a => a.id)) + 1 : 1;
-            aulas.push({ id: novoId, ...dadosForm });
+            if (dadosForm.repetir) {
+                const datas = gerarDatasRecorrentes(dadosForm.data, dadosForm.hora, dadosForm.recorrencia_frequencia, dadosForm.recorrencia_meses);
+                const recId = "rec_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 8);
+                let proxId = aulas.length ? Math.max(...aulas.map(a => Number(a.id) || 0)) + 1 : 1;
+                datas.forEach(d => {
+                    aulas.push({
+                        id: proxId++,
+                        ...dadosForm,
+                        data: d,
+                        recorrencia_id: recId
+                    });
+                });
+            } else {
+                const novoId = aulas.length ? Math.max(...aulas.map(a => Number(a.id) || 0)) + 1 : 1;
+                aulas.push({ id: novoId, ...dadosForm, recorrencia_id: null });
+            }
         }
         fecharModal("modalFormulario");
         atualizarContadoresSalas();
@@ -1026,17 +1188,62 @@ async function salvarAula(e) {
     }
 }
 
-// 5. Exclusão e Cancelamento
+// 5. Início do Fluxo de Exclusão
+function iniciarExclusao(id) {
+    if (!isPrivilegiado()) {
+        alert("Ação restrita a administradores.");
+        return;
+    }
+    const idNum = Number(id);
+    aulaParaExcluir = aulas.find(a => a.id == idNum) || null;
+    if (!aulaParaExcluir) return;
+
+    const boxEscopo = document.getElementById("boxEscopoExclusao");
+    const labelSeguintes = document.getElementById("labelEscopoSeguintes");
+    const labelIndividual = document.getElementById("labelEscopoIndividual");
+    const radioSeguintes = document.querySelector('input[name="escopoExclusao"][value="seguintes"]');
+    const radioIndividual = document.querySelector('input[name="escopoExclusao"][value="individual"]');
+
+    if (aulaParaExcluir.recorrencia_id) {
+        if (boxEscopo) boxEscopo.classList.remove("oculto");
+        if (radioSeguintes) radioSeguintes.checked = true;
+        if (labelSeguintes) labelSeguintes.classList.add("selecionado");
+        if (labelIndividual) labelIndividual.classList.remove("selecionado");
+    } else {
+        if (boxEscopo) boxEscopo.classList.add("oculto");
+        if (radioIndividual) radioIndividual.checked = true;
+    }
+
+    const modalExcluir = document.getElementById("modalExcluir");
+    if (modalExcluir) modalExcluir.classList.remove("oculto");
+}
+
+function iniciarExclusaoPeloResumo(id) {
+    fecharModal("modalResumo");
+    iniciarExclusao(id);
+}
+
+// 6. Processamento de Exclusão e Cancelamento
 async function processarExclusao(acao) {
     if (!isPrivilegiado()) {
         alert("Ação restrita a administradores.");
         return;
     }
 
-    const idParaExcluir = document.getElementById("aulaId").value;
+    const idParaExcluir = aulaParaExcluir?.id || document.getElementById("aulaId").value;
     if (!idParaExcluir) return;
 
-    if (!confirm("Tem certeza que deseja aplicar esta alteração?")) return;
+    const temRecorrencia = aulaParaExcluir && aulaParaExcluir.recorrencia_id;
+    const escopo = temRecorrencia
+        ? (document.querySelector('input[name="escopoExclusao"]:checked')?.value || "seguintes")
+        : "individual";
+
+    const descAcao = acao === "cancelar" ? "marcar como cancelada" : "excluir definitivamente";
+    const msgConfirm = (escopo === "seguintes" && temRecorrencia)
+        ? `Tem certeza que deseja ${descAcao} esta aula e todas as repetições dos meses seguintes?`
+        : `Tem certeza que deseja ${descAcao} esta aula?`;
+
+    if (!confirm(msgConfirm)) return;
 
     try {
         if (acao === "cancelar") {
@@ -1046,14 +1253,16 @@ async function processarExclusao(acao) {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ status: "cancelada" }),
+                body: JSON.stringify({ status: "cancelada", escopo }),
             });
             const res = await resp.json();
             if (res.sucesso) {
-                alert("Aula marcada como cancelada!");
+                alert(res.mensagem || "Status atualizado com sucesso!");
+            } else {
+                alert(res.mensagem || "Não foi possível atualizar o status.");
             }
         } else if (acao === "apagar") {
-            const resp = await fetch(`${API_BASE}/api/aulas/${idParaExcluir}`, {
+            const resp = await fetch(`${API_BASE}/api/aulas/${idParaExcluir}?escopo=${escopo}`, {
                 method: "DELETE",
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -1061,20 +1270,37 @@ async function processarExclusao(acao) {
             });
             const res = await resp.json();
             if (res.sucesso) {
-                alert("Aula excluída definitivamente!");
+                alert(res.mensagem || "Aula excluída com sucesso!");
+            } else {
+                alert(res.mensagem || "Não foi possível excluir a aula.");
             }
         }
     } catch (e) {
         console.warn("Falha ao comunicar exclusão com o servidor. Aplicando localmente:", e.message);
         if (acao === "cancelar") {
-            const idx = aulas.findIndex(a => a.id == idParaExcluir);
-            if (idx >= 0) aulas[idx].tipo = "cancelada";
+            if (escopo === "seguintes" && aulaParaExcluir?.recorrencia_id) {
+                const dataRef = aulaParaExcluir.data;
+                aulas.forEach(a => {
+                    if (a.recorrencia_id === aulaParaExcluir.recorrencia_id && a.data >= dataRef) {
+                        a.tipo = "cancelada";
+                    }
+                });
+            } else {
+                const idx = aulas.findIndex(a => a.id == idParaExcluir);
+                if (idx >= 0) aulas[idx].tipo = "cancelada";
+            }
         } else if (acao === "apagar") {
-            aulas = aulas.filter(a => a.id != idParaExcluir);
+            if (escopo === "seguintes" && aulaParaExcluir?.recorrencia_id) {
+                const dataRef = aulaParaExcluir.data;
+                aulas = aulas.filter(a => !(a.recorrencia_id === aulaParaExcluir.recorrencia_id && a.data >= dataRef));
+            } else {
+                aulas = aulas.filter(a => a.id != idParaExcluir);
+            }
         }
     }
 
     fecharModal("modalExcluir");
+    aulaParaExcluir = null;
     await carregarAulas();
 }
 

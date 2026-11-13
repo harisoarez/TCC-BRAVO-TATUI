@@ -24,8 +24,9 @@
     --accent-light-hover: #ffffff;  /* Hover em branco limpo */
     --accent-text-dark: #121215;    /* Texto escuro de alto contraste sobre cinza claro */
 
-    /* Status das Aulas: Normal (Azul), Reposição (Dourado), Cancelada (Vermelho) */
+    /* Status das Aulas: Normal (Azul), Experimental (Roxo), Reposição (Dourado), Cancelada (Vermelho) */
     --c-normal: #38bdf8;            /* Normal: Azul celeste */
+    --c-experimental: #a855f7;      /* Experimental: Roxo vibrante */
     --c-reposicao: #F5D696;         /* Reposição: Dourado Instituto Bravo */
     --c-cancelada: #ef4444;         /* Cancelada: Vermelho */
 }
@@ -256,6 +257,12 @@ body {
     color: #7dd3fc;
 }
 
+.mini-aula.experimental {
+    background: rgba(168, 85, 247, 0.15);
+    border-left-color: var(--c-experimental);
+    color: #d8b4fe;
+}
+
 .mini-aula.reposicao {
     background: rgba(245, 214, 150, 0.15);
     border-left-color: var(--c-reposicao);
@@ -325,6 +332,10 @@ body {
     border-left-color: var(--c-normal);
 }
 
+.evento-card.experimental {
+    border-left-color: var(--c-experimental);
+}
+
 .evento-card.reposicao {
     border-left-color: var(--c-reposicao);
 }
@@ -366,6 +377,12 @@ body {
     background: rgba(56, 189, 248, 0.15);
     color: var(--c-normal);
     border-color: rgba(56, 189, 248, 0.4);
+}
+
+.evento-badge-tipo.experimental {
+    background: rgba(168, 85, 247, 0.15);
+    color: var(--c-experimental);
+    border-color: rgba(168, 85, 247, 0.4);
 }
 
 .evento-badge-tipo.reposicao {
@@ -412,6 +429,11 @@ body {
 .dot.normal {
     background: var(--c-normal);
     box-shadow: 0 0 6px rgba(56, 189, 248, 0.5);
+}
+
+.dot.experimental {
+    background: var(--c-experimental);
+    box-shadow: 0 0 6px rgba(168, 85, 247, 0.5);
 }
 
 .dot.reposicao {
@@ -935,6 +957,11 @@ body {
     .mob-barra-aula.normal {
         background: var(--c-normal);
         box-shadow: 0 0 4px rgba(56, 189, 248, 0.6);
+    }
+
+    .mob-barra-aula.experimental {
+        background: var(--c-experimental);
+        box-shadow: 0 0 4px rgba(168, 85, 247, 0.6);
     }
 
     .mob-barra-aula.reposicao {
@@ -1538,3 +1565,244 @@ body {
         text-align: right;
     }
 }
+
+/* ==========================================================================
+   RECORRÊNCIA DE AULAS (MESES SEGUINTES) & CONTROLES DE REMARCAÇÃO / EXCLUSÃO
+   ========================================================================== */
+
+.bloco-recorrencia {
+    background: #1e1e26;
+    border: 1.5px solid #363645;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 4px;
+    transition: all 0.25s ease;
+}
+
+.bloco-recorrencia:hover {
+    border-color: #4f4f63;
+}
+
+.recorrencia-cabecalho {
+    display: flex;
+    align-items: center;
+}
+
+.checkbox-recorrencia-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-main);
+    width: 100%;
+}
+
+.checkbox-recorrencia-label input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    accent-color: #38bdf8;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+
+.opcoes-recorrencia {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #3a3a4c;
+    animation: fadeInRecorrencia 0.22s ease-out;
+}
+
+@keyframes fadeInRecorrencia {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.grid-subcampos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.campo-fixo-recorrencia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #181820;
+    border: 1.5px solid #363645;
+    border-radius: 8px 8px 8px 18px;
+    color: #bae6fd;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 41px;
+}
+
+.campo-fixo-recorrencia svg {
+    color: #38bdf8;
+    flex-shrink: 0;
+}
+
+.info-recorrencia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 6px;
+    color: #bae6fd;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.info-recorrencia svg {
+    flex-shrink: 0;
+    color: #38bdf8;
+}
+
+/* Caixa de Aviso ao Editar/Remarcar Aula Pontual */
+.aviso-remarcacao-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(245, 158, 11, 0.09);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    border-radius: 8px;
+    color: #fde68a;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.aviso-remarcacao-box svg {
+    flex-shrink: 0;
+    color: #f59e0b;
+    margin-top: 2px;
+}
+
+/* Modal de Exclusão com Seleção de Escopo */
+.box-escopo-recorrencia {
+    background: #1b1b22;
+    border: 1px solid #363645;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+}
+
+.aviso-serie-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 20px;
+    color: #7dd3fc;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.grupo-radios-escopo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.radio-opcao-escopo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #23232c;
+    border: 1.5px solid #363645;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.radio-opcao-escopo:hover {
+    border-color: #55556b;
+    background: #272733;
+}
+
+.radio-opcao-escopo.selecionado {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.08);
+}
+
+.radio-opcao-escopo input[type="radio"] {
+    width: 17px !important;
+    height: 17px !important;
+    accent-color: #38bdf8;
+    margin-top: 2px;
+    cursor: pointer;
+}
+
+.radio-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.radio-texto strong {
+    font-size: 13px;
+    color: var(--text-main);
+}
+
+.radio-texto small {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.btn-perigo-excluir {
+    border-color: #ef4444 !important;
+    color: #ef4444 !important;
+    font-weight: 600 !important;
+}
+
+.btn-perigo-excluir:hover {
+    background: rgba(239, 68, 68, 0.12) !important;
+}
+
+.badge-recorrencia-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 6px;
+    color: #38bdf8;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.btn-icon-lixeira {
+    color: #ef4444 !important;
+    margin-left: 6px;
+}
+
+.btn-icon-lixeira:hover {
+    background: rgba(239, 68, 68, 0.12) !important;
+}
+
+@media (max-width: 500px) {
+    .grid-subcampos {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+

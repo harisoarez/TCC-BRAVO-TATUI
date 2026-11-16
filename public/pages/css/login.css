@@ -54,9 +54,9 @@ a {
 
 /* Header Superior */
 .header {
-    background-color: #0c0d12;
-    border-bottom: 1px solid var(--login-border);
-    height: 34px;
+    background-color: transparent;
+    border-bottom: none;
+    height: 32px;
     display: flex;
     align-items: center;
     padding: 0 3%;

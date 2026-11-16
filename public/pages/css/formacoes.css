@@ -63,15 +63,15 @@ a {
 
 /* Cabeçalho Utilitário */
 .container .header {
-    background-color: #0d0e12;
-    height: 34px;
-    min-height: 28px;
+    background-color: transparent;
+    height: 32px;
+    min-height: 32px;
     display: flex;
     align-items: center;
     padding-left: 2%;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 12px;
-    border-bottom: 1px solid var(--formacoes-border);
+    border-bottom: none;
     color: var(--formacoes-text-muted);
 }
 

@@ -4,6 +4,7 @@
     const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
     const STORAGE_CARRINHO_KEY = "coffee_bravo_carrinho_v1";
     const STORAGE_CLIENTE_KEY = "coffee_bravo_cliente_v1";
+    const LIMITE_QTD_POR_ITEM = 5;
 
     let todosItens = [];
     let carrinho = [];
@@ -218,13 +219,14 @@
                     : "";
 
                 const qtdNoCarrinho = obterQtdNoCarrinho(idSanitizado);
+                const limiteAtingido = qtdNoCarrinho >= LIMITE_QTD_POR_ITEM;
 
                 const botaoAcaoHtml = estaDisponivel
                     ? (qtdNoCarrinho > 0
                         ? `<div class="card-qtd-controle" id="card-qtd-${idSanitizado}">
                             <button type="button" class="btn-card-qtd-step" onclick="window.alterarQtdCarrinho(${idSanitizado}, -1)" title="Diminuir quantidade" aria-label="Diminuir">−</button>
                             <span class="card-qtd-num">${qtdNoCarrinho}</span>
-                            <button type="button" class="btn-card-qtd-step" onclick="window.alterarQtdCarrinho(${idSanitizado}, 1)" title="Aumentar quantidade" aria-label="Aumentar">+</button>
+                            <button type="button" class="btn-card-qtd-step ${limiteAtingido ? 'btn-step-desabilitado' : ''}" onclick="window.alterarQtdCarrinho(${idSanitizado}, 1)" title="${limiteAtingido ? 'Limite máximo de 5 unidades atingido' : 'Aumentar quantidade'}" aria-label="Aumentar" ${limiteAtingido ? 'disabled' : ''}>+</button>
                            </div>`
                         : `<button type="button" class="btn-adicionar-carrinho" onclick="window.adicionarAoCarrinho(${idSanitizado})" title="Adicionar ao carrinho">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -521,7 +523,11 @@
             if (salvo) {
                 const parsed = JSON.parse(salvo);
                 if (Array.isArray(parsed)) {
-                    carrinho = parsed;
+                    // Garante que nenhum item no carrinho ultrapasse o limite de 5 unidades
+                    carrinho = parsed.map((item) => ({
+                        ...item,
+                        quantidade: Math.min(Math.max(Number(item.quantidade) || 1, 1), LIMITE_QTD_POR_ITEM),
+                    }));
                 }
             }
         } catch (e) {
@@ -643,6 +649,7 @@
 
         const estaDisponivel = item.disponivel === 1 || item.disponivel === true;
         const qtd = obterQtdNoCarrinho(id);
+        const limiteAtingido = qtd >= LIMITE_QTD_POR_ITEM;
 
         const elementoAntigo = rodape.querySelector(".btn-adicionar-carrinho, .card-qtd-controle, .btn-pedir-whats");
         if (!elementoAntigo) return;
@@ -660,7 +667,7 @@
             novoHtml = `<div class="card-qtd-controle" id="card-qtd-${id}">
                 <button type="button" class="btn-card-qtd-step" onclick="window.alterarQtdCarrinho(${id}, -1)" title="Diminuir quantidade" aria-label="Diminuir">−</button>
                 <span class="card-qtd-num">${qtd}</span>
-                <button type="button" class="btn-card-qtd-step" onclick="window.alterarQtdCarrinho(${id}, 1)" title="Aumentar quantidade" aria-label="Aumentar">+</button>
+                <button type="button" class="btn-card-qtd-step ${limiteAtingido ? 'btn-step-desabilitado' : ''}" onclick="window.alterarQtdCarrinho(${id}, 1)" title="${limiteAtingido ? 'Limite máximo de 5 unidades atingido' : 'Aumentar quantidade'}" aria-label="Aumentar" ${limiteAtingido ? 'disabled' : ''}>+</button>
             </div>`;
         } else {
             novoHtml = `<button type="button" class="btn-adicionar-carrinho" onclick="window.adicionarAoCarrinho(${id})" title="Adicionar ao carrinho">
@@ -698,10 +705,15 @@
                 const precoUnFormatado = Number(item.preco).toFixed(2).replace(".", ",");
                 const subtotalFormatado = (Number(item.preco) * item.quantidade).toFixed(2).replace(".", ",");
                 const nomeEscapado = escapeHtml(item.nome);
+                const limiteAtingido = item.quantidade >= LIMITE_QTD_POR_ITEM;
 
                 const fotoHtml = item.imagem_url
                     ? `<img src="${encodeURI(item.imagem_url)}" alt="${nomeEscapado}" loading="lazy">`
                     : `<span class="carrinho-item-sem-foto">☕</span>`;
+
+                const badgeLimiteHtml = limiteAtingido
+                    ? `<span class="carrinho-item-max-badge" title="Limite máximo de 5 unidades atingido">Máx. 5 un.</span>`
+                    : "";
 
                 return `
                     <div class="carrinho-item-linha" data-id="${idSanitizado}">
@@ -711,13 +723,13 @@
                         <div class="carrinho-item-info">
                             <h4 class="carrinho-item-nome" title="${nomeEscapado}">${nomeEscapado}</h4>
                             <div class="carrinho-item-preco-un">R$ ${precoUnFormatado} un.</div>
-                            <div class="carrinho-item-subtotal">Subtotal: R$ ${subtotalFormatado}</div>
+                            <div class="carrinho-item-subtotal">Subtotal: R$ ${subtotalFormatado} ${badgeLimiteHtml}</div>
                         </div>
                         <div class="carrinho-item-controles">
                             <div class="carrinho-qtd-stepper">
                                 <button type="button" class="btn-carrinho-step" onclick="window.alterarQtdCarrinho(${idSanitizado}, -1)" title="Diminuir quantidade" aria-label="Diminuir">−</button>
                                 <span class="carrinho-qtd-display">${item.quantidade}</span>
-                                <button type="button" class="btn-carrinho-step" onclick="window.alterarQtdCarrinho(${idSanitizado}, 1)" title="Aumentar quantidade" aria-label="Aumentar">+</button>
+                                <button type="button" class="btn-carrinho-step ${limiteAtingido ? 'btn-step-desabilitado' : ''}" onclick="window.alterarQtdCarrinho(${idSanitizado}, 1)" title="${limiteAtingido ? 'Limite máximo de 5 unidades atingido' : 'Aumentar quantidade'}" aria-label="Aumentar" ${limiteAtingido ? 'disabled' : ''}>+</button>
                             </div>
                             <button type="button" class="btn-carrinho-remover" onclick="window.removerItemCarrinho(${idSanitizado})" title="Remover item do carrinho" aria-label="Remover">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -757,6 +769,10 @@
 
         const existente = carrinho.find((i) => Number(i.id_item) === Number(id));
         if (existente) {
+            if (existente.quantidade >= LIMITE_QTD_POR_ITEM) {
+                mostrarToastCarrinho(`⚠️ Limite de ${LIMITE_QTD_POR_ITEM} unidades por item atingido para "${item.nome}".`);
+                return;
+            }
             existente.quantidade += 1;
         } else {
             carrinho.push({
@@ -782,14 +798,24 @@
             return;
         }
 
-        const novaQtd = carrinho[index].quantidade + delta;
-        const nomeItem = carrinho[index].nome;
+        const item = carrinho[index];
+        const nomeItem = item.nome;
 
-        if (novaQtd <= 0) {
+        if (delta > 0 && item.quantidade >= LIMITE_QTD_POR_ITEM) {
+            mostrarToastCarrinho(`⚠️ Limite de ${LIMITE_QTD_POR_ITEM} unidades atingido para "${nomeItem}".`);
+            return;
+        }
+
+        const novaQtd = item.quantidade + delta;
+
+        if (novaQtd > LIMITE_QTD_POR_ITEM) {
+            item.quantidade = LIMITE_QTD_POR_ITEM;
+            mostrarToastCarrinho(`⚠️ Limite de ${LIMITE_QTD_POR_ITEM} unidades atingido para "${nomeItem}".`);
+        } else if (novaQtd <= 0) {
             carrinho.splice(index, 1);
             mostrarToastCarrinho(`"${nomeItem}" removido do pedido.`);
         } else {
-            carrinho[index].quantidade = novaQtd;
+            item.quantidade = novaQtd;
         }
 
         salvarCarrinhoStorage();

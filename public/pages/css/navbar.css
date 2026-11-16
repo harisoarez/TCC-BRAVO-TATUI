@@ -23,6 +23,10 @@ header.header {
     width: 100% !important;
     position: relative !important;
     z-index: 1001 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-bottom: none !important;
+    background-color: var(--navbar-bg, #0b0d13);
 }
 
 .header img,
@@ -67,6 +71,7 @@ header.header a:hover {
 /* ================================================================
    WRAPPER UNIFICADO DE CABEÇALHO (Elimina colisão e travamento no topo)
    Agrupa o cabeçalho superior (.header) e o navbar (#nav-bar) em um único elemento sticky em y=0
+   Mescla perfeitamente o cabeçalho superior e o navbar sem faixas transparentes
    ================================================================ */
 #bravoHeaderGlobalWrapper {
     position: sticky !important;
@@ -75,7 +80,12 @@ header.header a:hover {
     width: 100% !important;
     transform: translateY(0);
     will-change: transform;
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    background-color: var(--navbar-bg, #0b0d13);
+    border-bottom: 1px solid var(--navbar-border, #1c2233);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 #bravoHeaderGlobalWrapper.header-hidden {
@@ -90,11 +100,25 @@ header.header a:hover {
     transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Quando agrupado no wrapper unificado, o navbar se comporta em fluxo interno direto */
+/* Quando agrupado no wrapper unificado, o cabeçalho superior e o navbar se mesclam em um bloco único */
+#bravoHeaderGlobalWrapper .header,
+#bravoHeaderGlobalWrapper .header-top,
+#bravoHeaderGlobalWrapper header.header {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+}
+
 #bravoHeaderGlobalWrapper #nav-bar {
     position: relative !important;
     top: auto !important;
     transform: none !important;
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
     transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
 }
 
@@ -143,63 +167,99 @@ header.header a:hover {
    ================================================================ */
 
 /* 1. Página Inicial / Index (Onyx e grafite escuro refinado) */
-#nav-bar.nav-tema-index {
+#bravoHeaderGlobalWrapper.nav-tema-index,
+#nav-bar.nav-tema-index,
+.header.nav-tema-index,
+.header-top.nav-tema-index,
+header.header.nav-tema-index {
     background: linear-gradient(180deg, #0a0c12 0%, #07080d 100%);
     border-bottom-color: #171c28;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
 /* 2. Coffee Bravo / Cardápio (Tonalidade quente marrom café torrado e caramelo) */
-#nav-bar.nav-tema-cardapio {
+#bravoHeaderGlobalWrapper.nav-tema-cardapio,
+#nav-bar.nav-tema-cardapio,
+.header.nav-tema-cardapio,
+.header-top.nav-tema-cardapio,
+header.header.nav-tema-cardapio {
     background: linear-gradient(180deg, #18100b 0%, #120c08 100%);
     border-bottom-color: #382014;
     box-shadow: 0 4px 24px rgba(24, 15, 10, 0.6);
 }
 
 /* 3. Calendário Acadêmico (Cinza escuro, grafite e cinza claro sofisticado) */
-#nav-bar.nav-tema-calendario {
+#bravoHeaderGlobalWrapper.nav-tema-calendario,
+#nav-bar.nav-tema-calendario,
+.header.nav-tema-calendario,
+.header-top.nav-tema-calendario,
+header.header.nav-tema-calendario {
     background: linear-gradient(180deg, #1c1c22 0%, #121215 100%);
     border-bottom-color: #363640;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
 }
 
 /* 4. Formações Musicais (Índigo e ardósia erudito elegante) */
-#nav-bar.nav-tema-formacoes {
+#bravoHeaderGlobalWrapper.nav-tema-formacoes,
+#nav-bar.nav-tema-formacoes,
+.header.nav-tema-formacoes,
+.header-top.nav-tema-formacoes,
+header.header.nav-tema-formacoes {
     background: linear-gradient(180deg, #141727 0%, #0e101c 100%);
     border-bottom-color: #242944;
     box-shadow: 0 4px 24px rgba(17, 20, 35, 0.6);
 }
 
 /* 5. Formação Selecionada (Matiz sutil da formação ativa com brilho harmônico) */
-#nav-bar.nav-tema-formacao-selecionada {
+#bravoHeaderGlobalWrapper.nav-tema-formacao-selecionada,
+#nav-bar.nav-tema-formacao-selecionada,
+.header.nav-tema-formacao-selecionada,
+.header-top.nav-tema-formacao-selecionada,
+header.header.nav-tema-formacao-selecionada {
     background: var(--navbar-formation-bg, linear-gradient(180deg, #121422 0%, #0a0b14 100%));
     border-bottom-color: var(--navbar-formation-border, var(--formation-border, rgba(164, 173, 229, 0.3)));
     box-shadow: 0 4px 24px var(--formation-glow, rgba(0, 0, 0, 0.55));
 }
 
 /* 6. Aulas e Instrumentos — Instituto Musical Bravo Tatuí (Página Principal: Sólida, Sem Degradê) */
-#nav-bar.nav-tema-instrumentos {
+#bravoHeaderGlobalWrapper.nav-tema-instrumentos,
+#nav-bar.nav-tema-instrumentos,
+.header.nav-tema-instrumentos,
+.header-top.nav-tema-instrumentos,
+header.header.nav-tema-instrumentos {
     background: #0d0a08;
     border-bottom: 1px solid #201a14;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
 }
 
 /* 7. Instrumento Selecionado — Instituto Musical Bravo Tatuí (Navbar 100% Sólida com Degradê Dourado) */
-#nav-bar.nav-tema-inst-selecionado {
+#bravoHeaderGlobalWrapper.nav-tema-inst-selecionado,
+#nav-bar.nav-tema-inst-selecionado,
+.header.nav-tema-inst-selecionado,
+.header-top.nav-tema-inst-selecionado,
+header.header.nav-tema-inst-selecionado {
     background: linear-gradient(180deg, #2b2216 0%, #17130e 55%, #0d0b08 100%);
     border-bottom: 1px solid rgba(245, 214, 150, 0.35);
     box-shadow: 0 4px 28px rgba(245, 214, 150, 0.22), 0 14px 40px rgba(0, 0, 0, 0.75);
 }
 
 /* 8. Login e Autenticação (Grafite escuro com cinza acetinado) */
-#nav-bar.nav-tema-login {
+#bravoHeaderGlobalWrapper.nav-tema-login,
+#nav-bar.nav-tema-login,
+.header.nav-tema-login,
+.header-top.nav-tema-login,
+header.header.nav-tema-login {
     background: linear-gradient(180deg, #0d0f17 0%, #080910 100%);
     border-bottom-color: #1a1e2c;
     box-shadow: 0 4px 22px rgba(9, 11, 18, 0.55);
 }
 
 /* 9. Orquestra Bravo Tatuí — Instituto Musical Bravo Tatuí (Navbar 100% Sólida com Degradê Dourado) */
-#nav-bar.nav-tema-orquestra {
+#bravoHeaderGlobalWrapper.nav-tema-orquestra,
+#nav-bar.nav-tema-orquestra,
+.header.nav-tema-orquestra,
+.header-top.nav-tema-orquestra,
+header.header.nav-tema-orquestra {
     background: linear-gradient(180deg, #2b2216 0%, #17130e 55%, #0d0b08 100%);
     border-bottom: 1px solid rgba(245, 214, 150, 0.35);
     box-shadow: 0 4px 28px rgba(245, 214, 150, 0.22), 0 14px 40px rgba(0, 0, 0, 0.75);

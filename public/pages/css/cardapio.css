@@ -71,10 +71,10 @@ a {
 
 /* Header Superior */
 .header-top {
-    background-color: #170e08;
-    border-bottom: 1px solid var(--cafe-borda-sutil);
-    height: 34px;
-    min-height: 28px;
+    background-color: transparent;
+    border-bottom: none;
+    height: 32px;
+    min-height: 32px;
     display: flex;
     align-items: center;
     padding-left: 2%;
@@ -561,6 +561,14 @@ a {
     color: #ffffff;
 }
 
+.btn-card-qtd-step:disabled,
+.btn-card-qtd-step.btn-step-desabilitado {
+    opacity: 0.3 !important;
+    cursor: not-allowed !important;
+    color: var(--cafe-texto-esmaecido) !important;
+    background: transparent !important;
+}
+
 .card-qtd-num {
     font-size: 12.5px;
     font-weight: 700;
@@ -865,9 +873,30 @@ a {
     margin: 0;
 }
 
+.carrinho-subtitulo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+
 .carrinho-subtitulo {
     font-size: 11.5px;
     color: var(--cafe-texto-muted);
+}
+
+.carrinho-limite-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: var(--cafe-ouro-caramelo);
+    background: rgba(228, 184, 126, 0.12);
+    border: 1px solid rgba(228, 184, 126, 0.28);
+    padding: 1px 6px;
+    border-radius: 4px;
+    line-height: 1.3;
 }
 
 .carrinho-header-acoes {
@@ -1057,6 +1086,28 @@ a {
 .btn-carrinho-step:hover {
     background: rgba(228, 184, 126, 0.15);
     color: #ffffff;
+}
+
+.btn-carrinho-step:disabled,
+.btn-carrinho-step.btn-step-desabilitado {
+    opacity: 0.3 !important;
+    cursor: not-allowed !important;
+    color: var(--cafe-texto-esmaecido) !important;
+    background: transparent !important;
+}
+
+.carrinho-item-max-badge {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 6px;
+    vertical-align: middle;
 }
 
 .carrinho-qtd-display {

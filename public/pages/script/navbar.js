@@ -89,7 +89,7 @@
         }
 
         
-        nav.classList.remove(
+        const todosTemasNavbar = [
             "nav-tema-index",
             "nav-tema-orquestra",
             "nav-tema-cardapio",
@@ -99,7 +99,8 @@
             "nav-tema-instrumentos",
             "nav-tema-inst-selecionado",
             "nav-tema-login"
-        );
+        ];
+        nav.classList.remove(...todosTemasNavbar);
         nav.classList.add(temaPagina);
 
         // Identifica se está na página do Instituto Musical (Aulas / Instrumentos)
@@ -265,13 +266,25 @@
         // Unifica cabeçalho superior (.header) e navbar (#nav-bar) em um wrapper sticky único em y=0
         // Isso elimina a colisão e parada mecânica que ocorria quando a navbar tentava grudar no topo
         let wrapper = document.getElementById("bravoHeaderGlobalWrapper");
-        const headerTop = nav.previousElementSibling;
+        let headerTop = nav.previousElementSibling;
         if (!wrapper && headerTop && (headerTop.classList.contains("header") || headerTop.classList.contains("header-top") || headerTop.tagName === "HEADER")) {
             wrapper = document.createElement("div");
             wrapper.id = "bravoHeaderGlobalWrapper";
             headerTop.parentNode.insertBefore(wrapper, headerTop);
             wrapper.appendChild(headerTop);
             wrapper.appendChild(nav);
+        } else if (wrapper && !headerTop) {
+            headerTop = wrapper.querySelector(".header, .header-top, header.header");
+        }
+
+        // Aplica o mesmo tema no wrapper e no header superior para mesclar completamente
+        if (wrapper) {
+            wrapper.classList.remove(...todosTemasNavbar);
+            wrapper.classList.add(temaPagina);
+        }
+        if (headerTop) {
+            headerTop.classList.remove(...todosTemasNavbar);
+            headerTop.classList.add(temaPagina);
         }
 
         // Configuração da Navbar Inteligente (Hide on Scroll Down, Show on Scroll Up)

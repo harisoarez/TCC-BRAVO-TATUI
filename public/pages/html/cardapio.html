@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coffee Bravo - Cardápio</title>
-    <link rel="stylesheet" href="../css/navbar.css?v=2">
+    <link rel="stylesheet" href="../css/navbar.css?v=3">
     <link rel="stylesheet" href="../css/cardapio.css">
 </head>
 <body>
@@ -116,7 +116,10 @@
                     </div>
                     <div>
                         <h3>Seu Pedido</h3>
-                        <span id="carrinhoQtdSubtitulo" class="carrinho-subtitulo">0 itens selecionados</span>
+                        <div class="carrinho-subtitulo-wrapper">
+                            <span id="carrinhoQtdSubtitulo" class="carrinho-subtitulo">0 itens selecionados</span>
+                            <span class="carrinho-limite-tag" title="Limite máximo de 5 unidades por item">Máx. 5 un./item</span>
+                        </div>
                     </div>
                 </div>
                 <div class="carrinho-header-acoes">
@@ -282,7 +285,7 @@
     </footer>
 
     <!-- Scripts de Funcionalidade -->
-    <script src="../script/navbar.js?v=2"></script>
+    <script src="../script/navbar.js?v=3"></script>
     <script src="../script/cardapio.js"></script>
 </body>
 </html>

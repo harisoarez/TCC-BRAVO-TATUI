@@ -1,7 +1,13 @@
 // Orquestra Bravo Tatuí - Interatividade, Carregamento Dinâmico & CRUD Administrativo
 
 (function () {
-    const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
+    function escaparHtml(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[caractere]);
+    }
+
+
 
     // Elementos do Modal de Vídeo
     const videoModal = document.getElementById("videoModal");
@@ -23,40 +29,20 @@
     // =========================================================
     // 1. Verificação de Acesso Administrativo (Admin e Owner)
     // =========================================================
-    function decodificarToken(token) {
-        if (!token) return null;
-        try {
-            const partes = token.split(".");
-            if (partes.length !== 3) return null;
-            const payloadBase64 = partes[1].replace(/-/g, "+").replace(/_/g, "/");
-            const jsonStr = decodeURIComponent(
-                atob(payloadBase64)
-                    .split("")
-                    .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-                    .join("")
-            );
-            return JSON.parse(jsonStr);
-        } catch (e) {
-            return null;
-        }
-    }
 
     function obterUsuarioAtual() {
-        const token = localStorage.getItem("authToken");
-        if (!token) return null;
 
-        const payload = decodificarToken(token);
         let u = {};
         try {
             const raw = localStorage.getItem("usuario");
             if (raw) u = JSON.parse(raw);
         } catch (e) {}
 
-        const tipo = (payload?.tipo_usuario || u.tipo_usuario || u.tipo || "").toLowerCase();
+        if (!u.id_usuario && !u.id) return null;
+        const tipo = (u.tipo_usuario || u.tipo || "").toLowerCase();
         return {
-            token,
             tipo,
-            nome: payload?.nome || u.nome || "Usuário",
+            nome: u.nome || "Usuário",
             isAdmin: tipo === "admin" || tipo === "owner",
             isOwner: tipo === "owner"
         };
@@ -68,8 +54,8 @@
             if (barraAdmin) {
                 barraAdmin.style.display = "flex";
             }
-            if (linkPainelOrquestra && u.token) {
-                linkPainelOrquestra.href = `${API_BASE}/paginas/orquestra?token=${encodeURIComponent(u.token)}`;
+            if (linkPainelOrquestra) {
+                linkPainelOrquestra.href = `/paginas/orquestra`;
             }
         } else {
             if (barraAdmin) {
@@ -83,7 +69,7 @@
     // =========================================================
     async function carregarDadosOrquestra() {
         try {
-            const resp = await fetch(`${API_BASE}/api/orquestra`);
+            const resp = await fetch(`/api/orquestra`);
             const json = await resp.json();
 
             if (json.sucesso && json.dados) {
@@ -106,7 +92,13 @@
             if (partes.length >= 2) {
                 const primeira = partes[0];
                 const resto = partes.slice(1).join(" ");
-                displayTitulo.innerHTML = `<span class="palavra-orquestra">${primeira}</span> <span class="palavra-bravo">${resto}</span>`;
+                const primeiraParte = document.createElement("span");
+                primeiraParte.className = "palavra-orquestra";
+                primeiraParte.textContent = primeira;
+                const segundaParte = document.createElement("span");
+                segundaParte.className = "palavra-bravo";
+                segundaParte.textContent = resto;
+                displayTitulo.replaceChildren(primeiraParte, " ", segundaParte);
             } else {
                 displayTitulo.textContent = c.titulo;
             }
@@ -165,29 +157,41 @@
 
     function renderizarVideosNaPagina(videos) {
         const container = document.getElementById("containerGridVideos");
-        if (!container || !Array.isArray(videos) || videos.length === 0) return;
-
-        container.innerHTML = videos.map(v => {
-            const thumb = v.thumbnail_url || "../images/orquestra/video1.jpg";
-
-            return `
-                <article class="card-video" onclick="abrirVideoModal('${v.titulo.replace(/'/g, "\\'")}', '${v.video_url}')" title="Assistir ${v.titulo}">
-                    <div class="video-thumbnail-container">
-                        <img src="${thumb}" alt="${v.titulo}" class="video-thumb" onerror="this.onerror=null; this.src='../images/orquestra/video1.jpg';">
-                        <div class="video-overlay-gradient"></div>
-                        <div class="video-play-btn" aria-label="Reproduzir vídeo">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="#0c0c0c" style="margin-left: 2px;">
-                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="video-info-box">
-                        <h3 class="video-titulo">${v.titulo}</h3>
-                        <span class="video-subtitulo">${v.data_apresentacao || 'Apresentação Oficial'}</span>
-                    </div>
-                </article>
-            `;
-        }).join("");
+        if (!container || !Array.isArray(videos)) return;
+        if (!videos.length) {
+            const vazio = document.createElement("p");
+            vazio.textContent = "Nenhum vídeo disponível no momento.";
+            container.replaceChildren(vazio);
+            return;
+        }
+        container.replaceChildren(...videos.map(video => {
+            const card = document.createElement("article");
+            card.className = "card-video";
+            card.innerHTML = '<div class="video-thumbnail-container"><img class="video-thumb"><div class="video-overlay-gradient"></div><div class="video-play-btn" aria-hidden="true">▶</div></div><div class="video-info-box"><h3 class="video-titulo"></h3><span class="video-subtitulo"></span></div>';
+            card.tabIndex = 0;
+            card.setAttribute("role", "button");
+            card.setAttribute("aria-label", "Assistir " + video.titulo);
+            const imagem = card.querySelector("img");
+            imagem.alt = "";
+            imagem.loading = "lazy";
+            const padrao = "/images/orquestra/video1.jpg";
+            imagem.addEventListener("error", () => { imagem.src = padrao; }, { once: true });
+            try {
+                const thumb = new URL(video.thumbnail_url || padrao, location.href);
+                imagem.src = thumb.origin === location.origin || thumb.protocol === "https:" ? thumb.href : padrao;
+            } catch {
+                imagem.src = padrao;
+            }
+            card.querySelector("h3").textContent = video.titulo;
+            card.querySelector("span").textContent = video.data_apresentacao || "Apresentação oficial";
+            card.addEventListener("click", () => abrirVideoModal(video.titulo, video.video_url));
+            card.addEventListener("keydown", evento => {
+                if (!["Enter", " "].includes(evento.key)) return;
+                evento.preventDefault();
+                card.click();
+            });
+            return card;
+        }));
     }
 
     // =========================================================
@@ -200,8 +204,19 @@
             modalTitulo.textContent = titulo || "Apresentação da Orquestra";
         }
 
-        const urlComAutoplay = url.includes("?") ? `${url}&autoplay=1` : `${url}?autoplay=1`;
-        videoIframe.src = urlComAutoplay;
+        let videoId;
+        try {
+            const origem = new URL(url);
+            if (origem.protocol !== "https:") return;
+            if (origem.hostname === "youtu.be") videoId = origem.pathname.slice(1);
+            if (["youtube.com", "www.youtube.com", "www.youtube-nocookie.com"].includes(origem.hostname)) {
+                videoId = origem.pathname.startsWith("/embed/") ? origem.pathname.split("/")[2] : origem.searchParams.get("v");
+            }
+        } catch {
+            return;
+        }
+        if (!/^[\w-]{11}$/.test(videoId || "")) return;
+        videoIframe.src = "https://www.youtube-nocookie.com/embed/" + videoId + "?autoplay=1";
 
         videoModal.classList.add("modal-aberto");
         videoModal.setAttribute("aria-hidden", "false");
@@ -300,10 +315,10 @@
         container.innerHTML = videos.map(v => `
             <div class="item-video-admin">
                 <div>
-                    <strong style="color: #F5D696;">${v.titulo}</strong>
-                    <div style="font-size: 11px; color: #94a3b8;">${v.data_apresentacao || 'Sem data'} • ${v.video_url}</div>
+                    <strong style="color: #F5D696;">${escaparHtml(v.titulo)}</strong>
+                    <div style="font-size: 11px; color: #94a3b8;">${escaparHtml(v.data_apresentacao || 'Sem data')} • ${escaparHtml(v.video_url)}</div>
                 </div>
-                <button type="button" class="btn-excluir-video-admin" onclick="excluirVideoViaApi(${v.id_video})">Excluir</button>
+                <button type="button" class="btn-excluir-video-admin" onclick="excluirVideoViaApi(${Number(v.id_video)})">Excluir</button>
             </div>
         `).join("");
     }
@@ -355,7 +370,7 @@
         };
 
         try {
-            const resp = await fetch(`${API_BASE}/api/orquestra`, {
+            const resp = await fetch(`/api/orquestra`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -415,7 +430,7 @@
         }
 
         try {
-            const resp = await fetch(`${API_BASE}/api/orquestra/videos`, {
+            const resp = await fetch(`/api/orquestra/videos`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -459,7 +474,7 @@
         if (!u || !u.isAdmin) return;
 
         try {
-            const resp = await fetch(`${API_BASE}/api/orquestra/videos/${id_video}`, {
+            const resp = await fetch(`/api/orquestra/videos/${id_video}`, {
                 method: "DELETE",
                 headers: {
                     "Authorization": `Bearer ${u.token}`

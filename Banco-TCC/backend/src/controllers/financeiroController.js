@@ -1,3 +1,4 @@
+const { dataValida } = require("../utils/datasBravo");
 const financeiroModel = require("../models/financeiroModel");
 const usuarioModel = require("../models/usuarioModel");
 const alunoModel = require("../models/alunoModel");
@@ -6,7 +7,7 @@ const professorModel = require("../models/professorModel");
 async function cadastrarRecebimento(req, res) {
     const { data_vencimento, valor, aluno_idaluno, forma_pagamento } = req.body;
 
-    if (!data_vencimento || !valor || !aluno_idaluno) {
+    if (!dataValida(data_vencimento) || !/^(?:\d+)(?:\.\d{1,2})?$/.test(String(valor)) || Number(valor) <= 0 || Number(valor) > 99999999.99 || !aluno_idaluno) {
         return res.status(400).json({
             sucesso: false,
             mensagem: "Data de vencimento, valor e aluno são obrigatórios.",
@@ -62,7 +63,7 @@ async function listarMeusRecebimentos(req, res) {
         const idUsuario = req.user.id_usuario;
         const usuario = await usuarioModel.buscarPorId(idUsuario);
 
-        if (!usuario || usuario.tipo_usuario !== "aluno") {
+        if (!usuario || !["aluno", "normal"].includes(usuario.tipo_usuario)) {
             return res.status(403).json({
                 sucesso: false,
                 mensagem: "Apenas alunos podem ver seus próprios recebimentos.",
@@ -153,7 +154,7 @@ async function excluirRecebimento(req, res) {
 async function cadastrarPagamento(req, res) {
     const { data_vencimento, valor, professor_idprofessor, forma_pagamento } = req.body;
 
-    if (!data_vencimento || !valor || !professor_idprofessor) {
+    if (!dataValida(data_vencimento) || !/^(?:\d+)(?:\.\d{1,2})?$/.test(String(valor)) || Number(valor) <= 0 || Number(valor) > 99999999.99 || !professor_idprofessor) {
         return res.status(400).json({
             sucesso: false,
             mensagem: "Data de vencimento, valor e professor são obrigatórios.",

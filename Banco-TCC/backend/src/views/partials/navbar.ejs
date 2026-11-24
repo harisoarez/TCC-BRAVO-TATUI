@@ -94,7 +94,7 @@
                 <span class="painel-user-nome"><%= nomeExibicao %></span>
                 <span class="painel-user-cargo <%= isOwner ? 'cargo-owner' : (tipo === 'admin' ? 'cargo-admin' : 'cargo-normal') %>"><%= rotuloCargo %></span>
             </div>
-            <a href="/logout" onclick="localStorage.removeItem('authToken'); localStorage.removeItem('usuario'); sessionStorage.clear();" class="btn-painel-sair" title="Encerrar Sessão">
+            <a href="/logout" onclick="event.preventDefault(); fetch('/api/logout', {method: 'POST'}).finally(() => { localStorage.removeItem('usuario'); sessionStorage.clear(); location.assign('/site/login.html'); });" class="btn-painel-sair" title="Encerrar Sessão">
                 Sair
             </a>
         </div>
@@ -197,7 +197,18 @@
             <div id="painelSecaoAluno">
                 <div class="form-grupo">
                     <label for="painelDataNasc">Data de Nascimento (Aluno)</label>
-                    <input type="date" id="painelDataNasc">
+                    <input type="date" id="painelDataNasc" data-responsavel="painelResponsavel">
+<fieldset id="painelResponsavel" hidden>
+    <legend>Responsável legal</legend>
+    <label for="painelResponsavelNome">Nome</label>
+    <input id="painelResponsavelNome" type="text" maxlength="100">
+    <label for="painelResponsavelTelefone">Telefone</label>
+    <input id="painelResponsavelTelefone" type="tel" maxlength="20">
+    <label for="painelResponsavelEmail">E-mail</label>
+    <input id="painelResponsavelEmail" type="email" maxlength="85">
+    <label for="painelResponsavelParentesco">Parentesco</label>
+    <input id="painelResponsavelParentesco" type="text" maxlength="45">
+</fieldset>
                     <small style="color: var(--text-muted); font-size: 11px;">Usada para aniversários e controle acadêmico.</small>
                 </div>
 
@@ -252,12 +263,7 @@
 
 <script>
     (function() {
-        // Sincroniza token se foi passado na URL
-        const urlParams = new URLSearchParams(window.location.search);
-        const tokenQuery = urlParams.get('token');
-        if (tokenQuery) {
-            localStorage.setItem('authToken', tokenQuery);
-        }
+        localStorage.removeItem("authToken");
 
         // Sincroniza usuário ativo da sessão no localStorage
         <% if (locals.usuario) { %>
@@ -296,13 +302,11 @@
         btn.disabled = true;
         btn.textContent = 'Salvando perfil...';
 
-        const token = localStorage.getItem('authToken');
         const formData = new FormData(this);
 
         try {
             const resp = await fetch('/api/usuarios/perfil', {
                 method: 'POST',
-                headers: token ? { Authorization: 'Bearer ' + token } : {},
                 body: formData,
             });
 
@@ -412,7 +416,7 @@
             e.preventDefault();
             const btn = document.getElementById('btnSubmitContaPainel');
             const fb = document.getElementById('feedbackCriarContaPainel');
-            const token = localStorage.getItem('authToken');
+
 
             const nome = document.getElementById('painelNovoNome').value.trim();
             const email = document.getElementById('painelNovoEmail').value.trim();
@@ -433,7 +437,6 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        ...(token ? { Authorization: 'Bearer ' + token } : {}),
                     },
                     body: JSON.stringify({
                         nome,
@@ -442,6 +445,7 @@
                         telefone,
                         tipo_usuario,
                         data_nascimento,
+                        responsaveis: window.lerResponsaveisBravo("painelDataNasc"),
                         cursos: cursosChecked,
                         especialidades: espChecked,
                         senha,

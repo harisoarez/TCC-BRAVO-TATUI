@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Redefinir senha | Escola Bravo</title>
+    <link rel="stylesheet" href="/css/login.css">
+    <script src="/script/redefinirSenha.js" defer></script>
+</head>
+<body>
+    <main class="login-container">
+        <h1>Redefinir senha</h1>
+        <form id="formRedefinir">
+            <label for="novaSenha">Nova senha</label>
+            <input id="novaSenha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+            <label for="confirmarSenha">Confirme a nova senha</label>
+            <input id="confirmarSenha" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+            <button type="submit">Salvar nova senha</button>
+        </form>
+        <p id="mensagem" role="status" aria-live="polite"></p>
+        <a href="/site/login.html">Ir para o login</a>
+    </main>
+</body>
+</html>

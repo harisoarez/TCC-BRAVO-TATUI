@@ -1,7 +1,6 @@
 // Cardápio - Coffee Bravo
 
 (function () {
-    const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
     const STORAGE_CARRINHO_KEY = "coffee_bravo_carrinho_v1";
     const STORAGE_CLIENTE_KEY = "coffee_bravo_cliente_v1";
     const LIMITE_QTD_POR_ITEM = 5;
@@ -25,41 +24,21 @@
     }
 
     
-    function decodificarToken(token) {
-        if (!token) return null;
-        try {
-            const partes = token.split(".");
-            if (partes.length !== 3) return null;
-            const payloadBase64 = partes[1].replace(/-/g, "+").replace(/_/g, "/");
-            const jsonStr = decodeURIComponent(
-                atob(payloadBase64)
-                    .split("")
-                    .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-                    .join("")
-            );
-            return JSON.parse(jsonStr);
-        } catch (e) {
-            return null;
-        }
-    }
 
     // Permissões
     function checarPermissoesAdmin() {
-        const token = localStorage.getItem("authToken");
         let u = null;
         try {
             const uStr = localStorage.getItem("usuario");
             if (uStr) u = JSON.parse(uStr);
         } catch (e) {}
 
-        const payload = decodificarToken(token);
-        const tipo = (payload?.tipo_usuario || u?.tipo_usuario || u?.tipo || "").toLowerCase();
+        const tipo = (u?.tipo_usuario || u?.tipo || "").toLowerCase();
 
         usuarioLogado = {
-            id: payload?.id_usuario || u?.id_usuario || u?.id,
-            nome: payload?.nome || u?.nome || "Usuário",
+            id: u?.id_usuario || u?.id,
+            nome: u?.nome || "Usuário",
             tipo: tipo,
-            token: token,
         };
 
         isAdmin = tipo === "admin" || tipo === "owner";
@@ -69,8 +48,8 @@
             if (isAdmin) {
                 toolbar.style.display = "flex";
                 const linkPainel = document.getElementById("btnAdminIrPainel");
-                if (linkPainel && token) {
-                    linkPainel.href = `${API_BASE}/paginas/cardapio?token=${encodeURIComponent(token)}`;
+                if (linkPainel) {
+                    linkPainel.href = `/paginas/cardapio`;
                 }
             } else {
                 toolbar.style.display = "none";
@@ -91,7 +70,7 @@
         `;
 
         try {
-            const resp = await fetch(`${API_BASE}/api/cardapio`);
+            const resp = await fetch(`/api/cardapio`);
             const dados = await resp.json();
 
             if (dados.sucesso && Array.isArray(dados.itens)) {
@@ -417,15 +396,13 @@
             formData.set("categoria", catNova || "Cafés");
         }
 
-        const token = usuarioLogado?.token || localStorage.getItem("authToken");
 
         try {
-            const url = isEdicao ? `${API_BASE}/api/cardapio/${id}` : `${API_BASE}/api/cardapio`;
+            const url = isEdicao ? `/api/cardapio/${id}` : `/api/cardapio`;
             const metodo = isEdicao ? "PUT" : "POST";
 
             const resp = await fetch(url, {
                 method: metodo,
-                headers: token ? { Authorization: "Bearer " + token } : {},
                 body: formData,
             });
 
@@ -448,13 +425,11 @@
     }
 
     window.alternarStatusPublic = async function (id, novoStatus) {
-        const token = usuarioLogado?.token || localStorage.getItem("authToken");
         try {
-            const resp = await fetch(`${API_BASE}/api/cardapio/${id}/status`, {
+            const resp = await fetch(`/api/cardapio/${id}/status`, {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
-                    ...(token ? { Authorization: "Bearer " + token } : {}),
                 },
                 body: JSON.stringify({ disponivel: novoStatus }),
             });
@@ -488,15 +463,13 @@
     };
 
     async function executarExclusaoPublic(id) {
-        const token = usuarioLogado?.token || localStorage.getItem("authToken");
         const btn = document.getElementById("btnConfirmarExclusaoPublic");
         btn.disabled = true;
         btn.textContent = "Excluindo...";
 
         try {
-            const resp = await fetch(`${API_BASE}/api/cardapio/${id}`, {
+            const resp = await fetch(`/api/cardapio/${id}`, {
                 method: "DELETE",
-                headers: token ? { Authorization: "Bearer " + token } : {},
             });
             const dados = await resp.json();
 
@@ -870,12 +843,53 @@
         painel.setAttribute("aria-hidden", "true");
     };
 
-    window.enviarPedidoWhatsapp = function () {
+    let conferindoPedido = false;
+    async function conferirCarrinho() {
+        const resposta = await fetch("/api/cardapio", { cache: "no-store" });
+        const dados = await resposta.json();
+        if (!resposta.ok || !dados.sucesso || !Array.isArray(dados.itens)) throw new Error("Cardápio indisponível");
+        todosItens = dados.itens;
+        const produtos = new Map(todosItens.map(item => [Number(item.id_item), item]));
+        let mudou = false;
+        const itensAtuais = [];
+        for (const item of carrinho) {
+            const produto = produtos.get(Number(item.id_item));
+            if (!produto || ![true, 1, "1"].includes(produto.disponivel)) {
+                mudou = true;
+                continue;
+            }
+            const preco = Number(produto.preco);
+            if (preco !== Number(item.preco) || produto.nome !== item.nome) mudou = true;
+            itensAtuais.push({ ...item, nome: produto.nome, preco, quantidade: Math.min(LIMITE_QTD_POR_ITEM, item.quantidade) });
+        }
+        carrinho = itensAtuais;
+        salvarCarrinhoStorage();
+        atualizarUiCarrinho();
+        renderizarItensPainelCarrinho();
+        renderizarProdutos();
+        if (mudou) {
+            mostrarToastCarrinho("O cardápio mudou. Confira os itens e valores atualizados antes de enviar.");
+            return false;
+        }
+        return carrinho.length > 0;
+    }
+
+    window.enviarPedidoWhatsapp = async function () {
+        if (conferindoPedido) return;
         if (carrinho.length === 0) {
             mostrarToastCarrinho("Seu carrinho está vazio! Adicione itens antes de pedir.");
             return;
         }
 
+        conferindoPedido = true;
+        try {
+            if (!await conferirCarrinho()) return;
+        } catch {
+            mostrarToastCarrinho("Não foi possível confirmar o cardápio. Tente novamente.");
+            return;
+        } finally {
+            conferindoPedido = false;
+        }
         salvarPreferenciasCliente();
 
         const campoNome = document.getElementById("carrinhoNomeCliente");
@@ -921,7 +935,7 @@
         const numeroWhatsapp = "5515996257683";
         const url = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(msg)}`;
 
-        window.open(url, "_blank");
+        window.location.assign(url);
     };
 
     // Inicialização

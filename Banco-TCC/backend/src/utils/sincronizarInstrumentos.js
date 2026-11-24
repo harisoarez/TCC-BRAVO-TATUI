@@ -124,44 +124,21 @@ const instrumentosOficiais = [
 ];
 
 async function sincronizar() {
-    console.log("Iniciando sincronização dos instrumentos com a página oficial...");
-
-    try {
-        // Remove instrumentos legados fora dos 10 oficiais
-        await pool.query("DELETE FROM instrumento");
-        await pool.query("ALTER TABLE instrumento AUTO_INCREMENT = 1");
-
-        for (const inst of instrumentosOficiais) {
-            await pool.query(
-                `INSERT INTO instrumento (id_instrumento, nome, categoria, icone, imagem_url, descricao, disponivel_aulas, disponivel_eventos, ativo, ordem)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                [
-                    inst.id_instrumento,
-                    inst.nome,
-                    inst.categoria,
-                    inst.icone,
-                    inst.imagem_url,
-                    inst.descricao,
-                    inst.disponivel_aulas,
-                    inst.disponivel_eventos,
-                    inst.ativo,
-                    inst.ordem
-                ]
-            );
-        }
-
-        const [resultado] = await pool.query("SELECT id_instrumento, nome, categoria, imagem_url FROM instrumento ORDER BY ordem, id_instrumento");
-        console.log(`Sucesso! Agora o banco possui exatamente ${resultado.length} instrumentos baseados na página oficial:`);
-        console.table(resultado);
-        process.exit(0);
-    } catch (err) {
-        console.error("Erro durante sincronização:", err);
-        process.exit(1);
+    for (const inst of instrumentosOficiais) {
+        await pool.query(
+            "INSERT INTO instrumento (nome, categoria, icone, imagem_url, descricao, disponivel_aulas, disponivel_eventos, ativo, ordem) " +
+            "SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM instrumento WHERE nome = ?)",
+            [inst.nome, inst.categoria, inst.icone, inst.imagem_url, inst.descricao, inst.disponivel_aulas,
+                inst.disponivel_eventos, inst.ativo, inst.ordem, inst.nome]
+        );
     }
 }
 
 if (require.main === module) {
-    sincronizar();
+    sincronizar().catch(erro => {
+        console.error("Falha ao importar instrumentos:", erro.message);
+        process.exitCode = 1;
+    }).finally(() => pool.end());
 }
 
 module.exports = { instrumentosOficiais, sincronizar };

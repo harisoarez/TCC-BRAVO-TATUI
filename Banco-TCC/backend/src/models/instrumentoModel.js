@@ -21,18 +21,9 @@ const instrumentoModel = {
                 )
             `);
 
-            // Verifica se a tabela já possui instrumentos cadastrados ou se possui dados legados
             const [linhas] = await pool.query("SELECT COUNT(*) AS total FROM instrumento");
-            const [temLegados] = await pool.query("SELECT COUNT(*) AS total FROM instrumento WHERE nome IN ('Harpa Clássica', 'Clarim Triunfal', 'Ukulelê', 'Acordeon', 'Cajon / Percussão Leve')");
-
-            const precisaSincronizar = (linhas[0].total === 0 || (temLegados[0] && temLegados[0].total > 0));
-
-            if (precisaSincronizar) {
-                console.log("Sincronizando tabela de instrumentos com os 10 instrumentos da página oficial...");
+            if (Number(linhas[0].total) === 0) {
                 const { instrumentosOficiais } = require("../utils/sincronizarInstrumentos");
-
-                await pool.query("DELETE FROM instrumento");
-                await pool.query("ALTER TABLE instrumento AUTO_INCREMENT = 1");
 
                 for (const inst of instrumentosOficiais) {
                     await pool.query(
@@ -55,7 +46,7 @@ const instrumentoModel = {
                 console.log(`Catálogo sincronizado com sucesso: exatamente ${instrumentosOficiais.length} instrumentos.`);
             }
         } catch (erro) {
-            console.error("Erro ao garantir tabela de instrumentos:", erro.message);
+            throw erro;
         }
     },
 

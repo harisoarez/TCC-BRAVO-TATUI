@@ -1,3 +1,6 @@
+const { removerUpload } = require("../config/multerUpload");
+const { dataBravo, mesBravo, dataValida } = require("../utils/datasBravo");
+const { FORMAS_VALIDAS } = require("../models/financeiroModel");
 const dashboardModel = require("../models/dashboardModel");
 
 async function paginaDashboard(req, res) {
@@ -51,6 +54,8 @@ async function paginaDashboard(req, res) {
         titulo: "Dashboard Geral & Indicadores",
         usuario,
         isOwner,
+        mesAtual: mesBravo().rotulo,
+        mesAnterior: mesBravo(-1).rotulo,
         totalAlunos,
         totalProfessores,
         aniversariantes,
@@ -90,7 +95,7 @@ async function atualizarValorCurso(req, res) {
         });
     } catch (err) {
         console.error("Erro ao atualizar valor do curso:", err);
-        return res.status(500).json({ sucesso: false, mensagem: err.message || "Erro no servidor ao atualizar curso." });
+        return res.status(err.status || 500).json({ sucesso: false, mensagem: err.status ? err.message : "Erro no servidor ao atualizar curso." });
     }
 }
 
@@ -126,6 +131,7 @@ async function confirmarComprovante(req, res) {
 }
 
 async function registrarPagamento(req, res) {
+    let anexado = false;
     try {
         const usuario = req.session?.usuario;
         const tipo = (usuario?.tipo_usuario || "").toLowerCase();
@@ -140,6 +146,10 @@ async function registrarPagamento(req, res) {
             return res.status(400).json({ sucesso: false, mensagem: "ID do recebimento é obrigatório." });
         }
 
+        if ((dataPagamento && !dataValida(dataPagamento)) || (formaPagamento && !FORMAS_VALIDAS.includes(formaPagamento))) {
+            return res.status(400).json({ sucesso: false, mensagem: "Data ou forma de pagamento inválida." });
+        }
+
         let comprovanteUrl = null;
         if (req.file) {
             comprovanteUrl = `/uploads/comprovantes/${req.file.filename}`;
@@ -147,12 +157,13 @@ async function registrarPagamento(req, res) {
 
         const sucesso = await dashboardModel.registrarPagamento({
             idRecebimento,
-            dataPagamento: dataPagamento || new Date().toISOString().split("T")[0],
+            dataPagamento: dataPagamento || dataBravo(),
             formaPagamento: formaPagamento || "pix",
             comprovanteUrl,
         });
 
         if (sucesso) {
+            anexado = true;
             return res.json({
                 sucesso: true,
                 mensagem: "Pagamento registrado e comprovante anexado com sucesso!",
@@ -164,6 +175,8 @@ async function registrarPagamento(req, res) {
     } catch (err) {
         console.error("Erro ao registrar pagamento:", err);
         return res.status(500).json({ sucesso: false, mensagem: "Erro interno no servidor ao registrar pagamento." });
+    } finally {
+        if (!anexado) await removerUpload(req.file);
     }
 }
 

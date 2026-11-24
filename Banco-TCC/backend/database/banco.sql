@@ -16,7 +16,9 @@ CREATE TABLE IF NOT EXISTS usuario_login (
   descricao TEXT,
   data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   ultimo_acesso TIMESTAMP NULL,
-  primeiro_acesso TINYINT DEFAULT 1
+  primeiro_acesso TINYINT DEFAULT 1,
+  ativo TINYINT(1) NOT NULL DEFAULT 1,
+  versao_sessao INT UNSIGNED NOT NULL DEFAULT 0
 );
 
 -- Tabela de cursos e valores de mensalidade
@@ -38,7 +40,8 @@ CREATE TABLE IF NOT EXISTS aluno (
   endereco_bairro VARCHAR(60),
   endereco_cidade VARCHAR(60),
   endereco_cep VARCHAR(10),
-  data_nascimento DATE NOT NULL,
+  data_nascimento DATE NULL,
+  contrato_url VARCHAR(2048) NULL,
   usuario_login_id INT NOT NULL UNIQUE,
   FOREIGN KEY (usuario_login_id) 
     REFERENCES usuario_login(id_usuario)
@@ -110,11 +113,28 @@ CREATE TABLE IF NOT EXISTS financeiro_recebimento (
   status_parcela ENUM('pendente', 'em_analise', 'pago', 'atrasado') DEFAULT 'pendente',
   forma_pagamento ENUM('pix', 'cartao', 'boleto', 'dinheiro') NULL,
   comprovante_url VARCHAR(255) NULL,
+  pix_aberto CHAR(36) NULL,
   mes_referencia VARCHAR(20) NULL,
   aluno_idaluno INT NOT NULL,
   FOREIGN KEY (aluno_idaluno) 
     REFERENCES aluno(idaluno)
     ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS financeiro_pix (
+  referencia CHAR(36) PRIMARY KEY,
+  recebimento_id INT NOT NULL,
+  valor DECIMAL(10,2) NOT NULL,
+  pagador_email VARCHAR(255) NOT NULL,
+  ordem_id VARCHAR(64) UNIQUE NULL,
+  pagamento_id VARCHAR(64) NULL,
+  end_to_end_id VARCHAR(80) NULL,
+  estado ENUM('criando', 'aguardando', 'encerrado', 'pago', 'revisao') NOT NULL DEFAULT 'criando',
+  status_provedor VARCHAR(40) NULL,
+  detalhe_provedor VARCHAR(60) NULL,
+  confirmado_em DATETIME NULL,
+  criado_em TIMESTAMP NULL DEFAULT NULL,
+  FOREIGN KEY (recebimento_id) REFERENCES financeiro_recebimento(idfinanceiroRecebimento)
 );
 
 -- Tabela de contas a pagar (remuneração docente / despesas)
@@ -161,3 +181,21 @@ CREATE TABLE IF NOT EXISTS instrumento (
   data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS agenda_bloqueio (
+  id TINYINT PRIMARY KEY
+) ENGINE=InnoDB;
+INSERT IGNORE INTO agenda_bloqueio (id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS recuperacao_senha (
+  usuario_id INT PRIMARY KEY,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expira_em DATETIME NOT NULL,
+  FOREIGN KEY (usuario_id) REFERENCES usuario_login (id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sessao_web (
+  id VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  dados MEDIUMTEXT NOT NULL,
+  expira_em BIGINT NOT NULL,
+  INDEX idx_sessao_expira (expira_em)
+) ENGINE=InnoDB;

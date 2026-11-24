@@ -11,9 +11,10 @@
     <% } else { 
         const al = matricula.aluno;
         const mensAtual = matricula.mensalidadeAtual;
-        const statusAtual = mensAtual ? mensAtual.status_parcela : 'pendente';
+        const statusAtual = mensAtual ? mensAtual.status_parcela : "sem_cobranca";
+        const pagoPorPix = mensAtual?.comprovante_url?.startsWith("/paginas/matricula/pix/");
         const valorExato = mensAtual ? Number(mensAtual.valor).toFixed(2) : Number(matricula.valorFinal).toFixed(2);
-        const dataVencFormatada = mensAtual ? new Date(mensAtual.data_vencimento).toLocaleDateString('pt-BR') : '10/10/2026';
+        const dataVencFormatada = mensAtual ? new Date(mensAtual.data_vencimento).toLocaleDateString('pt-BR') : 'Sem vencimento';
     %>
 
     <header class="painel-header">
@@ -31,11 +32,19 @@
         </div>
     </header>
 
+    <% if (al.contrato_url) { %>
+        <p><a class="link-ver-comprovante" href="<%= al.contrato_url %>" target="_blank" rel="noopener noreferrer">Abrir contrato de matrícula</a></p>
+    <% } %>
+
     <!-- Mensalidade Atual -->
     <section class="mensalidades-card">
         <div class="secao-header">
-            <h2>Mensalidade de Outubro 2026</h2>
-            <% if (statusAtual === 'pago') { %>
+            <h2>Mensalidade de <%= matricula.mes.rotulo %></h2>
+            <% if (statusAtual === "sem_cobranca") { %>
+                <span class="status-pill">Sem cobrança lançada</span>
+            <% } else if (mensAtual.pix_em_revisao) { %>
+                <span class="status-pill em_analise">Pix em conferência</span>
+            <% } else if (statusAtual === 'pago') { %>
                 <span class="status-pill pago">● Pagamento Confirmado</span>
             <% } else if (statusAtual === 'em_analise') { %>
                 <span class="status-pill em_analise">Comprovante em Análise</span>
@@ -77,13 +86,18 @@
         </div>
 
         <!-- MENSAGEM CONFORME O STATUS -->
-        <% if (statusAtual === 'pago') { %>
+        <% if (statusAtual === 'sem_cobranca') { %>
+            <p>Consulte a secretaria se precisar de informações sobre a próxima mensalidade.</p>
+        <% } else if (mensAtual.pix_em_revisao) { %>
+            <p>O pagamento Pix está em conferência. Consulte a secretaria para verificar a situação da mensalidade.</p>
+            <a class="link-ver-comprovante" href="<%= mensAtual.comprovante_url %>">Ver registro de pagamento Pix</a>
+        <% } else if (statusAtual === 'pago') { %>
             <div style="background: rgba(34, 197, 94, 0.12); border: 1.5px solid #22c55e; border-radius: 12px; padding: 20px; text-align: center;">
-                <h3 style="color: #4ade80; font-size: 17px; font-weight: 800;">Mensalidade de Outubro Liquidada</h3>
-                <p style="color: #86efac; font-size: 13.5px; margin-top: 6px;">Seu pagamento foi conferido e validado com sucesso pela administração.</p>
+                <h3 style="color: #4ade80; font-size: 17px; font-weight: 800;">Mensalidade liquidada</h3>
+                <p style="color: #86efac; font-size: 13.5px; margin-top: 6px;"><%= pagoPorPix ? "O Mercado Pago confirmou seu pagamento automaticamente." : "A administração confirmou seu pagamento." %></p>
                 <% if (mensAtual && mensAtual.comprovante_url) { %>
                     <a href="<%= mensAtual.comprovante_url %>" target="_blank" class="link-ver-comprovante" style="display:inline-block; margin-top:12px; font-size:13.5px;">
-                        Visualizar Meu Comprovante Aprovado
+                        <%= pagoPorPix ? "Ver registro de pagamento Pix" : "Ver comprovante aprovado" %>
                     </a>
                 <% } %>
             </div>
@@ -123,6 +137,27 @@
                 </div>
             </div>
 
+        <% } else if (pixDisponivel && Number(mensAtual.valor) > 0) { %>
+            <div class="mensalidades-card" data-mensalidade-pix="<%= mensAtual.idfinanceiroRecebimento %>" data-pix-aberto="<%= Boolean(mensAtual.pix_aberto) %>">
+                <h3>Pagar mensalidade via Pix</h3>
+                <% if (pixTeste) { %><p>Ambiente de teste do Mercado Pago</p><% } %>
+                <p role="status" aria-live="polite">Gere um Pix para pagar esta mensalidade.</p>
+                <button type="button" data-pix-gerar class="btn-acao-comprovante">Pagar com Pix</button>
+                <div data-pix-instrucoes hidden>
+                    <p>Escaneie o QR Code ou copie o código Pix no aplicativo do seu banco.</p>
+                    <img alt="QR Code para pagar a mensalidade" width="210" height="210" hidden>
+                    <label class="form-grupo" hidden>
+                        Pix Copia e Cola
+                        <textarea readonly rows="3"></textarea>
+                    </label>
+                    <button type="button" data-pix-copiar class="btn-acao-comprovante" hidden>Copiar código Pix</button>
+                    <a class="link-ver-comprovante" target="_blank" rel="noopener noreferrer" hidden>Ver cobrança no Mercado Pago</a>
+                </div>
+                <button type="button" data-pix-consulta class="btn-acao-comprovante" hidden>Consultar pagamento</button>
+            </div>
+            <script src="/script/matricula-pix.js" defer></script>
+        <% } else if (mensAtual.pix_aberto) { %>
+            <p>Há uma cobrança Pix em aberto. Consulte a secretaria para verificar seu pagamento.</p>
         <% } else { %>
             <!-- PENDENTE OU ATRASADO: ALERTA E FORMULÁRIO DE ENVIO -->
             <div style="background: #0f172a; border: 2px solid #000000; border-radius: 14px; padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.3);">
@@ -136,9 +171,13 @@
                         </p>
                     </div>
 
+                    <% if (chavePix) { %>
                     <div style="background: #1e293b; border: 1.5px solid #000000; border-radius: 8px; padding: 8px 14px; font-size: 12.5px; color: #F5D696;">
-                        <strong>Chave Pix Oficial:</strong> <code style="color: #ffffff;">pix@institutobravo.com.br</code>
+                        <strong>Chave Pix Oficial:</strong> <code style="color: #ffffff;"><%= chavePix %></code>
                     </div>
+                    <% } else { %>
+                        <p>Consulte a secretaria para obter os dados de pagamento.</p>
+                    <% } %>
                 </div>
 
                 <form id="formEnviarComprovanteAluno" enctype="multipart/form-data">
@@ -182,11 +221,13 @@
                 <tbody>
                     <% matricula.historico.forEach(function(m) { %>
                         <tr>
-                            <td><strong><%= m.mes_referencia || "Outubro 2026" %></strong></td>
+                            <td><strong><%= m.mes_referencia || new Date(m.data_vencimento).toLocaleDateString("pt-BR", {month: "2-digit", year: "numeric"}) %></strong></td>
                             <td><%= m.data_vencimento ? new Date(m.data_vencimento).toLocaleDateString('pt-BR') : '—' %></td>
                             <td><strong>R$ <%= Number(m.valor).toFixed(2) %></strong></td>
                             <td>
-                                <% if (m.status_parcela === 'pago') { %>
+                                <% if (m.pix_em_revisao) { %>
+                                    <span class="status-pill em_analise">Pix em conferência</span>
+                                <% } else if (m.status_parcela === 'pago') { %>
                                     <span class="status-pill pago">● Pago</span>
                                 <% } else if (m.status_parcela === 'em_analise') { %>
                                     <span class="status-pill em_analise">Em Análise</span>
@@ -200,7 +241,7 @@
                             <td>
                                 <% if (m.comprovante_url) { %>
                                     <a href="<%= m.comprovante_url %>" target="_blank" class="link-ver-comprovante">
-                                        Ver Anexo
+                                        <%= m.comprovante_url.startsWith("/paginas/matricula/pix/") ? "Ver registro Pix" : "Ver anexo" %>
                                     </a>
                                 <% } else { %>
                                     <span style="color: var(--text-muted); font-size: 12px;">—</span>
@@ -221,13 +262,11 @@
         btnEl.disabled = true;
         btnEl.textContent = 'Enviando comprovante...';
 
-        const token = localStorage.getItem('authToken');
         const formData = new FormData(formEl);
 
         try {
             const resp = await fetch('/paginas/matricula/enviar-comprovante', {
                 method: 'POST',
-                headers: token ? { Authorization: 'Bearer ' + token } : {},
                 body: formData,
             });
 

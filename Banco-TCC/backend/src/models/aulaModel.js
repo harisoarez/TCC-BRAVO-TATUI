@@ -50,7 +50,7 @@ async function buscarTodas(filtro = {}) {
     return linhas;
 }
 
-async function buscarPorId(id) {
+async function buscarPorId(id, db = pool) {
     const sql = `
         SELECT 
             idaula AS id,
@@ -61,7 +61,7 @@ async function buscarPorId(id) {
             sala,
             DATE_FORMAT(data_aula, '%Y-%m-%d') AS data,
             DATE_FORMAT(data_aula, '%H:%i') AS hora,
-            data_aula,
+            CAST(data_aula AS CHAR) AS data_aula,
             duracao_minutos AS duracao,
             status AS tipo,
             observacoes,
@@ -69,102 +69,147 @@ async function buscarPorId(id) {
         FROM aula
         WHERE idaula = ?
     `;
-    const [linhas] = await pool.query(sql, [id]);
+    const [linhas] = await db.query(sql, [id]);
     return linhas[0] || null;
 }
 
-async function inserir(dados) {
-    const { titulo, instrumento, professor_idprofessor, aluno_idaluno, sala, data_aula, duracao_minutos, status, observacoes, recorrencia_id } = dados;
-    const sql = `
-        INSERT INTO aula 
-        (titulo, instrumento, professor_idprofessor, aluno_idaluno, sala, data_aula, duracao_minutos, status, observacoes, recorrencia_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-    const [resultado] = await pool.query(sql, [
-        titulo,
-        instrumento,
-        professor_idprofessor,
-        aluno_idaluno || null,
-        sala,
-        data_aula,
-        duracao_minutos || 60,
-        status || 'normal',
-        observacoes || null,
-        recorrencia_id || null
-    ]);
-    return resultado.insertId;
+
+async function transacionarAgenda(operacao) {
+    const conexao = await pool.getConnection();
+    try {
+        await conexao.beginTransaction();
+        // Uma linha serializa as gravações da agenda entre instâncias do servidor.
+        await conexao.query("SELECT id FROM agenda_bloqueio WHERE id = 1 FOR UPDATE");
+        const resultado = await operacao(conexao);
+        await conexao.commit();
+        return resultado;
+    } catch (erro) {
+        await conexao.rollback();
+        throw erro;
+    } finally {
+        conexao.release();
+    }
 }
 
-async function inserirMultiplas(listaAulas) {
-    if (!Array.isArray(listaAulas) || listaAulas.length === 0) return [];
-    const sql = `
-        INSERT INTO aula 
-        (titulo, instrumento, professor_idprofessor, aluno_idaluno, sala, data_aula, duracao_minutos, status, observacoes, recorrencia_id)
-        VALUES ?
-    `;
-    const valores = listaAulas.map(d => [
-        d.titulo,
-        d.instrumento,
-        d.professor_idprofessor,
-        d.aluno_idaluno || null,
-        d.sala,
-        d.data_aula,
-        d.duracao_minutos || 60,
-        d.status || 'normal',
-        d.observacoes || null,
-        d.recorrencia_id || null
-    ]);
-    const [resultado] = await pool.query(sql, [valores]);
-    return resultado;
+function erroAgenda(status, mensagem) {
+    return Object.assign(new Error(mensagem), { status });
+}
+
+function horarioAula(aula) {
+    return Date.parse(aula.data_aula.replace(" ", "T") + "Z");
+}
+
+async function validarDisponibilidade(conexao, aulas) {
+    const ativas = aulas.filter(aula => aula.status !== "cancelada");
+    for (const [indice, aula] of ativas.entries()) {
+        const [linhas] = await conexao.query(
+            "SELECT idaula FROM aula WHERE COALESCE(status, 'normal') <> 'cancelada' AND idaula <> ? " +
+            "AND (sala = ? OR professor_idprofessor = ? OR aluno_idaluno = ?) " +
+            "AND data_aula < DATE_ADD(?, INTERVAL ? MINUTE) " +
+            "AND DATE_ADD(data_aula, INTERVAL COALESCE(duracao_minutos, 60) MINUTE) > ? LIMIT 1",
+            [aula.id || 0, aula.sala, aula.professor_idprofessor, aula.aluno_idaluno,
+                aula.data_aula, aula.duracao_minutos, aula.data_aula]
+        );
+        const inicio = horarioAula(aula);
+        const sobreposicao = ativas.slice(0, indice).some(outra => {
+            const outroInicio = horarioAula(outra);
+            const mesmoRecurso = outra.sala === aula.sala ||
+                outra.professor_idprofessor === aula.professor_idprofessor ||
+                (aula.aluno_idaluno && outra.aluno_idaluno === aula.aluno_idaluno);
+            return mesmoRecurso && outroInicio < inicio + aula.duracao_minutos * 60000 &&
+                inicio < outroInicio + outra.duracao_minutos * 60000;
+        });
+        if (linhas.length || sobreposicao) {
+            throw erroAgenda(409, "Sala, professor ou aluno já tem aula no horário de " + aula.data_aula.slice(0, 16) + ".");
+        }
+    }
+}
+
+async function validarVinculos(conexao, aula) {
+    const [professores] = await conexao.query("SELECT idprofessor FROM professor WHERE idprofessor = ?", [aula.professor_idprofessor]);
+    if (!professores.length) throw erroAgenda(400, "Selecione um professor cadastrado.");
+    if (aula.aluno_idaluno !== null) {
+        const [alunos] = await conexao.query("SELECT idaluno FROM aluno WHERE idaluno = ?", [aula.aluno_idaluno]);
+        if (!alunos.length) throw erroAgenda(400, "Selecione um aluno cadastrado.");
+    }
+}
+
+function dadosInsert(aula) {
+    return [aula.titulo, aula.instrumento, aula.professor_idprofessor, aula.aluno_idaluno,
+        aula.sala, aula.data_aula, aula.duracao_minutos, aula.status, aula.observacoes, aula.recorrencia_id];
+}
+
+const COLUNAS_AULA = "(titulo, instrumento, professor_idprofessor, aluno_idaluno, sala, data_aula, duracao_minutos, status, observacoes, recorrencia_id)";
+
+async function inserir(aula) {
+    return transacionarAgenda(async conexao => {
+        await validarVinculos(conexao, aula);
+        await validarDisponibilidade(conexao, [aula]);
+        const [resultado] = await conexao.query(
+            "INSERT INTO aula " + COLUNAS_AULA + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", dadosInsert(aula)
+        );
+        return resultado.insertId;
+    });
+}
+
+async function inserirMultiplas(aulas) {
+    return transacionarAgenda(async conexao => {
+        await validarVinculos(conexao, aulas[0]);
+        await validarDisponibilidade(conexao, aulas);
+        const [resultado] = await conexao.query("INSERT INTO aula " + COLUNAS_AULA + " VALUES ?", [aulas.map(dadosInsert)]);
+        return resultado;
+    });
 }
 
 async function atualizar(id, dados) {
-    const { titulo, instrumento, professor_idprofessor, aluno_idaluno, sala, data_aula, status, observacoes } = dados;
-    const sql = `
-        UPDATE aula 
-        SET titulo = ?, instrumento = ?, professor_idprofessor = ?, aluno_idaluno = ?, sala = ?, data_aula = ?, status = ?, observacoes = ?
-        WHERE idaula = ?
-    `;
-    const [resultado] = await pool.query(sql, [
-        titulo,
-        instrumento,
-        professor_idprofessor,
-        aluno_idaluno || null,
-        sala,
-        data_aula,
-        status,
-        observacoes,
-        id
-    ]);
-    return resultado.affectedRows > 0;
+    return transacionarAgenda(async conexao => {
+        const anterior = await buscarPorId(id, conexao);
+        if (!anterior) return false;
+        const aula = { ...dados, id, duracao_minutos: dados.duracao_minutos ?? anterior.duracao ?? 60 };
+        await validarVinculos(conexao, aula);
+        await validarDisponibilidade(conexao, [aula]);
+        await conexao.query(
+            "UPDATE aula SET titulo = ?, instrumento = ?, professor_idprofessor = ?, aluno_idaluno = ?, " +
+            "sala = ?, data_aula = ?, duracao_minutos = ?, status = ?, observacoes = ? WHERE idaula = ?",
+            [...dadosInsert(aula).slice(0, 9), id]
+        );
+        return true;
+    });
+}
+
+async function selecionarEscopo(conexao, id, escopo) {
+    const aula = await buscarPorId(id, conexao);
+    if (!aula) return [];
+    if (escopo !== "seguintes" || !aula.recorrencia_id) return [aula];
+    const [linhas] = await conexao.query(
+        "SELECT idaula AS id, sala, professor_idprofessor, aluno_idaluno, " +
+        "CAST(data_aula AS CHAR) AS data_aula, duracao_minutos AS duracao, status AS tipo " +
+        "FROM aula WHERE recorrencia_id = ? AND data_aula >= ? ORDER BY data_aula",
+        [aula.recorrencia_id, aula.data_aula]
+    );
+    return linhas;
 }
 
 async function atualizarStatus(id, status, escopo = "individual") {
-    if (escopo === "seguintes") {
-        const aula = await buscarPorId(id);
-        if (aula && aula.recorrencia_id) {
-            const sql = `UPDATE aula SET status = ? WHERE recorrencia_id = ? AND data_aula >= ?`;
-            const [resultado] = await pool.query(sql, [status, aula.recorrencia_id, aula.data_aula]);
-            return resultado.affectedRows > 0;
+    return transacionarAgenda(async conexao => {
+        const aulas = await selecionarEscopo(conexao, id, escopo);
+        if (!aulas.length) return false;
+        if (status !== "cancelada") {
+            await validarDisponibilidade(conexao, aulas.filter(aula => aula.tipo === "cancelada")
+                .map(aula => ({ ...aula, status, duracao_minutos: aula.duracao ?? 60 })));
         }
-    }
-    const sql = `UPDATE aula SET status = ? WHERE idaula = ?`;
-    const [resultado] = await pool.query(sql, [status, id]);
-    return resultado.affectedRows > 0;
+        await conexao.query("UPDATE aula SET status = ? WHERE idaula IN (?)", [status, aulas.map(aula => aula.id)]);
+        return true;
+    });
 }
 
 async function excluir(id, escopo = "individual") {
-    if (escopo === "seguintes") {
-        const aula = await buscarPorId(id);
-        if (aula && aula.recorrencia_id) {
-            const sql = `DELETE FROM aula WHERE recorrencia_id = ? AND data_aula >= ?`;
-            const [resultado] = await pool.query(sql, [aula.recorrencia_id, aula.data_aula]);
-            return resultado.affectedRows > 0;
-        }
-    }
-    const sql = `DELETE FROM aula WHERE idaula = ?`;
-    const [resultado] = await pool.query(sql, [id]);
-    return resultado.affectedRows > 0;
+    return transacionarAgenda(async conexao => {
+        const aulas = await selecionarEscopo(conexao, id, escopo);
+        if (!aulas.length) return false;
+        await conexao.query("DELETE FROM aula WHERE idaula IN (?)", [aulas.map(aula => aula.id)]);
+        return true;
+    });
 }
 
 module.exports = {

@@ -1,4 +1,26 @@
 const pool = require("../config/database");
+const { dataBravo, mesBravo } = require("../utils/datasBravo");
+
+const COMPETENCIA = "(mes_referencia = ? OR ((mes_referencia IS NULL OR mes_referencia = '') AND data_vencimento >= ? AND data_vencimento < ?))";
+const PIX_CONFIRMADO_EM_REVISAO = "EXISTS (SELECT 1 FROM financeiro_pix pix WHERE pix.recebimento_id = r.idfinanceiroRecebimento " +
+    "AND pix.confirmado_em IS NOT NULL AND pix.estado = 'revisao')";
+const ORDEM_COMPETENCIA = " ORDER BY status_parcela = 'em_analise' DESC, data_vencimento DESC, idfinanceiroRecebimento DESC";
+
+function parametrosCompetencia({ referencia, inicio, fim }) {
+    return [referencia, inicio, fim];
+}
+
+
+
+function statusDaParcela(parcela) {
+    if (parcela.status_parcela === "pendente" && parcela.data_vencimento) {
+        const data = parcela.data_vencimento;
+        const vencimento = typeof data === "string" ? data.slice(0, 10) :
+            [data.getFullYear(), String(data.getMonth() + 1).padStart(2, "0"), String(data.getDate()).padStart(2, "0")].join("-");
+        if (vencimento < dataBravo()) return "atrasado";
+    }
+    return parcela.status_parcela;
+}
 
 async function contarAlunos() {
     const [linhas] = await pool.query(`SELECT COUNT(*) AS total FROM aluno`);
@@ -31,39 +53,63 @@ async function listarCursos() {
     return linhas;
 }
 
+function nomesCursos(cursos) {
+    return [...new Set(String(cursos || "Piano").split(",").map(nome => nome.trim().toLowerCase()).filter(Boolean))];
+}
+
+async function tabelaPrecos(db = pool) {
+    const [cursos] = await db.query("SELECT nome, valor_mensalidade FROM curso_mensalidade");
+    return new Map(cursos.map(curso => [curso.nome.trim().toLowerCase(), Number(curso.valor_mensalidade)]));
+}
+
+function calcularMensalidade(cursos, desconto, precos) {
+    const nomes = nomesCursos(cursos);
+    const baseEmCentavos = nomes.reduce((total, nome) => total + Math.round((precos.get(nome) ?? 180) * 100), 0);
+    const percentual = Math.max(0, Math.min(100, Number(desconto) || 0));
+    return { base: baseEmCentavos / 100, percentual, valor: Math.round(baseEmCentavos * (1 - percentual / 100)) / 100 };
+}
+
+async function recalcularMensalidades(db, aluno, precos) {
+    const { valor } = calcularMensalidade(aluno.curso, aluno.desconto_porcentagem, precos ?? await tabelaPrecos(db));
+    await db.query("UPDATE financeiro_recebimento SET valor = ? WHERE aluno_idaluno = ? AND status_parcela = 'pendente' AND pix_aberto IS NULL",
+        [valor, aluno.idaluno]);
+}
+
+async function recalcularPorAluno(db, idaluno) {
+    const [alunos] = await db.query("SELECT idaluno, curso, desconto_porcentagem FROM aluno WHERE idaluno = ?", [idaluno]);
+    if (alunos[0]) await recalcularMensalidades(db, alunos[0]);
+}
+
+async function transacao(operacao) {
+    const db = await pool.getConnection();
+    try {
+        await db.beginTransaction();
+        await operacao(db);
+        await db.commit();
+    } catch (erro) {
+        await db.rollback();
+        throw erro;
+    } finally {
+        db.release();
+    }
+}
+
 async function atualizarValorCurso(idcurso, novoValor) {
-    const valorNum = parseFloat(novoValor);
-    if (isNaN(valorNum) || valorNum <= 0) {
-        throw new Error("Valor de mensalidade inválido.");
+    const valor = Number(novoValor);
+    if (!Number.isFinite(valor) || valor <= 0 || valor > 99999999.99) {
+        throw Object.assign(new Error("Valor de mensalidade inválido."), { status: 400 });
     }
-
-    const [cursoAtual] = await pool.query("SELECT nome FROM curso_mensalidade WHERE idcurso = ?", [idcurso]);
-    if (cursoAtual.length === 0) throw new Error("Curso não encontrado.");
-
-    await pool.query(
-        `UPDATE curso_mensalidade SET valor_mensalidade = ? WHERE idcurso = ?`,
-        [valorNum, idcurso]
-    );
-
-    // Atualiza mensalidades ainda pendentes dos alunos matriculados neste curso
-    const nomeCurso = cursoAtual[0].nome;
-    const [alunosCurso] = await pool.query(
-        `SELECT idaluno, desconto_porcentagem FROM aluno WHERE curso = ?`,
-        [nomeCurso]
-    );
-
-    for (const al of alunosCurso) {
-        const desc = parseFloat(al.desconto_porcentagem) || 0;
-        const valorFinal = Math.max(0, valorNum * (1 - desc / 100));
-        await pool.query(
-            `UPDATE financeiro_recebimento 
-                SET valor = ? 
-              WHERE aluno_idaluno = ? AND status_parcela = 'pendente'`,
-            [valorFinal, al.idaluno]
-        );
-    }
-
-    return true;
+    return transacao(async db => {
+        const [cursos] = await db.query("SELECT nome FROM curso_mensalidade WHERE idcurso = ? FOR UPDATE", [idcurso]);
+        if (!cursos.length) throw Object.assign(new Error("Curso não encontrado."), { status: 404 });
+        await db.query("UPDATE curso_mensalidade SET valor_mensalidade = ? WHERE idcurso = ?", [valor, idcurso]);
+        const precos = await tabelaPrecos(db);
+        const nome = cursos[0].nome.trim().toLowerCase();
+        const [alunos] = await db.query("SELECT idaluno, curso, desconto_porcentagem FROM aluno");
+        for (const aluno of alunos.filter(aluno => nomesCursos(aluno.curso).includes(nome))) {
+            await recalcularMensalidades(db, aluno, precos);
+        }
+    });
 }
 
 // Lista completa de mensalidades dos alunos para o painel
@@ -76,6 +122,10 @@ async function listarMensalidadesAlunos() {
             r.valor,
             r.status_parcela,
             r.forma_pagamento,
+            r.pix_aberto,
+            (SELECT pix.referencia FROM financeiro_pix pix
+              WHERE pix.recebimento_id = r.idfinanceiroRecebimento AND pix.estado = 'revisao'
+              ORDER BY pix.confirmado_em DESC, pix.criado_em DESC, pix.referencia LIMIT 1) AS pix_em_revisao,
             r.comprovante_url,
             r.mes_referencia,
             u.nome AS aluno_nome,
@@ -98,6 +148,7 @@ async function listarMensalidadesAlunos() {
             r.data_vencimento ASC`
     );
 
+    for (const parcela of linhas) parcela.status_parcela = statusDaParcela(parcela);
     const pendentes = linhas.filter(m => m.status_parcela === "pendente");
     const emAnalise = linhas.filter(m => m.status_parcela === "em_analise");
     const pagos = linhas.filter(m => m.status_parcela === "pago");
@@ -154,57 +205,40 @@ async function listarAlunosCompletos() {
             u.descricao,
             u.data_cadastro,
             a.data_nascimento,
+            a.contrato_url,
             a.curso,
-            a.desconto_porcentagem,
-            COALESCE(c.valor_mensalidade, 180.00) AS valor_base
+            a.desconto_porcentagem
         FROM aluno a
         JOIN usuario_login u ON u.id_usuario = a.usuario_login_id
-        LEFT JOIN curso_mensalidade c ON c.nome = a.curso
         ORDER BY u.nome ASC`
     );
 
-    const [cursosDb] = await pool.query("SELECT nome, valor_mensalidade FROM curso_mensalidade WHERE ativo = 1");
-    const precosCursos = {};
-    for (const c of cursosDb) {
-        precosCursos[c.nome.trim().toLowerCase()] = parseFloat(c.valor_mensalidade) || 180.00;
-    }
-
+    const precos = await tabelaPrecos();
     const [recebimentos] = await pool.query(
-        `SELECT idfinanceiroRecebimento, aluno_idaluno, status_parcela, valor, data_vencimento, data_pagamento, comprovante_url
-         FROM financeiro_recebimento
-         WHERE mes_referencia = '10/2026' OR mes_referencia IS NULL`
+        "SELECT r.*, " + PIX_CONFIRMADO_EM_REVISAO + " AS pix_em_revisao FROM financeiro_recebimento r WHERE " + COMPETENCIA + ORDEM_COMPETENCIA,
+        parametrosCompetencia(mesBravo())
     );
 
     const mapReceb = {};
     for (const r of recebimentos) {
-        if (!mapReceb[r.aluno_idaluno] || r.status_parcela === 'em_analise') {
+        if (!mapReceb[r.aluno_idaluno]) {
             mapReceb[r.aluno_idaluno] = r;
         }
     }
 
     return alunos.map(al => {
         const r = mapReceb[al.idaluno];
-        const desc = parseFloat(al.desconto_porcentagem) || 0;
-        
-        // Suporte a múltiplos cursos no cálculo da mensalidade base
-        const nomesCursos = (al.curso || 'Piano').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-        let baseCalculada = 0;
-        for (const nomeC of nomesCursos) {
-            baseCalculada += (precosCursos[nomeC] !== undefined ? precosCursos[nomeC] : (parseFloat(al.valor_base) || 180.00));
-        }
-        if (baseCalculada === 0) baseCalculada = parseFloat(al.valor_base) || 180.00;
-
-        const base = baseCalculada;
-        const valorCalculado = Math.max(0, base * (1 - desc / 100));
+        const { base, valor: valorCalculado } = calcularMensalidade(al.curso, al.desconto_porcentagem, precos);
 
         return {
             ...al,
             valor_base: base,
             id_recebimento_atual: r?.idfinanceiroRecebimento || null,
-            status_mes_atual: r?.status_parcela || 'pendente',
+            status_mes_atual: r ? statusDaParcela(r) : 'sem_cobranca',
+            pix_em_revisao: Boolean(r?.pix_em_revisao),
             comprovante_url: r?.comprovante_url || null,
             valor_cobrado: r?.valor != null ? r.valor : valorCalculado,
-            data_vencimento: r?.data_vencimento || '2026-10-15',
+            data_vencimento: r?.data_vencimento || null,
             data_pagamento: r?.data_pagamento || null,
         };
     }).sort((a, b) => {
@@ -214,96 +248,29 @@ async function listarAlunosCompletos() {
     });
 }
 
-// Função utilitária para somar mensalidades base quando há múltiplos cursos
-async function calcularMensalidadeBasePorCursos(cursosStr) {
-    if (!cursosStr) return 180.00;
-    const nomesCursos = String(cursosStr)
-        .split(',')
-        .map(s => s.trim().toLowerCase())
-        .filter(Boolean);
-    if (nomesCursos.length === 0) return 180.00;
-
-    const [cursosDb] = await pool.query("SELECT nome, valor_mensalidade FROM curso_mensalidade WHERE ativo = 1");
-    const precosCursos = {};
-    for (const c of cursosDb) {
-        precosCursos[c.nome.trim().toLowerCase()] = parseFloat(c.valor_mensalidade) || 180.00;
-    }
-
-    let soma = 0;
-    for (const nome of nomesCursos) {
-        soma += (precosCursos[nome] !== undefined ? precosCursos[nome] : 180.00);
-    }
-    return soma > 0 ? soma : 180.00;
-}
-
-// Atribuir desconto para um aluno específico (Exclusivo Owner)
 async function atribuirDescontoAluno(idaluno, porcentagem) {
-    const desc = parseFloat(porcentagem);
-    if (isNaN(desc) || desc < 0 || desc > 100) {
-        throw new Error("Porcentagem de desconto deve ser entre 0% e 100%.");
+    const desconto = Number(porcentagem);
+    if (porcentagem == null || porcentagem === "" || !Number.isFinite(desconto) || desconto < 0 || desconto > 100) {
+        throw Object.assign(new Error("Porcentagem de desconto deve ser entre 0% e 100%."), { status: 400 });
     }
-
-    await pool.query(
-        `UPDATE aluno SET desconto_porcentagem = ? WHERE idaluno = ?`,
-        [desc, idaluno]
-    );
-
-    // Recalcula o valor da mensalidade pendente ou em análise do aluno (somando múltiplos cursos se houver)
-    const [alunoInfo] = await pool.query(
-        `SELECT a.curso FROM aluno a WHERE a.idaluno = ?`,
-        [idaluno]
-    );
-
-    if (alunoInfo.length > 0) {
-        const base = await calcularMensalidadeBasePorCursos(alunoInfo[0].curso);
-        const novoValor = Math.max(0, base * (1 - desc / 100));
-        await pool.query(
-            `UPDATE financeiro_recebimento
-                SET valor = ?
-              WHERE aluno_idaluno = ? AND status_parcela IN ('pendente', 'em_analise')`,
-            [novoValor, idaluno]
-        );
-    }
-
-    return true;
+    return transacao(async db => {
+        const [alunos] = await db.query("SELECT idaluno FROM aluno WHERE idaluno = ? FOR UPDATE", [idaluno]);
+        if (!alunos.length) throw Object.assign(new Error("Aluno não encontrado."), { status: 404 });
+        await db.query("UPDATE aluno SET desconto_porcentagem = ? WHERE idaluno = ?", [desconto, idaluno]);
+        await recalcularPorAluno(db, idaluno);
+    });
 }
 
-// Atualizar curso do aluno (Exclusivo Owner)
 async function atualizarCursoAluno(idaluno, novoCurso) {
-    if (!novoCurso) throw new Error("O nome do curso é obrigatório.");
-
-    await pool.query(
-        `UPDATE aluno SET curso = ? WHERE idaluno = ?`,
-        [novoCurso, idaluno]
-    );
-
-    await pool.query(
-        `UPDATE usuario_login u
-           JOIN aluno a ON a.usuario_login_id = u.id_usuario
-            SET u.tipo_instrumento = ?
-          WHERE a.idaluno = ?`,
-        [novoCurso, idaluno]
-    );
-
-    const [alunoInfo] = await pool.query(
-        `SELECT a.desconto_porcentagem FROM aluno a WHERE a.idaluno = ?`,
-        [idaluno]
-    );
-
-    if (alunoInfo.length > 0) {
-        const desc = parseFloat(alunoInfo[0].desconto_porcentagem) || 0;
-        const base = await calcularMensalidadeBasePorCursos(novoCurso);
-        const novoValor = Math.max(0, base * (1 - desc / 100));
-
-        await pool.query(
-            `UPDATE financeiro_recebimento
-                SET valor = ?
-              WHERE aluno_idaluno = ? AND status_parcela IN ('pendente', 'em_analise')`,
-            [novoValor, idaluno]
-        );
-    }
-
-    return true;
+    if (!novoCurso) throw Object.assign(new Error("O nome do curso é obrigatório."), { status: 400 });
+    return transacao(async db => {
+        const [alunos] = await db.query("SELECT idaluno FROM aluno WHERE idaluno = ? FOR UPDATE", [idaluno]);
+        if (!alunos.length) throw Object.assign(new Error("Aluno não encontrado."), { status: 404 });
+        await db.query("UPDATE aluno SET curso = ? WHERE idaluno = ?", [novoCurso, idaluno]);
+        await db.query("UPDATE usuario_login u JOIN aluno a ON a.usuario_login_id = u.id_usuario " +
+            "SET u.tipo_instrumento = ? WHERE a.idaluno = ?", [novoCurso, idaluno]);
+        await recalcularPorAluno(db, idaluno);
+    });
 }
 
 // Atualizar especialidade do professor (Exclusivo Owner)
@@ -359,7 +326,7 @@ async function confirmarPagamentoComprovante(idRecebimento) {
         `UPDATE financeiro_recebimento
             SET status_parcela = 'pago',
                 data_pagamento = COALESCE(data_pagamento, NOW())
-          WHERE idfinanceiroRecebimento = ?`,
+          WHERE idfinanceiroRecebimento = ? AND status_parcela = 'em_analise' AND comprovante_url IS NOT NULL AND pix_aberto IS NULL`,
         [idRecebimento]
     );
     return resultado.affectedRows > 0;
@@ -368,12 +335,10 @@ async function confirmarPagamentoComprovante(idRecebimento) {
 // Dados para a aba / página "Matrícula" do Aluno
 async function obterMatriculaAluno(idUsuario) {
     const [aluno] = await pool.query(
-        `SELECT a.idaluno, a.curso, a.desconto_porcentagem, a.data_nascimento,
-                u.nome, u.email, u.telefone, u.cpf, u.foto_url, u.descricao,
-                COALESCE(c.valor_mensalidade, 180.00) AS valor_base
+        `SELECT a.idaluno, a.curso, a.desconto_porcentagem, a.data_nascimento, a.contrato_url,
+                u.nome, u.email, u.telefone, u.cpf, u.foto_url, u.descricao
            FROM aluno a
            JOIN usuario_login u ON u.id_usuario = a.usuario_login_id
-           LEFT JOIN curso_mensalidade c ON c.nome = a.curso
           WHERE u.id_usuario = ?`,
         [idUsuario]
     );
@@ -381,24 +346,22 @@ async function obterMatriculaAluno(idUsuario) {
     if (aluno.length === 0) return null;
 
     const al = aluno[0];
-    const desc = parseFloat(al.desconto_porcentagem) || 0;
-    const base = parseFloat(al.valor_base) || 180.00;
-    const valorFinalCalculado = Math.max(0, base * (1 - desc / 100));
-
-    // Busca mensalidade do mês atual
+    const { base, percentual: desc, valor: valorFinalCalculado } =
+        calcularMensalidade(al.curso, al.desconto_porcentagem, await tabelaPrecos());
+    const mes = mesBravo();
     const [mensalidadeAtual] = await pool.query(
-        `SELECT idfinanceiroRecebimento, data_vencimento, data_pagamento, valor, status_parcela, forma_pagamento, comprovante_url, mes_referencia
-           FROM financeiro_recebimento
-          WHERE aluno_idaluno = ? AND (mes_referencia = '10/2026' OR mes_referencia IS NULL)
-          ORDER BY idfinanceiroRecebimento DESC
-          LIMIT 1`,
-        [al.idaluno]
+        "SELECT r.*, " + PIX_CONFIRMADO_EM_REVISAO + " AS pix_em_revisao FROM financeiro_recebimento r " +
+        "WHERE aluno_idaluno = ? AND " + COMPETENCIA + ORDEM_COMPETENCIA + " LIMIT 1",
+        [al.idaluno, ...parametrosCompetencia(mes)]
     );
+
+    if (mensalidadeAtual[0]) mensalidadeAtual[0].status_parcela = statusDaParcela(mensalidadeAtual[0]);
 
     // Histórico de parcelas
     const [historico] = await pool.query(
-        `SELECT idfinanceiroRecebimento, data_vencimento, data_pagamento, valor, status_parcela, forma_pagamento, comprovante_url, mes_referencia
-           FROM financeiro_recebimento
+        `SELECT r.idfinanceiroRecebimento, r.data_vencimento, r.data_pagamento, r.valor, r.status_parcela, r.forma_pagamento,
+                r.comprovante_url, r.mes_referencia, ${PIX_CONFIRMADO_EM_REVISAO} AS pix_em_revisao
+           FROM financeiro_recebimento r
           WHERE aluno_idaluno = ?
           ORDER BY data_vencimento DESC`,
         [al.idaluno]
@@ -410,32 +373,19 @@ async function obterMatriculaAluno(idUsuario) {
         desconto: desc,
         valorFinal: valorFinalCalculado,
         mensalidadeAtual: mensalidadeAtual[0] || null,
-        historico,
+        mes,
+        historico: historico.map(parcela => ({ ...parcela, status_parcela: statusDaParcela(parcela) })),
     };
 }
 
 // Enviar comprovante pelo aluno com validação de propriedade (IDOR fix)
 async function enviarComprovanteAluno(idRecebimento, comprovanteUrl, idUsuario) {
-    if (idUsuario) {
-        const [verificacao] = await pool.query(
-            `SELECT r.idfinanceiroRecebimento 
-               FROM financeiro_recebimento r
-               JOIN aluno a ON a.idaluno = r.aluno_idaluno
-              WHERE r.idfinanceiroRecebimento = ? AND a.usuario_login_id = ?
-              LIMIT 1`,
-            [idRecebimento, idUsuario]
-        );
-        if (verificacao.length === 0) {
-            return false;
-        }
-    }
-
+    if (!idUsuario) return false;
     const [resultado] = await pool.query(
-        `UPDATE financeiro_recebimento
-            SET status_parcela = 'em_analise',
-                comprovante_url = ?
-          WHERE idfinanceiroRecebimento = ?`,
-        [comprovanteUrl, idRecebimento]
+        "UPDATE financeiro_recebimento r JOIN aluno a ON a.idaluno = r.aluno_idaluno " +
+        "SET r.status_parcela = 'em_analise', r.comprovante_url = ? " +
+        "WHERE r.idfinanceiroRecebimento = ? AND a.usuario_login_id = ? AND r.pix_aberto IS NULL AND r.status_parcela IN ('pendente', 'atrasado', 'em_analise')",
+        [comprovanteUrl, idRecebimento, idUsuario]
     );
     return resultado.affectedRows > 0;
 }
@@ -475,26 +425,28 @@ async function obterResumoFinanceiroOwner() {
         `SELECT COALESCE(SUM(valor), 0) AS total, COUNT(*) AS qtd
            FROM financeiro_recebimento
           WHERE status_parcela = 'pago'
-            AND (mes_referencia = '10/2026' OR (MONTH(data_pagamento) = MONTH(CURDATE()) AND YEAR(data_pagamento) = YEAR(CURDATE())))`
+            AND data_pagamento >= ? AND data_pagamento < ?`,
+        [mesBravo().inicio, mesBravo().fim]
     );
 
     const [pagoMesAnterior] = await pool.query(
         `SELECT COALESCE(SUM(valor), 0) AS total, COUNT(*) AS qtd
            FROM financeiro_recebimento
           WHERE status_parcela = 'pago'
-            AND (mes_referencia = '09/2026' OR (MONTH(data_pagamento) = 9 AND YEAR(data_pagamento) = 2026))`
+            AND data_pagamento >= ? AND data_pagamento < ?`,
+        [mesBravo(-1).inicio, mesBravo(-1).fim]
     );
 
     const [pendenteMesAtual] = await pool.query(
         `SELECT COALESCE(SUM(valor), 0) AS total, COUNT(*) AS qtd
            FROM financeiro_recebimento
-          WHERE status_parcela IN ('pendente', 'em_analise')`
+          WHERE status_parcela = 'em_analise' OR (status_parcela = 'pendente' AND data_vencimento >= ?)`, [dataBravo()]
     );
 
     const [vencidoMesAtual] = await pool.query(
         `SELECT COALESCE(SUM(valor), 0) AS total, COUNT(*) AS qtd
            FROM financeiro_recebimento
-          WHERE status_parcela = 'atrasado'`
+          WHERE status_parcela = 'atrasado' OR (status_parcela = 'pendente' AND data_vencimento < ?)`, [dataBravo()]
     );
 
     const totalAtual = Number(pagoMesAtual[0].total);
@@ -522,36 +474,32 @@ async function obterResumoFinanceiroOwner() {
 
 // Dados para os gráficos do painel (comparativo mensal e evolução de usuários)
 async function obterDadosGraficosOwner() {
-    const dadosFinanceiros = {
-        labels: ["Semana 1 (1-7)", "Semana 2 (8-14)", "Semana 3 (15-21)", "Semana 4 (22-31)"],
-        mesAnterior: [180, 405, 625, 1175],
-        mesAtual: [595, 805, 1195, 1420],
-    };
-
-    const [usuariosPorMes] = await pool.query(
-        `SELECT 
-            DATE_FORMAT(data_cadastro, '%b/%Y') AS mes_rotulo,
-            COUNT(*) AS total_cadastros
-         FROM usuario_login
-         GROUP BY YEAR(data_cadastro), MONTH(data_cadastro), DATE_FORMAT(data_cadastro, '%b/%Y')
-         ORDER BY MIN(data_cadastro) ASC
-         LIMIT 6`
-    );
-
-    let labelsUsuarios = ["Mai 2026", "Jun 2026", "Jul 2026", "Ago 2026", "Set 2026", "Out 2026"];
-    let valoresUsuarios = [2, 3, 4, 6, 8, 12];
-
-    if (usuariosPorMes.length >= 2) {
-        labelsUsuarios = usuariosPorMes.map(u => u.mes_rotulo);
-        valoresUsuarios = usuariosPorMes.map(u => u.total_cadastros);
+    async function serieMensal({ inicio, fim }) {
+        const [linhas] = await pool.query(
+            "SELECT LEAST(3, FLOOR((DAY(data_pagamento) - 1) / 7)) AS semana, SUM(valor) AS total " +
+            "FROM financeiro_recebimento WHERE status_parcela = 'pago' AND data_pagamento >= ? AND data_pagamento < ? GROUP BY semana",
+            [inicio, fim]
+        );
+        const serie = [0, 0, 0, 0];
+        for (const linha of linhas) serie[linha.semana] = Number(linha.total);
+        return serie;
     }
-
+    const atual = mesBravo();
+    const meses = Array.from({ length: 6 }, (_, indice) => mesBravo(indice - 5));
+    const [mesAnterior, mesAtual, [usuariosPorMes]] = await Promise.all([
+        serieMensal(mesBravo(-1)), serieMensal(atual),
+        pool.query("SELECT DATE_FORMAT(data_cadastro, '%Y-%m') AS mes, COUNT(*) AS total " +
+            "FROM usuario_login u JOIN aluno a ON a.usuario_login_id = u.id_usuario " +
+            "WHERE u.data_cadastro >= ? AND u.data_cadastro < ? GROUP BY mes",
+            [meses[0].inicio, atual.fim])
+    ]);
+    const cadastros = new Map(usuariosPorMes.map(linha => [linha.mes, Number(linha.total)]));
     return {
-        financeiro: dadosFinanceiros,
+        financeiro: { labels: ["Dias 1 a 7", "Dias 8 a 14", "Dias 15 a 21", "Dia 22 em diante"], mesAnterior, mesAtual },
         usuarios: {
-            labels: labelsUsuarios,
-            valores: valoresUsuarios,
-        },
+            labels: meses.map(mes => mes.referencia),
+            valores: meses.map(mes => cadastros.get(mes.inicio.slice(0, 7)) ?? 0)
+        }
     };
 }
 
@@ -565,14 +513,35 @@ async function registrarPagamento({ idRecebimento, dataPagamento, formaPagamento
                 data_pagamento = ?,
                 forma_pagamento = ?,
                 comprovante_url = COALESCE(?, comprovante_url)
-          WHERE idfinanceiroRecebimento = ?`,
+          WHERE idfinanceiroRecebimento = ? AND status_parcela <> 'pago' AND pix_aberto IS NULL`,
         [dataFinal, formaPagamento || "pix", comprovanteUrl || null, idRecebimento]
     );
 
     return resultado.affectedRows > 0;
 }
 
+async function contarAulasHoje() {
+    const [linhas] = await pool.query("SELECT COUNT(*) AS total FROM aula WHERE DATE(data_aula) = ? AND status <> 'cancelada'", [dataBravo()]);
+    return Number(linhas[0].total);
+}
+
+async function proximasAulas(limite = 5) {
+    const [linhas] = await pool.query("SELECT idaula, titulo, instrumento, sala, data_aula FROM aula " +
+        "WHERE data_aula >= NOW() AND status <> 'cancelada' ORDER BY data_aula LIMIT ?", [limite]);
+    return linhas;
+}
+
+async function totalPendentes(tabela) {
+    const [linhas] = await pool.query("SELECT COALESCE(SUM(valor), 0) AS total FROM " + tabela + " WHERE status_parcela <> 'pago'");
+    return Number(linhas[0].total);
+}
+
 module.exports = {
+    recalcularPorAluno,
+    contarAulasHoje,
+    proximasAulas,
+    totalRecebimentosPendentes: () => totalPendentes("financeiro_recebimento"),
+    totalPagamentosPendentes: () => totalPendentes("financeiro_pagamento"),
     contarAlunos,
     contarProfessores,
     aniversariantesDoMes,

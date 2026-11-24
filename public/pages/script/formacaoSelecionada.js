@@ -534,11 +534,10 @@
     }
 
     // 4. Montar a Área Interativa de Escolha de Instrumentos ('Faça do seu Jeito')
-    const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
 
     async function carregarInstrumentosDaApi() {
         try {
-            const resp = await fetch(`${API_BASE}/api/instrumentos?eventos=1&ativo=1`);
+            const resp = await fetch(`/api/instrumentos?eventos=1&ativo=1`);
             const dados = await resp.json();
             if (dados.sucesso && Array.isArray(dados.dados) && dados.dados.length > 0) {
                 // Agrupa instrumentos por categoria dinamicamente

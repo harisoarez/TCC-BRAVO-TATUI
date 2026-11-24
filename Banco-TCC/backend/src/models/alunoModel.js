@@ -67,6 +67,7 @@ async function buscarTodos() {
         u.ultimo_acesso
         FROM aluno a
         JOIN usuario_login u ON u.id_usuario = a.usuario_login_id
+        WHERE u.ativo = 1 AND u.tipo_usuario IN ('normal', 'aluno')
         ORDER BY u.nome ASC`
     );
 

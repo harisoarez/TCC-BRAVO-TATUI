@@ -1,7 +1,4 @@
-// Detecta a URL base da API (se aberto via Live Server na porta 5500 ou file:// aponta para localhost:3000)
-const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
 
-let tokenTemporario = null;
 
 function exibirFeedback(mensagem, tipo = "erro") {
     const feedback = document.getElementById("mensagemFeedback");
@@ -9,23 +6,18 @@ function exibirFeedback(mensagem, tipo = "erro") {
     feedback.className = `mensagem-feedback ${tipo}`;
 }
 
-function preencherDemo(perfil) {
-    const emailInput = document.getElementById("email");
-    const senhaInput = document.getElementById("senha");
+function abrirPrimeiroAcesso() {
+    document.getElementById("modalPrimeiroAcesso").classList.remove("oculto");
+    document.getElementById("novaSenha").focus();
+}
 
-    if (perfil === "owner") {
-        emailInput.value = "owner@institutobravo.com.br";
-        senhaInput.value = "D@hl1a_P1nn@t4!";
-    } else if (perfil === "admin") {
-        emailInput.value = "admin@institutobravo.com.br";
-        senhaInput.value = "admin123";
-    } else if (perfil === "aluno") {
-        emailInput.value = "aluno@institutobravo.com.br";
-        senhaInput.value = "aluno123";
-    } else if (perfil === "professor") {
-        emailInput.value = "professor@institutobravo.com.br";
-        senhaInput.value = "prof123";
-    }
+if (new URLSearchParams(location.search).get("primeiro-acesso") === "1") {
+    fetch("/api/sessao")
+        .then(resposta => resposta.ok ? resposta.json() : null)
+        .then(dados => {
+            if (dados?.usuario?.primeiroAcesso) abrirPrimeiroAcesso();
+        })
+        .catch(() => {});
 }
 
 document.getElementById("formLogin").addEventListener("submit", async (e) => {
@@ -39,7 +31,7 @@ document.getElementById("formLogin").addEventListener("submit", async (e) => {
     btn.textContent = "Entrando...";
 
     try {
-        const resposta = await fetch(`${API_BASE}/api/login`, {
+        const resposta = await fetch(`/api/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, senha }),
@@ -60,12 +52,10 @@ document.getElementById("formLogin").addEventListener("submit", async (e) => {
                 tipo_usuario: dados.usuario.tipo_usuario || dados.usuario.tipo,
             };
 
-            localStorage.setItem("authToken", dados.token);
             localStorage.setItem("usuario", JSON.stringify(usuarioFormatado));
 
             if (dados.usuario.primeiroAcesso) {
-                tokenTemporario = dados.token;
-                document.getElementById("modalPrimeiroAcesso").classList.remove("oculto");
+                abrirPrimeiroAcesso();
             } else {
                 exibirFeedback("Login realizado com sucesso! Redirecionando...", "sucesso");
                 setTimeout(() => {
@@ -83,7 +73,6 @@ document.getElementById("formLogin").addEventListener("submit", async (e) => {
     }
 });
 
-// Modal Primeiro Acesso
 document.getElementById("formPrimeiroAcesso").addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -101,12 +90,10 @@ document.getElementById("formPrimeiroAcesso").addEventListener("submit", async (
     }
 
     try {
-        const token = tokenTemporario || localStorage.getItem("authToken");
-        const resp = await fetch(`${API_BASE}/api/login/primeiro-acesso`, {
+        const resp = await fetch(`/api/login/primeiro-acesso`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ novaSenha, confirmarSenha }),
         });
@@ -124,7 +111,6 @@ document.getElementById("formPrimeiroAcesso").addEventListener("submit", async (
     }
 });
 
-// Modal Recuperação de Senha
 function abrirRecuperarSenha(e) {
     e.preventDefault();
     document.getElementById("modalRecuperar").classList.remove("oculto");
@@ -134,20 +120,29 @@ function fecharModalRecuperar() {
     document.getElementById("modalRecuperar").classList.add("oculto");
 }
 
-document.getElementById("formRecuperar").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("emailRecuperar").value.trim();
+document.getElementById("formRecuperar").addEventListener("submit", async evento => {
+    evento.preventDefault();
+    const botao = evento.currentTarget.querySelector('button[type="submit"]');
+    if (botao.disabled) return;
 
+    const email = document.getElementById("emailRecuperar").value.trim();
+    botao.disabled = true;
     try {
-        const resp = await fetch(`${API_BASE}/api/login/recuperar-senha`, {
+        const resposta = await fetch("/api/login/recuperar-senha", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email }),
+            body: JSON.stringify({ email })
         });
-        const dados = await resp.json();
-        alert(dados.mensagem || "Se o e-mail estiver cadastrado, as instruções foram enviadas.");
+        const dados = await resposta.json();
+        if (!resposta.ok || !dados.sucesso) {
+            alert(dados.mensagem || "Não foi possível solicitar a recuperação.");
+            return;
+        }
+        alert(dados.mensagem || "Se o e-mail estiver cadastrado, você receberá instruções.");
         fecharModalRecuperar();
-    } catch (e) {
+    } catch {
         alert("Erro ao solicitar recuperação de senha.");
+    } finally {
+        botao.disabled = false;
     }
 });

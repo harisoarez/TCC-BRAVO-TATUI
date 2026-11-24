@@ -3,18 +3,10 @@
    Direção Visual: Editorial Clássica / Erudita
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-
 @font-face {
-    font-family: 'julius';
-    src: url(../fonts/Julius_Sans_One/JuliusSansOne-Regular.ttf);
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'jaldi';
-    src: url(../fonts/Jaldi/Jaldi-Regular.ttf);
-    font-display: swap;
+    font-family: "Julius Formações";
+    src: url("../fonts/Julius_Sans_One/JuliusSansOne-Regular.ttf") format("truetype");
+    font-display: optional;
 }
 
 :root {
@@ -36,10 +28,15 @@
     box-sizing: border-box;
 }
 
+html {
+    color-scheme: dark;
+    background-color: var(--formacoes-bg);
+}
+
 body {
     background-color: var(--formacoes-bg);
     color: var(--formacoes-text);
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Inter Navegação", "Segoe UI", sans-serif;
     overflow-x: clip;
     overflow-y: visible;
 }
@@ -62,6 +59,14 @@ a {
 }
 
 /* Cabeçalho Utilitário */
+#nav-bar .logo-text, .menu-mobile-logo-link .menu-logo-text {
+    font-family: "Julius Formações", "Inter Navegação", sans-serif !important;
+}
+
+#nav-bar {
+    font-family: "Inter Navegação", "Segoe UI", sans-serif !important;
+}
+
 .container .header {
     background-color: transparent;
     height: 32px;
@@ -69,7 +74,7 @@ a {
     display: flex;
     align-items: center;
     padding-left: 2%;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Inter Navegação", "Segoe UI", sans-serif;
     font-size: 12px;
     border-bottom: none;
     color: var(--formacoes-text-muted);
@@ -93,7 +98,7 @@ a {
 }
 
 .titulo-pagina-formacoes {
-    font-family: 'julius', 'Cinzel', serif;
+    font-family: "Julius Formações", "Inter Navegação", sans-serif;
     font-size: clamp(30px, 3.8vw, 46px);
     color: var(--formacoes-text);
     letter-spacing: 3px;
@@ -104,7 +109,7 @@ a {
 }
 
 .subtitulo-pagina-formacoes {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Inter Navegação", "Segoe UI", sans-serif;
     font-size: clamp(13.5px, 1.2vw, 15.5px);
     color: var(--formacoes-text-muted);
     margin-top: 8px;
@@ -130,7 +135,7 @@ a {
     border: 1px solid var(--formacoes-border-gold);
     border-radius: 8px;
     padding: 9px 18px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Inter Navegação", "Segoe UI", sans-serif;
     font-size: 12.5px;
     font-weight: 600;
     letter-spacing: 0.8px;
@@ -162,6 +167,8 @@ a {
 }
 
 .opcao {
+    color: inherit;
+    text-decoration: none;
     height: 31vh;
     min-height: 180px;
     display: flex;
@@ -175,13 +182,14 @@ a {
     transition: border-left-color 0.2s ease, filter 0.2s ease, background-color 0.2s ease;
 }
 
-.opcao:hover {
+.opcao:hover,
+.opcao:focus-visible {
     filter: brightness(1.15);
     border-left-color: var(--formacoes-gold);
 }
 
-.opcao h1 {
-    font-family: 'julius', 'Cinzel', serif;
+.opcao h2 {
+    font-family: "Julius Formações", "Inter Navegação", sans-serif;
     font-size: clamp(1.8rem, 2.6vw, 2.8rem);
     color: #ffffff;
     letter-spacing: 2px;
@@ -191,7 +199,7 @@ a {
 }
 
 .opcao h2 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: "Inter Navegação", "Segoe UI", sans-serif;
     font-size: clamp(0.85rem, 1.1vw, 1.05rem);
     color: rgba(255, 255, 255, 0.85);
     font-weight: 400;
@@ -300,7 +308,7 @@ a {
         padding-left: 6%;
     }
 
-    .opcao h1 {
+    .opcao h2 {
         font-size: clamp(20px, 4.5vw, 26px);
         margin-bottom: 4px;
     }
@@ -343,7 +351,7 @@ a {
         min-height: 105px;
     }
 
-    .opcao h1 {
+    .opcao h2 {
         font-size: 20px;
     }
 

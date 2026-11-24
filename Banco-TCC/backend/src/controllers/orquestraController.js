@@ -64,7 +64,7 @@ const orquestraController = {
     // Listar vídeos
     async listarVideos(req, res) {
         try {
-            const videos = await orquestraModel.listarVideos(false);
+            const videos = await orquestraModel.listarVideos(true);
             return res.status(200).json({
                 sucesso: true,
                 dados: videos

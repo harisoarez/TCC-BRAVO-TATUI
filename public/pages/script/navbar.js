@@ -1,41 +1,28 @@
 // Navbar
 
 (function () {
-    const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
-
-    function decodificarToken(token) {
-        if (!token) return null;
-        try {
-            const partes = token.split(".");
-            if (partes.length !== 3) return null;
-            const payloadBase64 = partes[1].replace(/-/g, "+").replace(/_/g, "/");
-            const jsonStr = decodeURIComponent(
-                atob(payloadBase64)
-                    .split("")
-                    .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-                    .join("")
-            );
-            return JSON.parse(jsonStr);
-        } catch (e) {
-            return null;
-        }
+    function escaparHtml(valor) {
+        return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[caractere]);
     }
 
-    function obterUsuarioLogado() {
-        const token = localStorage.getItem("authToken");
-        if (!token) return null;
 
-        const payload = decodificarToken(token);
+
+
+    function obterUsuarioLogado() {
+
         let u = {};
         try {
             const usuarioJson = localStorage.getItem("usuario");
             if (usuarioJson) u = JSON.parse(usuarioJson);
         } catch (e) {}
 
-        const tipoFinal = (payload?.tipo_usuario || u.tipo_usuario || u.tipo || "normal").toLowerCase();
-        const nomeFinal = payload?.nome || u.nome || "Usuário";
-        const emailFinal = payload?.email || u.email || "";
-        const idFinal = payload?.id_usuario || u.id_usuario || u.id;
+        if (!u.id_usuario && !u.id) return null;
+        const tipoFinal = (u.tipo_usuario || u.tipo || "normal").toLowerCase();
+        const nomeFinal = u.nome || "Usuário";
+        const emailFinal = u.email || "";
+        const idFinal = u.id_usuario || u.id;
 
         return {
             id: idFinal,
@@ -47,7 +34,6 @@
             foto_url: u.foto_url || "",
             descricao: u.descricao || "",
             telefone: u.telefone || "",
-            token: token,
         };
     }
 
@@ -61,7 +47,7 @@
         const isOrquestra = paginaAtual.includes("orquestra");
         const isIndex = paginaAtual === "index.html" || paginaAtual === "" || paginaAtual === "index";
         const isFormacaoSelecionada = paginaAtual.includes("formacaoselecionada");
-        const isFormacoes = paginaAtual.includes("formacao");
+        const isFormacoes = paginaAtual === "formacoes.html" || isFormacaoSelecionada;
         const isInstSelecionado = paginaAtual.includes("instselecionado");
         const isInstrumentos = paginaAtual.includes("inst") || isOrquestra;
         const isCardapio = paginaAtual.includes("cardapio");
@@ -121,19 +107,19 @@
 
         // Links
         const linkCalendarioHtml = usuario ? `
-            <a href="./calendario.html?token=${encodeURIComponent(usuario.token)}" class="${isCalendario ? 'link-ativo' : ''}">
+            <a href="./calendario.html" class="${isCalendario ? 'link-ativo' : ''}">
                 Calendário
             </a>
         ` : "";
 
         const linkPainelAdminHtml = (usuario && (usuario.tipo === "admin" || usuario.tipo === "owner")) ? `
-            <a href="${API_BASE || 'http://localhost:3000'}/paginas/dashboard?token=${encodeURIComponent(usuario.token)}" style="color: #F5D696; font-weight:600;">
+            <a href="/paginas/dashboard" style="color: #F5D696; font-weight:600;">
                 Painel
             </a>
         ` : "";
 
         const linkMatriculaHtml = (usuario && (usuario.tipo === "aluno" || usuario.tipo === "normal")) ? `
-            <a href="${API_BASE || 'http://localhost:3000'}/paginas/matricula?token=${encodeURIComponent(usuario.token)}" style="color: #38bdf8; font-weight:600;">
+            <a href="/paginas/matricula" style="color: #38bdf8; font-weight:600;">
                 Matrícula
             </a>
         ` : "";
@@ -201,7 +187,7 @@
             ` : "";
 
             const avatarConteudo = usuario.foto_url ? `
-                <img src="${usuario.foto_url}" alt="${usuario.nome}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                <img src="${escaparHtml(usuario.foto_url)}" alt="${escaparHtml(usuario.nome)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
             ` : `
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
@@ -212,11 +198,11 @@
                 <div class="nav-user-area">
                     <div class="user-logged-box">
                         ${botaoAdicionarConta}
-                        <div class="avatar-perfil ${classeBorda}" onclick="window.abrirModalPerfilGlobal()" title="${usuario.nome} (${rotuloCargo}) - Clique para ver ou editar seu perfil" style="cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                        <div class="avatar-perfil ${classeBorda}" onclick="window.abrirModalPerfilGlobal()" title="${escaparHtml(usuario.nome)} (${rotuloCargo}) - Clique para ver ou editar seu perfil" style="cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center;">
                             ${avatarConteudo}
                         </div>
                         <div class="user-info-col" onclick="window.abrirModalPerfilGlobal()" title="Clique para ver ou editar seu perfil" style="cursor: pointer;">
-                            <span class="user-nome-texto">${primeiroNome}</span>
+                            <span class="user-nome-texto">${escaparHtml(primeiroNome)}</span>
                             <span class="user-badge-cargo ${badgeClass}">${rotuloCargo}</span>
                         </div>
                         <button type="button" class="btn-nav-sair-logout" onclick="window.fazerLogoutNav()" title="Encerrar sessão">
@@ -428,21 +414,21 @@
         }
 
         const linkCalendarioDrawer = usuario ? `
-            <a href="./calendario.html?token=${encodeURIComponent(usuario.token)}" class="menu-mobile-link ${paginas.isCalendario ? 'link-ativo-mobile' : ''}" onclick="window.fecharMenuMobile();">
+            <a href="./calendario.html" class="menu-mobile-link ${paginas.isCalendario ? 'link-ativo-mobile' : ''}" onclick="window.fecharMenuMobile();">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                 <span>Calendário</span>
             </a>
         ` : "";
 
         const linkPainelDrawer = (usuario && (usuario.tipo === "admin" || usuario.tipo === "owner")) ? `
-            <a href="${API_BASE || 'http://localhost:3000'}/paginas/dashboard?token=${encodeURIComponent(usuario.token)}" class="menu-mobile-link link-destaque-gold">
+            <a href="/paginas/dashboard" class="menu-mobile-link link-destaque-gold">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                 <span>Painel Administrativo</span>
             </a>
         ` : "";
 
         const linkMatriculaDrawer = (usuario && (usuario.tipo === "aluno" || usuario.tipo === "normal")) ? `
-            <a href="${API_BASE || 'http://localhost:3000'}/paginas/matricula?token=${encodeURIComponent(usuario.token)}" class="menu-mobile-link link-destaque-blue">
+            <a href="/paginas/matricula" class="menu-mobile-link link-destaque-blue">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                 <span>Matrícula do Aluno</span>
             </a>
@@ -475,7 +461,7 @@
             else if (usuario.tipo === "professor") { rotuloCargo = "Professor"; badgeClass = "admin"; }
 
             const avatarMobile = usuario.foto_url ? `
-                <img src="${usuario.foto_url}" alt="${usuario.nome}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                <img src="${escaparHtml(usuario.foto_url)}" alt="${escaparHtml(usuario.nome)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
             ` : `
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
             `;
@@ -487,7 +473,7 @@
                             ${avatarMobile}
                         </div>
                         <div class="user-dados-mobile">
-                            <span class="user-nome-mobile">${usuario.nome}</span>
+                            <span class="user-nome-mobile">${escaparHtml(usuario.nome)}</span>
                             <span class="user-badge-cargo ${badgeClass}">${rotuloCargo}</span>
                         </div>
                     </div>
@@ -674,7 +660,18 @@
                     <div id="grupoAlunoContaGlobal">
                         <div class="form-grupo-conta" id="grupoDataNascConta">
                             <label for="campoDataNascimento">Data de Nascimento</label>
-                            <input type="date" id="campoDataNascimento">
+                            <input type="date" id="campoDataNascimento" data-responsavel="portalResponsavel">
+                        <fieldset id="portalResponsavel" hidden>
+    <legend>Responsável legal</legend>
+    <label for="portalResponsavelNome">Nome</label>
+    <input id="portalResponsavelNome" type="text" maxlength="100">
+    <label for="portalResponsavelTelefone">Telefone</label>
+    <input id="portalResponsavelTelefone" type="tel" maxlength="20">
+    <label for="portalResponsavelEmail">E-mail</label>
+    <input id="portalResponsavelEmail" type="email" maxlength="85">
+    <label for="portalResponsavelParentesco">Parentesco</label>
+    <input id="portalResponsavelParentesco" type="text" maxlength="45">
+</fieldset>
                             <small style="color: #94a3b8; font-size: 11px;">Usada para controle acadêmico e aniversários do aluno.</small>
                         </div>
 
@@ -829,7 +826,6 @@
 
         const btn = document.getElementById("btnSubmitConta");
         const fb = document.getElementById("feedbackCriarConta");
-        const token = localStorage.getItem("authToken");
 
         const nome = document.getElementById("campoNovoNome").value.trim();
         const email = document.getElementById("campoNovoEmail").value.trim();
@@ -860,11 +856,10 @@
         btn.textContent = "Cadastrando conta...";
 
         try {
-            const resp = await fetch(`${API_BASE}/api/usuarios/criar-conta`, {
+            const resp = await fetch(`/api/usuarios/criar-conta`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({
                     nome,
@@ -873,6 +868,7 @@
                     telefone,
                     tipo_usuario,
                     data_nascimento,
+                    responsaveis: window.lerResponsaveisBravo("campoDataNascimento"),
                     cursos: cursosChecked,
                     especialidades: espChecked,
                     senha
@@ -922,7 +918,7 @@
 
         const fotoSrc = usuarioLogado.foto_url || "";
         const placeholderAvatar = fotoSrc ? `
-            <img src="${fotoSrc}" id="sitePreviewFotoPerfil" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+            <img src="${escaparHtml(fotoSrc)}" id="sitePreviewFotoPerfil" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
         ` : `
             <div id="sitePreviewPlaceholder" style="font-size: 26px; color: #F5D696; font-weight: bold;">
                 ${(usuarioLogado.nome || 'U').charAt(0)}
@@ -941,8 +937,8 @@
                         ${placeholderAvatar}
                     </div>
                     <div>
-                        <h4 style="margin:0 0 4px 0; font-size:16px; font-weight:800; color:#0f172a;">${usuarioLogado.nome}</h4>
-                        <p style="margin:0; font-size:12.5px; color:#64748b;">${usuarioLogado.email} • <strong>${rotuloCargo}</strong></p>
+                        <h4 style="margin:0 0 4px 0; font-size:16px; font-weight:800; color:#0f172a;">${escaparHtml(usuarioLogado.nome)}</h4>
+                        <p style="margin:0; font-size:12.5px; color:#64748b;">${escaparHtml(usuarioLogado.email)} • <strong>${rotuloCargo}</strong></p>
                     </div>
                 </div>
 
@@ -1003,13 +999,11 @@
                 btn.disabled = true;
                 btn.textContent = "Salvando perfil...";
 
-                const token = usuarioLogado.token || localStorage.getItem("authToken");
                 const formData = new FormData(this);
 
                 try {
-                    const resp = await fetch(`${API_BASE || 'http://localhost:3000'}/api/usuarios/perfil`, {
+                    const resp = await fetch(`/api/usuarios/perfil`, {
                         method: "POST",
-                        headers: token ? { Authorization: "Bearer " + token } : {},
                         body: formData,
                     });
                     const dados = await resp.json();
@@ -1063,7 +1057,7 @@
 
     window.fazerLogoutNav = async function () {
         try {
-            await fetch(`${API_BASE || 'http://localhost:3000'}/api/logout`, { credentials: "include" });
+            await fetch("/api/logout", { method: "POST" });
         } catch (e) {}
         localStorage.removeItem("authToken");
         localStorage.removeItem("usuario");

@@ -978,3 +978,6 @@ a {
         transition-duration: 0.01ms !important;
     }
 }
+
+.chip-professor-item img { object-fit: cover; border-radius: 50%; }
+.chip-professor-item p { margin: .25em 0 0; white-space: normal; }

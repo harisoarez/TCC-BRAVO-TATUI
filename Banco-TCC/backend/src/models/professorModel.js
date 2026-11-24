@@ -13,12 +13,13 @@ async function cadastrar(conexao, dadosProfessor) {
 
 async function buscarTodos() {
     const [linhas] = await pool.query(
-        `SELECT p.idprofessor, p.CNPJ, p.CPF, p.usuario_login_id,
+        `SELECT p.idprofessor, p.CNPJ, p.CPF, u.ativo, p.usuario_login_id,
                 u.id_usuario, u.nome, u.email, u.telefone, u.tipo_instrumento,
-                u.autorizacao_imagem, u.foto_url, u.data_cadastro, u.ultimo_acesso
+                u.autorizacao_imagem, u.foto_url, u.descricao, u.data_cadastro, u.ultimo_acesso
            FROM professor p
            JOIN usuario_login u ON u.id_usuario = p.usuario_login_id
-          ORDER BY u.nome ASC`
+          WHERE u.ativo = 1 AND u.tipo_usuario = 'professor'
+         ORDER BY u.nome ASC`
     );
 
     return linhas;
@@ -26,9 +27,9 @@ async function buscarTodos() {
 
 async function buscarPorId(idprofessor) {
     const [linhas] = await pool.query(
-        `SELECT p.idprofessor, p.CNPJ, p.CPF,
+        `SELECT p.idprofessor, p.CNPJ, p.CPF, u.ativo,
                 u.id_usuario, u.tipo_usuario, u.email, u.nome, u.telefone,
-                u.tipo_instrumento, u.autorizacao_imagem, u.foto_url,
+                u.tipo_instrumento, u.autorizacao_imagem, u.foto_url, u.descricao,
                 u.data_cadastro, u.ultimo_acesso, u.primeiro_acesso
            FROM professor p
            JOIN usuario_login u ON u.id_usuario = p.usuario_login_id

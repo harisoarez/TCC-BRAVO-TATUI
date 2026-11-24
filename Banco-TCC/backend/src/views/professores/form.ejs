@@ -54,7 +54,7 @@
         evento.preventDefault();
 
         const dados = Object.fromEntries(new FormData(evento.target).entries());
-        const token = localStorage.getItem("authToken");
+
 
         const url = professorIdEdicao ? `/api/professores/${professorIdEdicao}` : "/api/professores";
         const metodo = professorIdEdicao ? "PUT" : "POST";
@@ -63,7 +63,6 @@
             method: metodo,
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify(dados),
         });

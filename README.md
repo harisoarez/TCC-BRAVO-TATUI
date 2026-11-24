@@ -1,58 +1,56 @@
-# Instituto Musical Bravo Tatuí (TCC)
+# Instituto Musical Bravo Tatuí
 
-Sistema de Gestão Acadêmica, Controle Operacional e Portal Institucional da Escola de Música Bravo Tatuí.
+Portal público e sistema de gestão da escola de música. Inclui agenda, matrícula, mensalidades, usuários, instrumentos, orquestra e catálogo do Coffee Bravo.
 
----
+## Executar no computador
 
-## 🚀 Como Executar o Projeto Localmente
+1. Instale Node.js 22 e inicie o servidor MariaDB ou MySQL. O MySQL Workbench é um cliente de administração.
+2. Copie `Banco-TCC/backend/.env.example` para `.env.local` na raiz e ajuste `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASS`. Use `DB_CREATE=true` se o usuário tiver permissão para criar o banco. Para um banco já provisionado, use `DB_CREATE=false`.
+3. Execute `npm run install:backend` e `npm start`. O servidor inicia após preparar as tabelas. Acesse [o portal](http://localhost:3000/site/index.html).
+4. Para uso pela escola, forneça `BRAVO_OWNER_EMAIL` e `BRAVO_OWNER_PASSWORD` no ambiente local e execute `npm run criar-owner`. Em seguida, retire a senha da configuração e crie as outras contas pela gestão.
 
-### 1. Pré-requisitos
-- **Node.js** (versão 18 ou superior)
-- **MySQL** rodando localmente (via **XAMPP**, **WampServer** ou **MySQL Workbench** na porta padrão `3306`)
+## Demonstração e testes
 
----
+Para a banca, configure um banco separado com nome terminado em `_demo`. Defina uma senha de demonstração de pelo menos 12 caracteres em `BRAVO_DEMO_PASSWORD` e execute `npm run seed`. O comando mostra os e-mails das contas fictícias. O servidor usa o mesmo `DB_NAME` para exibir essa base.
 
-### 2. Passo a Passo Rápido
+Execute `npm test` para os testes locais de código. Para a suíte de integração, aponte as configurações `TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_USER` e `TEST_DB_PASS` para um MariaDB/MySQL local onde o usuário de teste possa criar uma base. Execute `npm run test:integration`. Cada execução cria uma base isolada com nome aleatório.
 
-1. **Clone o repositório:**
-   ```bash
-   git clone <URL_DO_REPOSITORIO>
-   cd TCC-BRAVO-TATUI
-   ```
+## Recuperação de senha por e-mail
 
-2. **Instale as dependências:**
-   ```bash
-   npm install
-   npm run install:backend
-   ```
+Para enviar e-mails pelo Gmail, use uma conta dedicada ao projeto. Ative a verificação em duas etapas e gere uma [senha de app](https://myaccount.google.com/apppasswords).
 
-3. **Inicie o servidor:**
-   ```bash
-   npm run dev
-   ```
+Edite o `.env.local` na raiz do projeto. Substitua os valores de exemplo nos campos abaixo. Se `SMTP_FROM` ficar vazio, o sistema usa `SMTP_USER`. Defina `FRONTEND_URL` com o endereço pelo qual você abre o portal.
 
-> 💡 **Nota Importante sobre o Banco de Dados:**
-> Ao iniciar o servidor com `npm run dev`, o sistema **cria automaticamente** o banco de dados `instituto_bravo`, gera todas as tabelas necessárias e popula as contas e dados iniciais de teste caso estejam vazios. Não é necessário importar scripts SQL manualmente!
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=conta-do-projeto@gmail.com
+SMTP_PASS=senha-de-app-sem-espacos
+FRONTEND_URL=http://localhost:3000
+```
 
----
+Execute `npm run email:verificar` para validar a conexão e a autenticação SMTP. Reinicie o servidor após editar a configuração. Use **Esqueci minha senha** com uma conta de teste cujo e-mail você possa abrir e confirme se o link permite escolher uma nova senha.
 
-### 3. Contas de Acesso Inicial (Seed)
+## Pix automático com Mercado Pago
 
-| Nível / Cargo | E-mail de Login | Senha |
-| :--- | :--- | :--- |
-| **Proprietário (Owner)** | `owner@institutobravo.com.br` | `D@hl1a_P1nn@t4!` |
-| **Administrador** | `admin@institutobravo.com.br` | `admin123` |
-| **Professor** | `professor@institutobravo.com.br` | `prof123` |
-| **Aluno** | `aluno@institutobravo.com.br` | `aluno123` |
+1. Cadastre uma chave Pix na conta da escola no Mercado Pago e crie uma aplicação **Checkout Transparente (Orders)** no painel de desenvolvedores.
+2. Configure `MP_PIX_MODO`, `MP_ACCESS_TOKEN` e `MP_WEBHOOK_SECRET` no `.env.local` ou na hospedagem. Use `MP_PIX_MODO=teste` com credenciais de teste e uma base isolada de demonstração (nome terminado em `_demo`). Para cobranças reais, use `MP_PIX_MODO=producao` e as credenciais de produção da escola na base oficial.
+3. Configure o tópico de notificações **Order** com a URL pública HTTPS do portal seguida de `/api/webhooks/mercado-pago`. Copie a assinatura secreta da configuração de Webhooks para `MP_WEBHOOK_SECRET`. Reinicie o servidor.
+4. Entre como aluno com mensalidade registrada, clique em **Pagar com Pix** e acompanhe a confirmação. No modo teste, o Mercado Pago simula a aprovação. Na gestão, use **Ver registro Pix** para consultar os identificadores do pagamento, o valor e a data de confirmação.
 
----
+O portal confere valor, identificação da cobrança e status na API do Mercado Pago antes de dar baixa. Cada cobrança tem seu próprio QR Code e usa o valor registrado na mensalidade. O portal mantém esse valor enquanto o Pix estiver aberto. Em caso de estorno, contestação ou divergência, consulte a cobrança no Mercado Pago. O portal sinaliza a necessidade de conferência e mantém o histórico financeiro.
 
-### 4. Estrutura das Páginas
+Com as credenciais vazias, novas cobranças continuam disponíveis no fluxo por transferência e comprovante. Comprovantes manuais em análise continuam na fila administrativa. Consulte a [documentação do Pix](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/payment-integration/websites/pix) e a [configuração de notificações](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/notifications).
 
-- **Página Inicial:** `http://localhost:3000/site/index.html`
-- **Instituto Musical Bravo (Cursos):** `http://localhost:3000/site/instrumentos.html`
-- **Orquestra Bravo Tatuí:** `http://localhost:3000/site/orquestra.html`
-- **Coffee Bravo (Cardápio):** `http://localhost:3000/site/cardapio.html`
-- **Formações e Eventos:** `http://localhost:3000/site/formacoes.html`
-- **Calendário de Aulas:** `http://localhost:3000/site/calendario.html`
-- **Painel Administrativo:** `http://localhost:3000/paginas/dashboard`
+## Hospedagem
+
+Configure `NODE_ENV=production`, `FRONTEND_URL` com o domínio HTTPS e `JWT_SECRET` e `SESSION_SECRET` com valores aleatórios distintos de pelo menos 32 caracteres. Ajuste `TRUST_PROXY` à configuração real do proxy HTTPS. As sessões são gravadas no próprio banco. Instâncias que compartilham esse banco devem usar os mesmos segredos.
+
+Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM` no `.env.local` ou no ambiente da hospedagem. A porta 587 usa STARTTLS com `SMTP_SECURE=false`. Na porta 465, use `SMTP_SECURE=true`. Em `SMTP_FROM`, use um endereço de remetente liberado pelo provedor.
+
+Mantenha a credencial SMTP no arquivo local ignorado pelo Git ou no gerenciador de segredos da hospedagem.
+
+Para o fluxo manual, informe em `BRAVO_PIX_KEY` a chave confirmada pela escola. Os comprovantes devem ficar em armazenamento privado persistente com backup, configurável em `RECEIPTS_DIR`. A inicialização transfere comprovantes legados da antiga pasta pública sem mudar os links cadastrados. Use cópias de segurança da base e dos anexos na atualização de uma instalação existente.
+
+Cadastre o link do contrato do Drive na edição do aluno. Restrinja o compartilhamento no próprio Drive à escola e à família autorizada.

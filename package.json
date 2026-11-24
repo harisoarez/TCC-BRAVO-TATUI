@@ -6,6 +6,10 @@
     "start": "npm --prefix Banco-TCC/backend start",
     "dev": "npm --prefix Banco-TCC/backend run dev",
     "seed": "npm --prefix Banco-TCC/backend run seed",
-    "install:backend": "npm --prefix Banco-TCC/backend install"
+    "install:backend": "npm --prefix Banco-TCC/backend ci",
+    "test": "npm --prefix Banco-TCC/backend test",
+    "criar-owner": "npm --prefix Banco-TCC/backend run criar-owner",
+    "test:integration": "npm --prefix Banco-TCC/backend run test:integration",
+    "email:verificar": "npm --prefix Banco-TCC/backend run email:verificar"
   }
 }

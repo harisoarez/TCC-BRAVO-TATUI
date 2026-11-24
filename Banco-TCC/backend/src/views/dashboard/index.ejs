@@ -38,7 +38,7 @@
                     
                 </div>
                 <div class="kpi-valor">R$ <%= Number(resumoFinanceiro.totalRecebidoMesAtual).toFixed(2) %></div>
-                <div class="kpi-subtexto"><%= resumoFinanceiro.qtdRecebidoMesAtual %> mensalidades liquidadas em Outubro</div>
+                <div class="kpi-subtexto"><%= resumoFinanceiro.qtdRecebidoMesAtual %> mensalidades liquidadas em <%= mesAtual %></div>
             </div>
 
             <div class="kpi-card destaque-ouro">
@@ -102,14 +102,13 @@
                     
                 </div>
                 <div class="kpi-valor"><%= aniversariantes.length %> comemorações</div>
-                <div class="kpi-subtexto">Alunos celebrando em Outubro</div>
+                <div class="kpi-subtexto">Alunos celebrando em <%= mesAtual %></div>
             </div>
         <% } %>
     </section>
 
-    <!-- Gráfico Comparativo -->
     <% if (isOwner && dadosGraficos) { %>
-        <section class="grafico-card">
+        <section class="grafico-card" data-grafico="<%= JSON.stringify({ ...dadosGraficos, mesAtual, mesAnterior }) %>">
             <div class="grafico-header">
                 <div class="grafico-titulo-box">
                     <h2 id="graficoTitulo">Desempenho Financeiro</h2>
@@ -118,15 +117,15 @@
 
                 <div class="grafico-controles">
                     <div class="btn-grupo-toggle">
-                        <button type="button" class="btn-toggle ativo" id="btnToggleFinancas" onclick="alternarModoGrafico('financas')">
+                        <button type="button" class="btn-toggle ativo" id="btnToggleFinancas" data-modo-grafico="financas" aria-pressed="true">
                             Recebimentos
                         </button>
-                        <button type="button" class="btn-toggle" id="btnToggleUsuarios" onclick="alternarModoGrafico('usuarios')">
+                        <button type="button" class="btn-toggle" id="btnToggleUsuarios" data-modo-grafico="usuarios" aria-pressed="false">
                             Novos Alunos
                         </button>
                     </div>
 
-                    <button type="button" class="btn-tipo-grafico" id="btnAlternarTipo" onclick="alternarTipoGrafico()" title="Alternar entre Linhas e Barras">
+                    <button type="button" class="btn-tipo-grafico" id="btnAlternarTipo">
                         Visualização: <span id="labelTipoGrafico">Barras</span>
                     </button>
                 </div>
@@ -135,11 +134,11 @@
             <div class="grafico-legenda-sombrinha" id="boxLegendaSombrinha">
                 <div class="legenda-item">
                     <span class="ponto-legenda ponto-atual"></span>
-                    <span><strong>Mês Atual:</strong> Linha principal</span>
+                    <span><strong>Mês Atual</strong></span>
                 </div>
                 <div class="legenda-item">
                     <span class="ponto-legenda ponto-sombra"></span>
-                    <span><strong>Mês Anterior:</strong> Comparativo sombreado</span>
+                    <span><strong>Mês Anterior:</strong> <span id="detalheMesAnterior">Área sombreada</span></span>
                 </div>
             </div>
 
@@ -148,7 +147,6 @@
             </div>
         </section>
 
-        <!-- Valores das Mensalidades por Curso -->
         <section class="cursos-card">
             <div class="secao-header">
                 <div>
@@ -165,7 +163,8 @@
                         <div class="curso-nome"><%= c.nome %></div>
                         <div class="curso-valor-row">
                             <span class="curso-preco">R$ <%= Number(c.valor_mensalidade).toFixed(2) %></span>
-                            <button type="button" class="btn-editar-curso" onclick="abrirModalEditarCurso('<%= c.idcurso %>', '<%= c.nome %>', '<%= Number(c.valor_mensalidade).toFixed(2) %>')">
+                            <button type="button" class="btn-editar-curso" data-id="<%= c.idcurso %>" data-nome="<%= c.nome %>" data-valor="<%= Number(c.valor_mensalidade).toFixed(2) %>"
+                                onclick="abrirModalEditarCurso(this.dataset.id, this.dataset.nome, this.dataset.valor)">
                                 Alterar
                             </button>
                         </div>
@@ -178,7 +177,7 @@
     <!-- SEÇÃO DE ANIVERSARIANTES DO MÊS (ADMIN E OWNER) -->
     <section class="aniversariantes-card">
         <div class="secao-header">
-            <h2>Aniversariantes do Mês de Outubro</h2>
+            <h2>Aniversariantes de <%= mesAtual %></h2>
             <span style="font-size: 12.5px; color: var(--text-muted);"><%= aniversariantes.length %> alunos comemorando neste mês</span>
         </div>
 
@@ -269,7 +268,9 @@
                                 <strong>R$ <%= Number(m.valor || 0).toFixed(2) %></strong>
                             </td>
                             <td>
-                                <% if (m.status_parcela === 'pago') { %>
+                                <% if (m.pix_em_revisao) { %>
+                                    <span class="status-pill em_analise">Em conferência</span>
+                                <% } else if (m.status_parcela === 'pago') { %>
                                     <span class="status-pill pago">● Pago</span>
                                 <% } else if (m.status_parcela === 'em_analise') { %>
                                     <span class="status-pill em_analise">Em Análise</span>
@@ -293,7 +294,7 @@
                             <td>
                                 <% if (m.comprovante_url) { %>
                                     <a href="<%= m.comprovante_url %>" target="_blank" class="link-ver-comprovante" title="Abrir Comprovante em nova guia">
-                                        Ver Anexo
+                                        <%= m.comprovante_url.startsWith("/paginas/matricula/pix/") ? "Ver registro Pix" : "Ver anexo" %>
                                     </a>
                                 <% } else { %>
                                     <span style="color: var(--text-muted); font-size: 12px;">Sem comprovante</span>
@@ -303,15 +304,23 @@
                                 <div style="display: inline-flex; gap: 6px;">
                                     <% if (m.status_parcela === 'em_analise') { %>
                                         <button type="button" class="btn-acao-comprovante btn-validar-alerta" 
-                                            onclick="abrirModalConfirmacaoComprovante('<%= m.id %>', '<%= m.aluno_nome %>', '<%= Number(m.valor).toFixed(2) %>', '<%= m.comprovante_url %>')">
+                                            data-id="<%= m.id %>" data-nome="<%= m.aluno_nome %>" data-valor="<%= Number(m.valor).toFixed(2) %>" data-anexo="<%= m.comprovante_url %>"
+                                        onclick="abrirModalConfirmacaoComprovante(this.dataset.id, this.dataset.nome, this.dataset.valor, this.dataset.anexo)">
                                             Validar
                                         </button>
                                     <% } %>
 
-                                    <button type="button" class="btn-acao-comprovante" 
-                                        onclick="abrirModalPagamento('<%= m.id %>', '<%= m.aluno_nome %>', '<%= Number(m.valor).toFixed(2) %>', '<%= m.data_vencimento %>')">
-                                        <%= m.status_parcela === 'pago' ? 'Substituir' : 'Anexar & Pagar' %>
-                                    </button>
+                                    <% if (m.pix_em_revisao) { %>
+                                        <a class="link-ver-comprovante" href="/paginas/matricula/pix/<%= m.pix_em_revisao %>/registro">Pix em conferência</a>
+                                    <% } else if (m.pix_aberto) { %>
+                                        <span>Pix em processamento</span>
+                                    <% } else if (m.status_parcela !== 'pago') { %>
+                                        <button type="button" class="btn-acao-comprovante"
+                                            data-id="<%= m.id %>" data-nome="<%= m.aluno_nome %>" data-valor="<%= Number(m.valor).toFixed(2) %>" data-vencimento="<%= m.data_vencimento %>"
+                                            onclick="abrirModalPagamento(this.dataset.id, this.dataset.nome, this.dataset.valor, this.dataset.vencimento)">
+                                            Anexar &amp; Pagar
+                                        </button>
+                                    <% } %>
                                 </div>
                             </td>
                         </tr>
@@ -475,13 +484,11 @@
         btn.disabled = true;
         btn.textContent = 'Enviando comprovante...';
 
-        const token = localStorage.getItem('authToken');
         const formData = new FormData(this);
 
         try {
             const resp = await fetch('/paginas/dashboard/registrar-pagamento', {
                 method: 'POST',
-                headers: token ? { Authorization: 'Bearer ' + token } : {},
                 body: formData,
             });
             const dados = await resp.json();
@@ -519,7 +526,7 @@
             const idcurso = document.getElementById('modalIdCurso').value;
             const novoValor = document.getElementById('modalValorCurso').value;
             const btn = document.getElementById('btnSalvarValorCurso');
-            const token = localStorage.getItem('authToken');
+
 
             btn.disabled = true;
             btn.textContent = 'Salvando valor...';
@@ -529,7 +536,6 @@
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
-                        ...(token ? { Authorization: 'Bearer ' + token } : {})
                     },
                     body: JSON.stringify({ idcurso, novoValor }),
                 });
@@ -569,7 +575,7 @@
     async function executarConfirmacaoComprovante() {
         if (!idRecebimentoConfirmando) return;
         const btn = document.getElementById('btnExecutarConfirmacao');
-        const token = localStorage.getItem('authToken');
+
         btn.disabled = true;
         btn.textContent = 'Confirmando pagamento...';
 
@@ -578,7 +584,6 @@
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
-                    ...(token ? { Authorization: 'Bearer ' + token } : {})
                 },
                 body: JSON.stringify({ idRecebimento: idRecebimentoConfirmando }),
             });
@@ -598,202 +603,11 @@
         }
     }
 
-    <% if (isOwner && dadosGraficos) { %>
-    // Configuração e renderização dos gráficos do painel
-    const dadosGraficoFinanceiro = <%- JSON.stringify(dadosGraficos.financeiro).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') %>;
-    const dadosGraficoUsuarios = <%- JSON.stringify(dadosGraficos.usuarios).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') %>;
-
-    let chartInstance = null;
-    let modoAtual = 'financas';
-    let tipoGrafico = 'line';
-
-    function renderizarGrafico() {
-        const canvas = document.getElementById('graficoExecutivoOwner');
-        if (!canvas) return;
-        if (typeof Chart === 'undefined') {
-            console.warn('Biblioteca Chart.js não encontrada.');
-            return;
-        }
-        const ctx = canvas.getContext('2d');
-        if (chartInstance) {
-            chartInstance.destroy();
-        }
-
-        if (modoAtual === 'financas') {
-            document.getElementById('boxLegendaSombrinha').style.display = 'flex';
-            document.getElementById('graficoTitulo').textContent = 'Resumo Financeiro & Comparativo com Mês Passado';
-            document.getElementById('graficoSubtitulo').innerHTML = 'Acompanhe a curva de recebimentos semanais com a <strong>sombrinha</strong> (área preenchida) do mês anterior para comparar o faturamento.';
-
-            if (tipoGrafico === 'line') {
-                chartInstance = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: dadosGraficoFinanceiro.labels,
-                        datasets: [
-                            // 1. A SOMBRINHA DO MÊS PASSADO
-                            {
-                                label: 'Sombrinha: Mês Passado (Setembro 2026)',
-                                data: dadosGraficoFinanceiro.mesAnterior,
-                                borderColor: 'rgba(100, 116, 139, 0.7)',
-                                backgroundColor: 'rgba(148, 163, 184, 0.25)',
-                                borderDash: [6, 4],
-                                borderWidth: 2,
-                                fill: true,
-                                tension: 0.35,
-                                pointRadius: 4,
-                                pointBackgroundColor: '#64748b',
-                            },
-                            // 2. MÊS ATUAL
-                            {
-                                label: 'Mês Atual (Outubro 2026)',
-                                data: dadosGraficoFinanceiro.mesAtual,
-                                borderColor: '#b45309',
-                                backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                                borderWidth: 3.5,
-                                fill: false,
-                                tension: 0.35,
-                                pointRadius: 6,
-                                pointHoverRadius: 8,
-                                pointBackgroundColor: '#d97706',
-                                pointBorderColor: '#ffffff',
-                                pointBorderWidth: 2,
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        interaction: { mode: 'index', intersect: false },
-                        plugins: {
-                            legend: {
-                                labels: { color: '#334155', font: { family: 'Inter', size: 12, weight: '600' } }
-                            },
-                            tooltip: {
-                                callbacks: {
-                                    label: function(c) {
-                                        return c.dataset.label + ': R$ ' + Number(c.raw).toFixed(2);
-                                    }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { color: 'rgba(226, 232, 240, 0.8)' },
-                                ticks: { color: '#64748b', font: { weight: '600' } }
-                            },
-                            y: {
-                                grid: { color: 'rgba(226, 232, 240, 0.8)' },
-                                ticks: {
-                                    color: '#64748b',
-                                    font: { weight: '600' },
-                                    callback: function(v) { return 'R$ ' + v; }
-                                }
-                            }
-                        }
-                    }
-                });
-            } else {
-                chartInstance = new Chart(ctx, {
-                    type: 'bar',
-                    data: {
-                        labels: dadosGraficoFinanceiro.labels,
-                        datasets: [
-                            {
-                                label: 'Mês Passado (Setembro)',
-                                data: dadosGraficoFinanceiro.mesAnterior,
-                                backgroundColor: 'rgba(148, 163, 184, 0.5)',
-                                borderColor: '#94a3b8',
-                                borderWidth: 1,
-                                borderRadius: 6,
-                            },
-                            {
-                                label: 'Mês Atual (Outubro)',
-                                data: dadosGraficoFinanceiro.mesAtual,
-                                backgroundColor: '#d97706',
-                                borderColor: '#b45309',
-                                borderWidth: 1,
-                                borderRadius: 6,
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { labels: { color: '#334155', font: { weight: '600' } } },
-                            tooltip: {
-                                callbacks: {
-                                    label: function(c) { return c.dataset.label + ': R$ ' + Number(c.raw).toFixed(2); }
-                                }
-                            }
-                        },
-                        scales: {
-                            x: { grid: { color: 'rgba(226, 232, 240, 0.8)' }, ticks: { color: '#64748b', font: { weight: '600' } } },
-                            y: { grid: { color: 'rgba(226, 232, 240, 0.8)' }, ticks: { color: '#64748b', callback: v => 'R$ ' + v } }
-                        }
-                    }
-                });
-            }
-        } else {
-            // MODO USUÁRIOS CADASTRADOS
-            document.getElementById('boxLegendaSombrinha').style.display = 'none';
-            document.getElementById('graficoTitulo').textContent = 'Evolução de Usuários Cadastrados';
-            document.getElementById('graficoSubtitulo').textContent = 'Visualização do crescimento da base de alunos e usuários cadastrados no Instituto ao longo dos últimos meses.';
-
-            chartInstance = new Chart(ctx, {
-                type: tipoGrafico === 'line' ? 'line' : 'bar',
-                data: {
-                    labels: dadosGraficoUsuarios.labels,
-                    datasets: [{
-                        label: 'Novos Cadastros',
-                        data: dadosGraficoUsuarios.valores,
-                        borderColor: '#0284c7',
-                        backgroundColor: tipoGrafico === 'line' ? 'rgba(2, 132, 199, 0.15)' : '#0284c7',
-                        fill: tipoGrafico === 'line',
-                        borderWidth: 3,
-                        borderRadius: 6,
-                        tension: 0.35,
-                        pointBackgroundColor: '#0284c7',
-                        pointRadius: 5
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { labels: { color: '#334155', font: { weight: '600' } } }
-                    },
-                    scales: {
-                        x: { grid: { color: 'rgba(226, 232, 240, 0.8)' }, ticks: { color: '#64748b', font: { weight: '600' } } },
-                        y: { 
-                            grid: { color: 'rgba(226, 232, 240, 0.8)' },
-                            ticks: { color: '#64748b', stepSize: 1, font: { weight: '600' } } 
-                        }
-                    }
-                }
-            });
-        }
-    }
-
-    function alternarModoGrafico(modo) {
-        modoAtual = modo;
-        document.getElementById('btnToggleFinancas').classList.toggle('ativo', modo === 'financas');
-        document.getElementById('btnToggleUsuarios').classList.toggle('ativo', modo === 'usuarios');
-        renderizarGrafico();
-    }
-
-    function alternarTipoGrafico() {
-        tipoGrafico = (tipoGrafico === 'line') ? 'bar' : 'line';
-        document.getElementById('labelTipoGrafico').textContent = (tipoGrafico === 'line') ? 'Barras' : 'Linha com Sombra';
-        renderizarGrafico();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', renderizarGrafico);
-    } else {
-        renderizarGrafico();
-    }
-    <% } %>
 </script>
+
+<% if (isOwner && dadosGraficos) { %>
+    <script src="/vendor/chart.umd.js" defer></script>
+    <script src="/script/dashboard-grafico.js" defer></script>
+<% } %>
 
 <%- include('../partials/footer') %>

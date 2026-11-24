@@ -114,6 +114,7 @@ const orquestraModel = {
             console.log("Tabelas da Orquestra inicializadas com sucesso!");
         } catch (erro) {
             console.error("Erro ao inicializar tabelas da Orquestra:", erro);
+            throw erro;
         }
     },
 

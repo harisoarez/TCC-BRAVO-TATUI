@@ -1,10 +1,11 @@
 const authService = require("../services/authService");
+const usuarioModel = require("../models/usuarioModel");
 
 async function login(req, res) {
     try {
         const { email, senha } = req.body;
 
-        if (!email || !senha) {
+        if (typeof email !== "string" || typeof senha !== "string" || !email.trim() || !senha) {
             return res.status(400).json({
                 sucesso: false,
                 mensagem: "Informe email e senha para entrar.",
@@ -15,8 +16,10 @@ async function login(req, res) {
 
         // Se houver sessão configurada, armazena para rotas SSR
         if (req.session) {
+            await new Promise((ok, falha) => req.session.regenerate(erro => erro ? falha(erro) : ok()));
             req.session.usuario = resultado.usuario;
         }
+        res.set("Cache-Control", "no-store");
 
         return res.status(200).json({
             sucesso: true,
@@ -27,7 +30,7 @@ async function login(req, res) {
     } catch (error) {
         return res.status(error.status || 500).json({
             sucesso: false,
-            mensagem: error.message || "Erro ao realizar login.",
+            mensagem: error.status ? error.message : "Erro ao realizar login.",
         });
     }
 }
@@ -35,7 +38,7 @@ async function login(req, res) {
 async function trocarSenhaPrimeiroAcesso(req, res) {
     const { novaSenha, confirmarSenha } = req.body;
 
-    if (!novaSenha || !confirmarSenha) {
+    if (typeof novaSenha !== "string" || typeof confirmarSenha !== "string" || !novaSenha || !confirmarSenha) {
         return res.status(400).json({
             sucesso: false,
             mensagem: "Informe a nova senha e a confirmação da senha.",
@@ -61,7 +64,8 @@ async function trocarSenhaPrimeiroAcesso(req, res) {
         await authService.trocarSenhaPrimeiroAcesso(idUsuario, novaSenha);
 
         if (req.session && req.session.usuario) {
-            req.session.usuario.primeiroAcesso = false;
+            const usuario = await usuarioModel.buscarPorId(idUsuario);
+            req.session.usuario = { ...usuario, primeiroAcesso: false };
         }
 
         return res.status(200).json({
@@ -79,7 +83,9 @@ async function trocarSenhaPrimeiroAcesso(req, res) {
 async function logout(req, res) {
     try {
         if (req.session) {
-            req.session.destroy(() => {});
+            const idUsuario = req.user?.id_usuario;
+            await new Promise((ok, falha) => req.session.destroy(erro => erro ? falha(erro) : ok()));
+            if (idUsuario) await authService.logout(idUsuario);
         }
         res.clearCookie("connect.sid", { path: "/" });
 
@@ -104,7 +110,7 @@ async function logout(req, res) {
 async function solicitarRecuperacaoSenha(req, res) {
     const email = req.body.email || req.body.emailAluno;
 
-    if (!email) {
+    if (typeof email !== "string" || !email.trim()) {
         return res.status(400).json({
             sucesso: false,
             mensagem: "Informe o email para a recuperação da senha.",
@@ -114,7 +120,7 @@ async function solicitarRecuperacaoSenha(req, res) {
     try {
         await authService.solicitarRecuperacaoSenha(email);
     } catch (error) {
-        console.error("Erro ao solicitar recuperação de senha:", error);
+        console.error("Falha na solicitação de recuperação:", error.code || "ERRO");
     }
 
     return res.status(200).json({
@@ -123,7 +129,28 @@ async function solicitarRecuperacaoSenha(req, res) {
     });
 }
 
+function consultarSessao(req, res) {
+    res.set("Cache-Control", "no-store");
+    return res.json({ sucesso: true, usuario: req.user });
+}
+
+async function redefinirSenha(req, res, next) {
+    const { token, novaSenha, confirmarSenha } = req.body;
+    if (typeof novaSenha !== "string" || novaSenha.length < 8 || Buffer.byteLength(novaSenha) > 72 || novaSenha !== confirmarSenha) {
+        return res.status(400).json({ sucesso: false, mensagem: "Use pelo menos 8 caracteres e confirme a mesma senha." });
+    }
+    try {
+        const ok = await authService.redefinirSenha(token, novaSenha);
+        if (!ok) return res.status(400).json({ sucesso: false, mensagem: "Link inválido, expirado ou já utilizado." });
+        return res.json({ sucesso: true, mensagem: "Senha redefinida. Entre com sua nova senha." });
+    } catch (erro) {
+        return next(erro);
+    }
+}
+
 module.exports = {
+    consultarSessao,
+    redefinirSenha,
     login,
     trocarSenhaPrimeiroAcesso,
     logout,

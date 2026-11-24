@@ -2,19 +2,14 @@ const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
 const path = require("path");
-const fs = require("fs");
 const helmet = require("helmet");
-const jwt = require("jsonwebtoken");
-const envBackend = path.resolve(__dirname, ".env");
-const envRoot = path.resolve(__dirname, "../../.env");
-if (fs.existsSync(envBackend)) require("dotenv").config({ path: envBackend });
-if (fs.existsSync(envRoot)) require("dotenv").config({ path: envRoot });
-require("dotenv").config();
-
-// Inicializa a conexão com o MySQL
-require("./src/config/database");
+const { sessionSecret } = require("./src/config/ambiente");
+const pool = require("./src/config/database");
+const { SessaoMysql, OITO_HORAS } = require("./src/config/sessaoMysql");
+const autoInicializarBanco = require("./src/config/databaseAutoInit");
 
 const app = express();
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
 
 // Cabeçalhos de segurança HTTP com Helmet
 app.use(
@@ -24,36 +19,27 @@ app.use(
     })
 );
 
-app.use(cors());
+if (process.env.CORS_ORIGIN) app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.post("/api/webhooks/mercado-pago", require("./src/controllers/pixController").receberNotificacao);
 
 app.use(
     session({
-        secret: process.env.SESSION_SECRET || "instituto-bravo-session-secret-2026",
+        secret: sessionSecret,
+        store: new SessaoMysql(),
         resave: false,
         saveUninitialized: false,
         cookie: {
             httpOnly: true,
             sameSite: "lax",
-            maxAge: 1000 * 60 * 60 * 8, // 8 horas
+            maxAge: OITO_HORAS,
             secure: process.env.NODE_ENV === "production",
         },
     })
 );
 
 app.use((req, res, next) => {
-    if (req.query?.token) {
-        try {
-            const segredo = process.env.JWT_SECRET || "instituto-bravo-segredo-jwt-2026";
-            const decodificado = jwt.verify(req.query.token, segredo, { algorithms: ["HS256"] });
-            // Previne que tokens com propósito específico (como reset_senha) sejam usados como sessão de login
-            if (decodificado && decodificado.acao !== "reset_senha") {
-                if (!req.session) req.session = {};
-                req.session.usuario = decodificado;
-            }
-        } catch (e) {}
-    }
     res.locals.usuario = req.session?.usuario || null;
     next();
 });
@@ -61,58 +47,28 @@ app.use((req, res, next) => {
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "src/views"));
 
-// Rota autenticada e protegida para comprovantes financeiros (IDOR & Privacidade LGPD)
-app.get("/uploads/comprovantes/:arquivo", async (req, res) => {
-    const segredo = process.env.JWT_SECRET || "instituto-bravo-segredo-jwt-2026";
-    let usuario = req.session?.usuario || res.locals?.usuario;
+const { autenticar } = require("./src/middleware/authMiddleware");
+const { ehAdmin } = require("./src/utils/admin");
+const { DIRETORIO, NOME_VALIDO, URL_PREFIXO } = require("./src/config/multerUpload");
 
-    if (!usuario) {
-        const token = (req.headers.authorization && req.headers.authorization.startsWith("Bearer "))
-            ? req.headers.authorization.replace("Bearer ", "").trim()
-            : req.query?.token;
-        if (token) {
-            try {
-                const dec = jwt.verify(token, segredo, { algorithms: ["HS256"] });
-                if (dec && dec.acao !== "reset_senha") usuario = dec;
-            } catch (e) {}
-        }
-    }
-
-    if (!usuario) {
-        return res.status(401).send("Acesso restrito. Faça login para visualizar o comprovante.");
-    }
-
-    const nomeArquivo = path.basename(req.params.arquivo);
-    const caminhoArquivo = path.join(__dirname, "src/public/uploads/comprovantes", nomeArquivo);
-
-    if (!fs.existsSync(caminhoArquivo)) {
-        return res.status(404).send("Comprovante não encontrado.");
-    }
-
-    const { ehAdmin } = require("./src/utils/admin");
-    if (ehAdmin(usuario)) {
-        return res.sendFile(caminhoArquivo);
-    }
-
+app.get("/uploads/comprovantes/:arquivo", autenticar(), async (req, res, next) => {
+    const nome = req.params.arquivo;
+    if (!NOME_VALIDO.test(nome)) return res.sendStatus(404);
     try {
-        const pool = require("./src/config/database");
-        const [pertence] = await pool.query(
-            `SELECT r.idfinanceiroRecebimento 
-               FROM financeiro_recebimento r
-               JOIN aluno a ON a.idaluno = r.aluno_idaluno
-              WHERE r.comprovante_url LIKE ? AND a.usuario_login_id = ?
-              LIMIT 1`,
-            [`%${nomeArquivo}%`, usuario.id_usuario]
+        const [anexos] = await pool.query(
+            "SELECT a.usuario_login_id FROM financeiro_recebimento r JOIN aluno a ON a.idaluno = r.aluno_idaluno " +
+            "WHERE BINARY r.comprovante_url = ?",
+            [URL_PREFIXO + nome]
         );
-
-        if (pertence.length > 0) {
-            return res.sendFile(caminhoArquivo);
+        if (!anexos.length) return res.sendStatus(404);
+        if (!ehAdmin(req.user) && !anexos.some(anexo => anexo.usuario_login_id === req.user.id_usuario)) {
+            return res.sendStatus(403);
         }
-    } catch (dbErr) {
-        console.error("Erro ao validar acesso ao comprovante:", dbErr);
+        res.set("Cache-Control", "private, no-store");
+        return res.download(path.join(DIRETORIO, nome), nome, erro => { if (erro) next(erro); });
+    } catch (erro) {
+        return next(erro);
     }
-
-    return res.status(403).send("Acesso não autorizado para visualizar este comprovante.");
 });
 
 const verificarSessao = require("./src/middleware/verificarSessao");
@@ -136,23 +92,35 @@ app.get(["/teste-restrito", "/site/acesso-restrito"], (req, res) => {
 });
 
 // Proteção da página de calendário (apenas usuários autenticados)
-app.get(["/calendario", "/site/calendario.html", "/calendario.html", "/html/calendario.html"], verificarSessao, (req, res) => {
+app.get(["/calendario", "/site/calendario.html", "/calendario.html", "/html/calendario.html", "/public/pages/html/calendario.html"], verificarSessao, (req, res) => {
     res.sendFile(path.join(__dirname, "../../public/pages/html/calendario.html"));
 });
 
 // Servir arquivos estáticos do painel administrativo (CSS, imagens públicas)
-app.use(express.static(path.join(__dirname, "src/public")));
+for (const pasta of ["css", "img", "uploads/perfis", "uploads/cardapio", "uploads/instrumentos", "uploads/orquestra"]) {
+    app.use("/" + pasta, express.static(path.join(__dirname, "src/public", pasta)));
+}
 
-// Servir páginas e mídias do frontend institucional da pasta public na raiz
-app.use(express.static(path.join(__dirname, "../../public/pages")));
-app.use("/site", express.static(path.join(__dirname, "../../public/pages/html")));
-app.use("/public", express.static(path.join(__dirname, "../../public")));
-app.use("/documentos", express.static(path.join(__dirname, "../../public/pages/documentos")));
-app.use("/site/documentos", express.static(path.join(__dirname, "../../public/pages/documentos")));
+app.get("/vendor/chart.umd.js", (req, res) => {
+    res.sendFile(path.join(path.dirname(require.resolve("chart.js")), "chart.umd.js"));
+});
+
+const paginasPublicas = path.join(__dirname, "../../public/pages");
+for (const pasta of ["css", "script", "images", "documentos", "fonts", "assets"]) {
+    app.use("/" + pasta, express.static(path.join(paginasPublicas, pasta)));
+    app.use("/site/" + pasta, express.static(path.join(paginasPublicas, pasta)));
+}
+for (const pagina of ["index", "login", "cardapio", "instrumentos", "instSelecionado", "orquestra", "formacoes", "formacaoSelecionada"]) {
+    app.get(["/site/" + pagina + ".html", "/html/" + pagina + ".html", "/" + pagina + ".html"],
+        (req, res) => res.sendFile(path.join(paginasPublicas, "html", pagina + ".html")));
+}
 
 // Atalhos para páginas institucionais
 app.get("/", (req, res) => {
     res.redirect("/site/index.html");
+});
+app.get("/recuperar-senha", (req, res) => {
+    res.set("Cache-Control", "no-store").sendFile(path.join(__dirname, "../../public/pages/html/redefinirSenha.html"));
 });
 app.get("/login", (req, res) => {
     res.redirect("/site/login.html");
@@ -173,10 +141,6 @@ app.get(["/playlist", "/playlist.pdf", "/site/playlist", "/site/playlist.pdf"], 
     res.sendFile(path.join(__dirname, "../../public/pages/documentos/Playlist_Bravo_Tatui_2026.pdf"));
 });
 app.get("/logout", (req, res) => {
-    if (req.session) {
-        req.session.destroy(() => {});
-    }
-    res.clearCookie("connect.sid", { path: "/" });
     res.redirect("/site/login.html");
 });
 
@@ -239,28 +203,13 @@ app.use("/paginas/instrumentos", paginaInstrumentoRoutes);
 const paginaOrquestraRoutes = require("./src/routes/paginaOrquestraRoutes");
 app.use("/paginas/orquestra", paginaOrquestraRoutes);
 
-// Inicializa tabela do cardápio e itens padrão se necessário
-// Auto-inicializa tabelas essenciais (usuario_login, aluno, financeiro, etc.) se o banco for novo
-const autoInicializarBanco = require("./src/config/databaseAutoInit");
-autoInicializarBanco().catch((err) => console.error("Erro na auto-inicialização do banco:", err));
-
-const cardapioModel = require("./src/models/cardapioModel");
-cardapioModel.garantirTabela().catch((err) => console.error("Erro ao inicializar cardápio:", err));
-
-// Inicializa tabela de instrumentos e acervo padrão se necessário
-const instrumentoModel = require("./src/models/instrumentoModel");
-instrumentoModel.garantirTabela().catch((err) => console.error("Erro ao inicializar instrumentos:", err));
-
-// Inicializa tabelas da orquestra e conteúdo padrão se necessário
-const orquestraModel = require("./src/models/orquestraModel");
-orquestraModel.garantirTabela().catch((err) => console.error("Erro ao inicializar orquestra:", err));
-
-// Rota de status da API
-app.get("/api", (req, res) => {
-    res.json({
-        sucesso: true,
-        mensagem: "API Instituto Bravo conectada e operando normalmente!",
-    });
+app.get("/api", async (req, res) => {
+    try {
+        await pool.query("SELECT 1");
+        res.json({ sucesso: true, mensagem: "API Instituto Bravo conectada." });
+    } catch {
+        res.status(503).json({ sucesso: false, mensagem: "Banco de dados indisponível." });
+    }
 });
 
 // Middleware para tratamento de 404
@@ -273,7 +222,8 @@ app.use((req, res) => {
 
 // Middleware global de tratamento de erros
 app.use((erro, req, res, next) => {
-    console.error("Erro interno:", erro);
+    if (res.headersSent) return next(erro);
+    console.error("Erro interno:", erro.code || erro.message);
     const mensagem = process.env.NODE_ENV === "production"
         ? "Erro interno do servidor."
         : (erro.message || "Erro interno do servidor.");
@@ -285,8 +235,12 @@ app.use((erro, req, res, next) => {
 
 const PORTA = process.env.PORT || 3000;
 if (require.main === module) {
-    app.listen(PORTA, () => {
-        console.log(`Servidor rodando em http://localhost:${PORTA}`);
+    autoInicializarBanco().then(() => {
+        app.listen(PORTA, () => console.log("Servidor pronto na porta " + PORTA));
+    }).catch(erro => {
+        console.error("Falha ao preparar o banco:", erro.code || erro.message);
+        process.exitCode = 1;
+        return pool.end();
     });
 }
 

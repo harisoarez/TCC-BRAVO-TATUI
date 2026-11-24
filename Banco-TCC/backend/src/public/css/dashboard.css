@@ -500,12 +500,16 @@ body {
 }
 
 .grafico-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "titulo controles";
+    align-items: start;
     gap: 16px;
     margin-bottom: 20px;
+}
+
+.grafico-titulo-box {
+    grid-area: titulo;
 }
 
 .grafico-titulo-box h2 {
@@ -524,9 +528,27 @@ body {
 }
 
 .grafico-controles {
+    grid-area: controles;
+    justify-self: end;
     display: flex;
+    justify-content: flex-end;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.grafico-controles[hidden],
+.grafico-legenda-sombrinha[hidden] {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .grafico-header {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "controles" "titulo";
+    }
 }
 
 .btn-grupo-toggle {
@@ -544,7 +566,7 @@ body {
     padding: 6px 14px;
     border-radius: 6px 6px 6px 12px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -552,11 +574,12 @@ body {
 .btn-toggle.ativo {
     background: #F5D696;
     color: #0f172a;
-    font-weight: 800;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .btn-tipo-grafico {
+    inline-size: 14rem;
+    max-inline-size: 100%;
     background: #1e293b;
     border: 1.5px solid #000000;
     color: #ffffff;
@@ -576,6 +599,7 @@ body {
 .grafico-legenda-sombrinha {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 18px;
     margin-bottom: 14px;
     padding: 8px 14px;
@@ -600,6 +624,7 @@ body {
 }
 
 .ponto-atual { background: #F5D696; }
+.grafico-em-barras .ponto-sombra { border-style: solid; }
 .ponto-sombra { background: rgba(148, 163, 184, 0.35); border: 1px dashed #ffffff; }
 
 .canvas-container {
@@ -935,6 +960,32 @@ body {
     background: rgba(239, 68, 68, 0.15);
     color: #f87171;
     border-color: #ef4444;
+}
+
+[data-mensalidade-pix] [hidden] {
+    display: none;
+}
+
+[data-mensalidade-pix] p {
+    margin: 8px 0;
+}
+
+[data-pix-instrucoes] {
+    margin-block: 12px;
+}
+
+[data-pix-instrucoes] img {
+    display: block;
+    padding: 8px;
+    background: white;
+    border-radius: 8px;
+    max-width: 100%;
+    height: auto;
+}
+
+[data-pix-instrucoes] textarea {
+    display: block;
+    width: min(100%, 560px);
 }
 
 .btn-acao-comprovante {

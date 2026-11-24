@@ -1,162 +1,62 @@
 const bcrypt = require("bcryptjs");
 const pool = require("../config/database");
+const preparar = require("../config/databaseAutoInit");
+const { mesBravo } = require("./datasBravo");
 
-async function popularBanco() {
-    console.log("Iniciando seed do banco de dados...");
-    const conexao = await pool.getConnection();
+const emails = {
+    owner: "owner@demo.invalid", admin: "admin@demo.invalid",
+    professor: "professor@demo.invalid", aluno: "aluno@demo.invalid"
+};
 
+async function popularDemo(senha) {
+    if (process.env.NODE_ENV === "production" || !/(?:_demo|_test_[a-f0-9]+)$/.test(process.env.DB_NAME || "")) {
+        throw new Error("Use uma base de demonstração separada, com nome terminado em _demo.");
+    }
+    if (!senha || senha.length < 12 || Buffer.byteLength(senha) > 72) {
+        throw new Error("Defina BRAVO_DEMO_PASSWORD com pelo menos 12 caracteres e até 72 bytes.");
+    }
+    await preparar();
+    const hash = await bcrypt.hash(senha, 10);
+    const db = await pool.getConnection();
     try {
-        await conexao.beginTransaction();
-
-        // 0. Criar usuário Owner com permissão absoluta se não existir
-        const [owners] = await conexao.query(
-            "SELECT id_usuario FROM usuario_login WHERE email = ? LIMIT 1",
-            ["owner@institutobravo.com.br"]
-        );
-
-        if (owners.length === 0) {
-            const hashOwner = await bcrypt.hash("D@hl1a_P1nn@t4!", 10);
-            await conexao.query(
-                `INSERT INTO usuario_login 
-                (senha, tipo_usuario, email, nome, telefone, primeiro_acesso, data_cadastro)
-                VALUES (?, 'owner', 'owner@institutobravo.com.br', 'Owner', '15999990000', 0, NOW())`,
-                [hashOwner]
+        await db.beginTransaction();
+        const ids = {};
+        for (const [tipo, email] of Object.entries(emails)) {
+            const [resultado] = await db.query(
+                "INSERT INTO usuario_login (email, nome, senha, tipo_usuario, primeiro_acesso) VALUES (?, ?, ?, ?, 0) " +
+                "ON DUPLICATE KEY UPDATE id_usuario = LAST_INSERT_ID(id_usuario)",
+                [email, tipo === "owner" ? "Proprietário Demo" : tipo + " Demo", hash, tipo]
             );
-            console.log("Usuário Owner criado: owner@institutobravo.com.br (senha: D@hl1a_P1nn@t4!)");
-        } else {
-            console.log("Owner já existe no banco.");
+            ids[tipo] = resultado.insertId;
         }
-
-        // 1. Criar usuário Admin se não existir
-        const [admins] = await conexao.query(
-            "SELECT id_usuario FROM usuario_login WHERE email = ? LIMIT 1",
-            ["admin@institutobravo.com.br"]
-        );
-
-        let idAdmin;
-        if (admins.length === 0) {
-            const hashAdmin = await bcrypt.hash("admin123", 10);
-            const [resAdmin] = await conexao.query(
-                `INSERT INTO usuario_login 
-                (senha, tipo_usuario, email, nome, telefone, tipo_instrumento, primeiro_acesso, data_cadastro)
-                VALUES (?, 'admin', 'admin@institutobravo.com.br', 'Administrador Bravo', '15999990001', 'Direção', 0, NOW())`,
-                [hashAdmin]
-            );
-            idAdmin = resAdmin.insertId;
-            console.log("Usuário Administrador criado: admin@institutobravo.com.br (senha: admin123)");
-        } else {
-            idAdmin = admins[0].id_usuario;
-            console.log("Administrador já existe no banco.");
+        await db.query("INSERT IGNORE INTO curso_mensalidade (nome, valor_mensalidade) VALUES ('Piano', 200), ('Violino', 150)");
+        await db.query("INSERT IGNORE INTO professor (usuario_login_id) VALUES (?)", [ids.professor]);
+        await db.query("INSERT IGNORE INTO aluno (usuario_login_id, data_nascimento, curso) VALUES (?, '2000-02-01', 'Piano, Violino')", [ids.aluno]);
+        const [alunos] = await db.query("SELECT idaluno FROM aluno WHERE usuario_login_id = ?", [ids.aluno]);
+        const mes = mesBravo();
+        const [cobrancas] = await db.query("SELECT 1 FROM financeiro_recebimento WHERE aluno_idaluno = ? AND mes_referencia = ?",
+            [alunos[0].idaluno, mes.referencia]);
+        if (!cobrancas.length) {
+            await db.query("INSERT INTO financeiro_recebimento (aluno_idaluno, valor, data_vencimento, mes_referencia, status_parcela) VALUES (?, 350, ?, ?, 'pendente')",
+                [alunos[0].idaluno, mes.inicio.slice(0, 8) + "15", mes.referencia]);
         }
-
-        // 2. Criar Professor se não existir
-        const [professoresUser] = await conexao.query(
-            "SELECT id_usuario FROM usuario_login WHERE email = ? LIMIT 1",
-            ["professor@institutobravo.com.br"]
-        );
-
-        let idProfessorDB;
-        if (professoresUser.length === 0) {
-            const hashProf = await bcrypt.hash("prof123", 10);
-            const [resProfUser] = await conexao.query(
-                `INSERT INTO usuario_login 
-                (senha, tipo_usuario, email, nome, telefone, tipo_instrumento, primeiro_acesso, data_cadastro)
-                VALUES (?, 'professor', 'professor@institutobravo.com.br', 'Carlos Eduardo', '15999990002', 'Piano', 0, NOW())`,
-                [hashProf]
-            );
-
-            const [resProf] = await conexao.query(
-                `INSERT INTO professor (CPF, CNPJ, usuario_login_id)
-                VALUES ('12345678901', '12345678000199', ?)`,
-                [resProfUser.insertId]
-            );
-            idProfessorDB = resProf.insertId;
-            console.log("Professor criado: professor@institutobravo.com.br (senha: prof123)");
-        } else {
-            const [profCadastrado] = await conexao.query(
-                "SELECT idprofessor FROM professor WHERE usuario_login_id = ? LIMIT 1",
-                [professoresUser[0].id_usuario]
-            );
-            idProfessorDB = profCadastrado[0]?.idprofessor || 1;
-            console.log("Professor já existe no banco.");
-        }
-
-        // 3. Criar Aluno se não existir
-        const [alunosUser] = await conexao.query(
-            "SELECT id_usuario FROM usuario_login WHERE email = ? LIMIT 1",
-            ["aluno@institutobravo.com.br"]
-        );
-
-        let idAlunoDB;
-        if (alunosUser.length === 0) {
-            const hashAluno = await bcrypt.hash("aluno123", 10);
-            const [resAlunoUser] = await conexao.query(
-                `INSERT INTO usuario_login 
-                (senha, tipo_usuario, email, nome, telefone, tipo_instrumento, primeiro_acesso, data_cadastro)
-                VALUES (?, 'aluno', 'aluno@institutobravo.com.br', 'Lucas Silva', '15999990003', 'Piano', 0, NOW())`,
-                [hashAluno]
-            );
-
-            const [resAluno] = await conexao.query(
-                `INSERT INTO aluno (CPF, endereco_rua, endereco_numero, endereco_bairro, endereco_cidade, endereco_cep, data_nascimento, usuario_login_id)
-                VALUES ('98765432100', 'Rua das Flores', '123', 'Centro', 'Tatuí', '18270000', '2005-04-12', ?)`,
-                [resAlunoUser.insertId]
-            );
-            idAlunoDB = resAluno.insertId;
-            console.log("Aluno criado: aluno@institutobravo.com.br (senha: aluno123)");
-        } else {
-            console.log("Aluno já existe no banco.");
-        }
-
-        // 4. Criar Aulas iniciais se não houver nenhuma
-        const [aulasExistentes] = await conexao.query("SELECT COUNT(*) AS total FROM aula");
-        if (aulasExistentes[0].total === 0) {
-            const hoje = new Date();
-            const ano = hoje.getFullYear();
-            const mes = String(hoje.getMonth() + 1).padStart(2, "0");
-            const diaHoje = String(hoje.getDate()).padStart(2, "0");
-
-            const amanha = new Date(hoje);
-            amanha.setDate(hoje.getDate() + 1);
-            const diaAmanha = String(amanha.getDate()).padStart(2, "0");
-            const mesAmanha = String(amanha.getMonth() + 1).padStart(2, "0");
-            const anoAmanha = amanha.getFullYear();
-
-            await conexao.query(
-                `INSERT INTO aula (titulo, instrumento, professor_idprofessor, sala, data_aula, duracao_minutos, status, observacoes)
-                VALUES 
-                ('Iniciação ao Piano', 'Piano', ?, 1, ?, 60, 'normal', 'Módulo 1 - Postura e primeiras notas'),
-                ('Prática de Escalas e Arpejos', 'Piano', ?, 2, ?, 60, 'reposicao', 'Reposição da aula anterior'),
-                ('Iniciação à Bateria', 'Bateria', ?, 3, ?, 60, 'normal', 'Estudo de rítmica básica')`,
-                [
-                    idProfessorDB,
-                    `${ano}-${mes}-${diaHoje} 09:00:00`,
-                    idProfessorDB,
-                    `${anoAmanha}-${mesAmanha}-${diaAmanha} 14:00:00`,
-                    idProfessorDB,
-                    `${ano}-${mes}-${diaHoje} 16:30:00`,
-                ]
-            );
-            console.log("3 Aulas de exemplo cadastradas para o calendário!");
-        } else {
-            console.log(`O banco já possui ${aulasExistentes[0].total} aulas cadastradas.`);
-        }
-
-        await conexao.commit();
-        console.log("Seed finalizado com sucesso!");
+        await db.commit();
+        return ids;
     } catch (erro) {
-        await conexao.rollback();
-        console.error("Erro ao popular banco:", erro.message);
+        await db.rollback();
+        throw erro;
     } finally {
-        conexao.release();
-        if (require.main === module) {
-            process.exit(0);
-        }
+        db.release();
     }
 }
 
 if (require.main === module) {
-    popularBanco();
+    popularDemo(process.env.BRAVO_DEMO_PASSWORD).then(() => {
+        console.log("Contas demo:", Object.values(emails).join(", "));
+    }).catch(erro => {
+        console.error(erro.message);
+        process.exitCode = 1;
+    }).finally(() => pool.end());
 }
 
-module.exports = popularBanco;
+module.exports = { popularDemo, emails };

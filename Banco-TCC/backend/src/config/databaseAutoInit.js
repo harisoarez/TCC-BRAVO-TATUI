@@ -1,70 +1,74 @@
-const fs = require('fs');
-const path = require('path');
-const pool = require('./database');
-const popularBanco = require('../utils/seed');
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const pool = require("./database");
+
+async function migrarColunas(conexao) {
+    const [recebimentos] = await conexao.query("SHOW COLUMNS FROM financeiro_recebimento LIKE 'pix_aberto'");
+    if (!recebimentos.length) {
+        await conexao.query("ALTER TABLE financeiro_recebimento ADD COLUMN pix_aberto CHAR(36) NULL");
+    }
+
+    const [ordensPix] = await conexao.query("SHOW COLUMNS FROM financeiro_pix LIKE 'criado_em'");
+    if (!ordensPix.length) {
+        await conexao.query("ALTER TABLE financeiro_pix ADD COLUMN criado_em TIMESTAMP NULL DEFAULT NULL");
+    }
+
+    const [colunas] = await conexao.query("SHOW COLUMNS FROM aula");
+    if (!colunas.some(coluna => coluna.Field === "recorrencia_id")) {
+        await conexao.query("ALTER TABLE aula ADD COLUMN recorrencia_id VARCHAR(50) NULL");
+    }
+    const [indices] = await conexao.query("SHOW INDEX FROM aula");
+    if (!indices.some(indice => indice.Key_name === "idx_aula_recorrencia")) {
+        await conexao.query("CREATE INDEX idx_aula_recorrencia ON aula(recorrencia_id)");
+    }
+    if (!colunas.find(coluna => coluna.Field === "status")?.Type.includes("experimental")) {
+        await conexao.query("ALTER TABLE aula MODIFY COLUMN status ENUM('normal', 'reposicao', 'cancelada', 'experimental') DEFAULT 'normal'");
+    }
+
+    const [usuarios] = await conexao.query("SHOW COLUMNS FROM usuario_login");
+    if (!usuarios.some(coluna => coluna.Field === "versao_sessao")) {
+        await conexao.query("ALTER TABLE usuario_login ADD COLUMN versao_sessao INT UNSIGNED NOT NULL DEFAULT 0");
+    }
+    if (!usuarios.some(coluna => coluna.Field === "ativo")) {
+        await conexao.query("ALTER TABLE usuario_login ADD COLUMN ativo TINYINT(1) NOT NULL DEFAULT 1");
+    }
+    const [alunos] = await conexao.query("SHOW COLUMNS FROM aluno");
+    if (!alunos.some(coluna => coluna.Field === "contrato_url")) {
+        await conexao.query("ALTER TABLE aluno ADD COLUMN contrato_url VARCHAR(2048) NULL");
+    }
+    if (alunos.find(coluna => coluna.Field === "data_nascimento")?.Null === "NO") {
+        await conexao.query("ALTER TABLE aluno MODIFY COLUMN data_nascimento DATE NULL");
+    }
+}
 
 async function autoInicializarBanco() {
+    await pool.prepararBanco();
+    const schema = process.env.DB_NAME || "instituto_bravo";
+    const { createHash } = require("node:crypto");
+    const chave = "bravo:init:" + createHash("sha256").update(schema).digest("hex").slice(0, 48);
+    const conexao = await pool.getConnection();
+    let bloqueado = false;
     try {
-        console.log("[Banco de Dados] Verificando integridade das tabelas...");
-        
-        // 1. Executa comandos estruturais de banco.sql
-        const sqlPath = path.resolve(__dirname, '../../database/banco.sql');
-        if (fs.existsSync(sqlPath)) {
-            const sqlContent = fs.readFileSync(sqlPath, 'utf8');
-            const comandos = sqlContent
-                .replace(/--.*$/gm, '')
-                .split(';')
-                .map(cmd => cmd.trim())
-                .filter(cmd => cmd.length > 0);
+        const [[{ obtido }]] = await conexao.query("SELECT GET_LOCK(?, 30) AS obtido", [chave]);
+        bloqueado = Number(obtido) === 1;
+        if (!bloqueado) throw new Error("Tempo limite na preparação do banco.");
 
-            for (const comando of comandos) {
-                // Pula comando USE pois a conexão já está no pool com a database
-                if (/^use\s+/i.test(comando) || /^create\s+database/i.test(comando)) {
-                    continue;
-                }
-                try {
-                    await pool.query(comando);
-                } catch (cmdErr) {
-                    // Ignora tabelas que já existem
-                    if (!cmdErr.message.includes('already exists')) {
-                        // console.warn("Aviso SQL:", cmdErr.message);
-                    }
-                }
-            }
+        const sql = await fs.readFile(path.resolve(__dirname, "../../database/banco.sql"), "utf8");
+        const comandos = sql.replace(/--.*$/gm, "").split(";").map(comando => comando.trim());
+        for (const comando of comandos.filter(Boolean)) {
+            if (!/^(?:use|create\s+database)\b/i.test(comando)) await conexao.query(comando);
         }
-
-        // Garante a coluna recorrencia_id e índice para repetição de aulas
+        await migrarColunas(conexao);
+        if (process.env.MIGRATE_LEGACY_RECEIPTS !== "false") await require("./multerUpload").migrarComprovantes();
+        await require("../models/cardapioModel").garantirTabela();
+        await require("../models/instrumentoModel").garantirTabela();
+        await require("../models/orquestraModel").garantirTabela();
+    } finally {
         try {
-            await pool.query("ALTER TABLE aula ADD COLUMN recorrencia_id VARCHAR(50) NULL AFTER observacoes");
-        } catch (colErr) {
-            // Ignora se coluna já existir
+            if (bloqueado) await conexao.query("SELECT RELEASE_LOCK(?)", [chave]);
+        } finally {
+            conexao.release();
         }
-        try {
-            await pool.query("CREATE INDEX idx_aula_recorrencia ON aula(recorrencia_id)");
-        } catch (idxErr) {
-            // Ignora se índice já existir
-        }
-
-        // Garante suporte ao tipo 'experimental' no status da aula
-        try {
-            await pool.query("ALTER TABLE aula MODIFY COLUMN status ENUM('normal', 'reposicao', 'cancelada', 'experimental') DEFAULT 'normal'");
-        } catch (statusErr) {
-            // Ignora se já estiver atualizado
-        }
-
-        // 2. Verifica se existem usuários no banco; se vazio, executa o seed inicial automaticamente
-        const [usuarios] = await pool.query("SELECT COUNT(*) AS total FROM usuario_login");
-        if (usuarios[0].total === 0) {
-            console.log("[Banco de Dados] Nenhum usuário encontrado. Executando seed inicial automático...");
-            await popularBanco();
-            console.log("[Banco de Dados] Contas iniciais criadas com sucesso (Owner, Admin, Professor, Aluno)!");
-        } else {
-            console.log(`[Banco de Dados] ${usuarios[0].total} usuário(s) ativos encontrados.`);
-        }
-
-        console.log("[Banco de Dados] Estrutura verificada com sucesso!");
-    } catch (err) {
-        console.error("[Banco de Dados] Erro durante a inicialização automática:", err.message);
     }
 }
 

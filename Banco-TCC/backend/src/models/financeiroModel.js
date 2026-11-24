@@ -46,7 +46,7 @@ async function marcarRecebimentoComoPago(idfinanceiroRecebimento, forma_pagament
     const [resultado] = await pool.query(
         `UPDATE financeiro_recebimento
             SET status_parcela = 'pago', data_pagamento = NOW(), forma_pagamento = ?
-          WHERE idfinanceiroRecebimento = ?`,
+          WHERE idfinanceiroRecebimento = ? AND status_parcela <> 'pago' AND pix_aberto IS NULL`,
         [forma_pagamento || null, idfinanceiroRecebimento]
     );
 
@@ -55,7 +55,8 @@ async function marcarRecebimentoComoPago(idfinanceiroRecebimento, forma_pagament
 
 async function excluirRecebimento(idfinanceiroRecebimento) {
     const [resultado] = await pool.query(
-        `DELETE FROM financeiro_recebimento WHERE idfinanceiroRecebimento = ?`,
+        `DELETE FROM financeiro_recebimento WHERE idfinanceiroRecebimento = ? AND pix_aberto IS NULL
+            AND NOT EXISTS (SELECT 1 FROM financeiro_pix WHERE recebimento_id = financeiro_recebimento.idfinanceiroRecebimento)`,
         [idfinanceiroRecebimento]
     );
 
@@ -105,7 +106,7 @@ async function marcarPagamentoComoPago(idfinanceiroPagamento, forma_pagamento) {
     const [resultado] = await pool.query(
         `UPDATE financeiro_pagamento
             SET status_parcela = 'pago', data_pagamento = CURDATE(), forma_pagamento = ?
-          WHERE idfinanceiroPagamento = ?`,
+          WHERE idfinanceiroPagamento = ? AND status_parcela <> 'pago'`,
         [forma_pagamento || null, idfinanceiroPagamento]
     );
 

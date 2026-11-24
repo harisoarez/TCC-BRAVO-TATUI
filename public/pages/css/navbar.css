@@ -6,6 +6,14 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: 'Inter Navegação';
+    src: url('../fonts/Inter/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 /* Cabeçalho Superior */
 .header,
 .header-top,
@@ -316,8 +324,10 @@ header.header.nav-tema-orquestra {
 #nav-bar .nav-links-center a {
     color: #d1d5db;
     text-decoration: none;
+    font-family: 'Inter Navegação', "Segoe UI", sans-serif;
     font-size: 13.5px !important;
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: normal;
     line-height: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -335,7 +345,6 @@ header.header.nav-tema-orquestra {
 
 #nav-bar .nav-links-center a.link-ativo {
     color: #F5D696;
-    font-weight: 700;
     background: rgba(245, 214, 150, 0.1);
 }
 
@@ -1063,8 +1072,10 @@ header.header.nav-tema-orquestra {
     border-radius: 2px;
     color: #cbd5e1;
     text-decoration: none;
+    font-family: 'Inter Navegação', "Segoe UI", sans-serif;
     font-size: 14.5px;
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: normal;
     transition: all 0.2s ease;
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid transparent;
@@ -1081,7 +1092,6 @@ header.header.nav-tema-orquestra {
     background: rgba(245, 214, 150, 0.12);
     color: #F5D696;
     border-color: rgba(245, 214, 150, 0.3);
-    font-weight: 700;
 }
 
 .menu-mobile-link.link-destaque-gold {

@@ -23,6 +23,7 @@ router.put("/:id", verificarAdmin, usuarioController.editarUsuario);
 router.patch("/:id", verificarAdmin, usuarioController.editarUsuario);
 
 // Deletar conta (Owner pode deletar qualquer um exceto ele mesmo; Admin só normais)
+router.post("/:id/reenviar-acesso", verificarAdmin, usuarioController.reenviarAcesso);
 router.delete("/:id", verificarAdmin, usuarioController.deletarConta);
 
 // Atualizar perfil (foto e descrição - acessível a qualquer usuário autenticado)

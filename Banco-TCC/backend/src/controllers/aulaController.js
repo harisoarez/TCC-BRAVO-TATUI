@@ -1,5 +1,5 @@
 const aulaModel = require("../models/aulaModel");
-const professorModel = require("../models/professorModel");
+const { randomUUID } = require("node:crypto");
 
 function gerarDatasRecorrentes(dataInicioStr, horaStr, frequencia, qtdMeses) {
     const [ano, mes, dia] = dataInicioStr.split("-").map(Number);
@@ -33,26 +33,51 @@ function gerarDatasRecorrentes(dataInicioStr, horaStr, frequencia, qtdMeses) {
     return datas;
 }
 
-async function resolverIdProfessor(valorProfessor) {
-    if (!valorProfessor) return 1;
+const STATUS_VALIDOS = ["normal", "reposicao", "cancelada", "experimental"];
 
-    const idNumerico = parseInt(valorProfessor, 10);
-    if (!isNaN(idNumerico) && idNumerico > 0) {
-        return idNumerico;
+function erroValidacao(mensagem) {
+    return Object.assign(new Error(mensagem), { status: 400 });
+}
+
+function idValido(valor) {
+    return /^[1-9]\d*$/.test(String(valor ?? "")) && Number.isSafeInteger(Number(valor));
+}
+
+function validarAula(body, edicao = false) {
+    const { titulo, instrumento, data, hora, observacoes, tipo = "normal" } = body;
+    const professor = body.professor_idprofessor ?? body.professor;
+    const aluno = body.aluno_idaluno ?? body.aluno ?? null;
+    const sala = Number(body.sala);
+    const duracao = body.duracao_minutos == null ? (edicao ? null : 60) : Number(body.duracao_minutos);
+    if (typeof titulo !== "string" || !titulo.trim() || titulo.trim().length > 100 ||
+        typeof instrumento !== "string" || !instrumento.trim() || instrumento.trim().length > 45) {
+        throw erroValidacao("Informe um título e um instrumento válidos.");
     }
-
-    try {
-        const professores = await professorModel.buscarTodos();
-        const encontrado = professores.find(p =>
-            p.nome && p.nome.toLowerCase().includes(String(valorProfessor).toLowerCase().trim())
-        );
-        if (encontrado) return encontrado.idprofessor;
-        if (professores.length > 0) return professores[0].idprofessor;
-    } catch (e) {
-        console.error("Aviso ao buscar professores:", e.message);
+    const dataUtc = /^\d{4}-\d{2}-\d{2}$/.test(data || "") ? new Date(data + "T00:00:00Z") : null;
+    if (!dataUtc || !Number.isFinite(dataUtc.getTime()) || dataUtc.toISOString().slice(0, 10) !== data ||
+        !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hora || "")) {
+        throw erroValidacao("Informe uma data e um horário válidos.");
     }
+    if (!idValido(professor) || (aluno !== null && aluno !== "" && !idValido(aluno)) ||
+        ![1, 2, 3, 4, 5].includes(sala)) {
+        throw erroValidacao("Selecione uma sala, um professor e, se aplicável, um aluno válidos.");
+    }
+    if ((duracao !== null && (!Number.isInteger(duracao) || duracao < 1 || duracao > 1440)) ||
+        !STATUS_VALIDOS.includes(tipo) || (observacoes != null && typeof observacoes !== "string")) {
+        throw erroValidacao("Duração, status ou observações inválidos.");
+    }
+    return {
+        titulo: titulo.trim(), instrumento: instrumento.trim(),
+        professor_idprofessor: Number(professor), aluno_idaluno: aluno ? Number(aluno) : null,
+        sala, data_aula: data + " " + hora + ":00", duracao_minutos: duracao,
+        status: tipo, observacoes: observacoes || null, recorrencia_id: null
+    };
+}
 
-    return 1;
+function responderErro(res, error, mensagem) {
+    if (error.status) return res.status(error.status).json({ sucesso: false, mensagem: error.message });
+    console.error(mensagem, error);
+    return res.status(500).json({ sucesso: false, mensagem });
 }
 
 async function listar(req, res) {
@@ -95,136 +120,38 @@ async function listar(req, res) {
 
 async function cadastrar(req, res) {
     try {
-        const {
-            titulo,
-            instrumento,
-            professor,
-            professor_idprofessor,
-            aluno,
-            aluno_idaluno,
-            sala,
-            data,
-            hora,
-            tipo,
-            observacoes,
-            duracao_minutos,
-            repetir,
-            recorrencia_frequencia,
-            recorrencia_meses
-        } = req.body;
-
-        if (!titulo || !instrumento || !sala || !data || !hora) {
-            return res.status(400).json({ sucesso: false, mensagem: "Campos obrigatórios não preenchidos." });
-        }
-
-        const idProfessor = await resolverIdProfessor(professor_idprofessor || professor);
-        let salaNum = parseInt(sala, 10);
-        if (isNaN(salaNum)) {
-            if (String(sala).toLowerCase().includes("bateria")) salaNum = 5;
-            else salaNum = 1;
-        }
-
-        const idAlunoFinal = (aluno_idaluno || aluno) ? parseInt(aluno_idaluno || aluno, 10) : null;
-        const duracaoFinal = parseInt(duracao_minutos, 10) || 60;
-        const deveRepetir = repetir === true || repetir === "true" || repetir === 1 || repetir === "1";
-
-        if (deveRepetir) {
-            const freq = (recorrencia_frequencia || "semanal").toLowerCase();
-            const meses = Math.min(Math.max(parseInt(recorrencia_meses, 10) || 6, 1), 24);
-            const recorrencia_id = `rec_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
-
-            const datas = gerarDatasRecorrentes(data, hora, freq, meses);
-            const listaAulas = datas.map(dataItem => ({
-                titulo,
-                instrumento,
-                professor_idprofessor: idProfessor,
-                aluno_idaluno: idAlunoFinal && !isNaN(idAlunoFinal) ? idAlunoFinal : null,
-                sala: salaNum,
-                data_aula: `${dataItem} ${hora}:00`,
-                duracao_minutos: duracaoFinal,
-                status: tipo || "normal",
-                observacoes: observacoes || "",
-                recorrencia_id
-            }));
-
-            await aulaModel.inserirMultiplas(listaAulas);
-
+        const aula = validarAula(req.body);
+        const { repetir, recorrencia_frequencia = "semanal", recorrencia_meses = 6, data, hora } = req.body;
+        if ([true, "true", 1, "1"].includes(repetir)) {
+            const meses = Number(recorrencia_meses);
+            if (!["semanal", "mensal"].includes(recorrencia_frequencia) || !Number.isInteger(meses) || meses < 1 || meses > 24) {
+                throw erroValidacao("Informe a frequência e um período de 1 a 24 meses.");
+            }
+            const recorrencia_id = "rec_" + randomUUID();
+            const datas = gerarDatasRecorrentes(data, hora, recorrencia_frequencia, meses);
+            await aulaModel.inserirMultiplas(datas.map(dia => ({
+                ...aula, data_aula: dia + " " + hora + ":00", recorrencia_id
+            })));
             return res.status(201).json({
-                sucesso: true,
-                mensagem: `Aula recorrente agendada com sucesso! (${listaAulas.length} aulas geradas para os próximos ${meses} meses).`,
-                recorrencia_id,
-                totalAulas: listaAulas.length
+                sucesso: true, mensagem: "Aula recorrente agendada com sucesso!",
+                recorrencia_id, totalAulas: datas.length
             });
         }
-
-        // Agendamento de ocorrência única
-        const data_aula = `${data} ${hora}:00`;
-        const idAula = await aulaModel.inserir({
-            titulo,
-            instrumento,
-            professor_idprofessor: idProfessor,
-            aluno_idaluno: idAlunoFinal && !isNaN(idAlunoFinal) ? idAlunoFinal : null,
-            sala: salaNum,
-            data_aula,
-            duracao_minutos: duracaoFinal,
-            status: tipo || "normal",
-            observacoes: observacoes || "",
-            recorrencia_id: null
-        });
-
+        const idAula = await aulaModel.inserir(aula);
         return res.status(201).json({ sucesso: true, mensagem: "Aula criada com sucesso!", idAula });
     } catch (error) {
-        console.error("Erro ao cadastrar aula:", error);
-        return res.status(500).json({ sucesso: false, mensagem: "Erro ao salvar aula no banco de dados." });
+        return responderErro(res, error, "Erro ao salvar aula no banco de dados.");
     }
 }
 
 async function atualizar(req, res) {
     try {
-        const { id } = req.params;
-        const {
-            titulo,
-            instrumento,
-            professor,
-            professor_idprofessor,
-            aluno,
-            aluno_idaluno,
-            sala,
-            data,
-            hora,
-            tipo,
-            observacoes
-        } = req.body;
-
-        const idProfessor = await resolverIdProfessor(professor_idprofessor || professor);
-        const data_aula = `${data} ${hora}:00`;
-
-        let salaNum = parseInt(sala, 10);
-        if (isNaN(salaNum)) {
-            if (String(sala).toLowerCase().includes("bateria")) salaNum = 5;
-            else salaNum = 1;
-        }
-
-        const idAlunoFinal = (aluno_idaluno || aluno) ? parseInt(aluno_idaluno || aluno, 10) : null;
-
-        // Atualização estrita por idaula: remarcar aula afeta SOMENTE aquela semana/mês
-        const atualizado = await aulaModel.atualizar(id, {
-            titulo,
-            instrumento,
-            professor_idprofessor: idProfessor,
-            aluno_idaluno: idAlunoFinal && !isNaN(idAlunoFinal) ? idAlunoFinal : null,
-            sala: salaNum,
-            data_aula,
-            status: tipo || "normal",
-            observacoes: observacoes || ""
-        });
-
+        if (!idValido(req.params.id)) throw erroValidacao("Identificador de aula inválido.");
+        const atualizado = await aulaModel.atualizar(Number(req.params.id), validarAula(req.body, true));
         if (!atualizado) return res.status(404).json({ sucesso: false, mensagem: "Aula não encontrada." });
-
-        return res.status(200).json({ sucesso: true, mensagem: "Aula remarcada/atualizada com sucesso para esta data!" });
+        return res.json({ sucesso: true, mensagem: "Aula atualizada com sucesso!" });
     } catch (error) {
-        console.error("Erro ao atualizar aula:", error);
-        return res.status(500).json({ sucesso: false, mensagem: "Erro ao atualizar aula." });
+        return responderErro(res, error, "Erro ao atualizar aula.");
     }
 }
 
@@ -233,12 +160,11 @@ async function moverStatus(req, res) {
         const { id } = req.params;
         const { status, escopo } = req.body; // 'cancelada', 'normal', 'reposicao'
 
-        const statusValidos = ["normal", "reposicao", "cancelada", "experimental"];
-        if (!statusValidos.includes(status)) {
+        if (!idValido(id) || !STATUS_VALIDOS.includes(status)) {
             return res.status(400).json({ sucesso: false, mensagem: "Status inválido." });
         }
 
-        const escopoFinal = (escopo || "individual").toLowerCase() === "seguintes" ? "seguintes" : "individual";
+        const escopoFinal = String(escopo || "individual").toLowerCase() === "seguintes" ? "seguintes" : "individual";
         const atualizado = await aulaModel.atualizarStatus(id, status, escopoFinal);
         if (!atualizado) return res.status(404).json({ sucesso: false, mensagem: "Aula não encontrada." });
 
@@ -248,15 +174,15 @@ async function moverStatus(req, res) {
 
         return res.status(200).json({ sucesso: true, mensagem: msg });
     } catch (error) {
-        console.error("Erro ao alterar status:", error);
-        return res.status(500).json({ sucesso: false, mensagem: "Erro ao mudar status da aula." });
+        return responderErro(res, error, "Erro ao mudar status da aula.");
     }
 }
 
 async function deletar(req, res) {
     try {
         const { id } = req.params;
-        const escopo = (req.query.escopo || req.body?.escopo || "individual").toLowerCase();
+        if (!idValido(id)) throw erroValidacao("Identificador de aula inválido.");
+        const escopo = String(req.query.escopo || req.body?.escopo || "individual").toLowerCase();
         const escopoFinal = escopo === "seguintes" ? "seguintes" : "individual";
 
         const removido = await aulaModel.excluir(id, escopoFinal);
@@ -269,8 +195,7 @@ async function deletar(req, res) {
 
         return res.status(200).json({ sucesso: true, mensagem: msg });
     } catch (error) {
-        console.error("Erro ao excluir aula:", error);
-        return res.status(500).json({ sucesso: false, mensagem: "Erro ao excluir aula." });
+        return responderErro(res, error, "Erro ao excluir aula.");
     }
 }
 

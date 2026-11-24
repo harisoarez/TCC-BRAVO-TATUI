@@ -15,7 +15,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cinzel:wght@400;500;600;700&family=Julius+Sans+One&family=Inter:wght@200;300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="../css/navbar.css?v=3">
+  <link rel="preload" href="../fonts/Inter/Inter-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="../images/logo_bravo.png" as="image">
+  <link rel="stylesheet" href="../css/navbar.css?v=4">
+  <script src="../script/navbar.js?v=4" defer blocking="render"></script>
   <link rel="stylesheet" href="../css/index.css">
 </head>
 <body>
@@ -260,7 +263,7 @@
     </footer>
   </main>
 
-  <script src="../script/navbar.js?v=3"></script>
+  <script src="/script/responsavel.js" defer></script>
   <script>
     (function() {
       const leftEl = document.querySelector('.sobre-reveal-left');

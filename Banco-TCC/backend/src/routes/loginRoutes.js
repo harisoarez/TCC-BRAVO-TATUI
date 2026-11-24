@@ -3,7 +3,7 @@ const router = express.Router();
 const rateLimit = require("express-rate-limit");
 
 const loginController = require("../controllers/loginController");
-const authMiddleware = require("../middleware/authMiddleware");
+const { autenticar } = require("../middleware/authMiddleware");
 
 // Limiter para tentativas de login (proteção contra força bruta)
 const loginLimiter = rateLimit({
@@ -35,12 +35,15 @@ router.post("/login", loginLimiter, loginController.login);
 // Rota autenticada para troca de senha no primeiro acesso
 router.post(
     "/login/primeiro-acesso",
-    authMiddleware,
+    autenticar({ primeiroAcesso: true }),
     loginController.trocarSenhaPrimeiroAcesso
 );
 
 // Rota de logout irrestrita (destrói sessão e limpa cookies)
-router.all("/logout", loginController.logout);
+router.post("/logout", autenticar({ opcional: true, primeiroAcesso: true }), loginController.logout);
+router.get("/logout", (req, res) => res.redirect("/site/login.html"));
+router.get("/sessao", autenticar({ primeiroAcesso: true }), loginController.consultarSessao);
+router.post("/login/redefinir-senha", loginLimiter, loginController.redefinirSenha);
 
 // Rota de solicitação de recuperação de senha protegida contra spam
 router.post("/login/recuperar-senha", recuperacaoLimiter, loginController.solicitarRecuperacaoSenha);

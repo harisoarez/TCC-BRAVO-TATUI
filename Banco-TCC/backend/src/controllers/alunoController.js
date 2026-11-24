@@ -2,49 +2,14 @@ const bcrypt = require("bcryptjs");
 const pool = require("../config/database");
 const usuarioModel = require("../models/usuarioModel");
 const alunoModel = require("../models/alunoModel");
-const responsavelModel = require("../models/responsavelModel");
 const gerarSenhaTemporaria = require("../utils/gerarSenha");
 const { enviarEmailCadastrado } = require("../services/emailService");
-const { ehAdmin } = require("../utils/admin");
+const { ehAdmin, ehOwner } = require("../utils/admin");
 const { validarCPF, validarEmail, validarTelefone, validarCEP } = require("../utils/validators");
 
-function calcularIdade(data_nascimento) {
-    const hoje = new Date();
-    const nascimento = new Date(data_nascimento);
-
-    let idade = hoje.getFullYear() - nascimento.getFullYear();
-    const aindaNaoFezAniversarioEsteAno =
-        hoje.getMonth() < nascimento.getMonth() ||
-        (hoje.getMonth() === nascimento.getMonth() && hoje.getDate() < nascimento.getDate());
-
-    if (aindaNaoFezAniversarioEsteAno) {
-        idade--;
-    }
-
-    return idade;
-}
-
-function validarResponsaveis(responsaveis, menorDeIdade) {
-    if (menorDeIdade && (!Array.isArray(responsaveis) || responsaveis.length === 0)) {
-        return "Aluno menor de idade: é obrigatório informar ao menos um responsável legal.";
-    }
-
-    if (!responsaveis) {
-        return null;
-    }
-
-    if (!Array.isArray(responsaveis)) {
-        return "O campo 'responsaveis' deve ser uma lista.";
-    }
-
-    for (const responsavel of responsaveis) {
-        if (!responsavel.nome || !responsavel.telefone || !responsavel.email || !responsavel.parentesco) {
-            return "Cada responsável precisa de nome, telefone, email e parentesco.";
-        }
-    }
-
-    return null;
-}
+const { validarMatricula, vincularResponsaveis } = require("../utils/matricula");
+const { recalcularPorAluno } = require("../models/dashboardModel");
+const usuarioController = require("./usuarioController");
 
 async function cadastrar(req, res) {
     const {
@@ -102,14 +67,13 @@ async function cadastrar(req, res) {
         });
     }
 
-    const menorDeIdade = calcularIdade(data_nascimento) < 18;
-
-    const erroValidacao = validarResponsaveis(responsaveis, menorDeIdade);
-    if (erroValidacao) {
-        return res.status(400).json({
-            sucesso: false,
-            mensagem: erroValidacao,
-        });
+    const erro = validarMatricula(data_nascimento, responsaveis);
+    if (erro) return res.status(400).json({ sucesso: false, mensagem: erro });
+    if (desconto_porcentagem != null && !ehOwner(req.user)) {
+        return res.status(403).json({ sucesso: false, mensagem: "Apenas o proprietário pode atribuir desconto." });
+    }
+    if (desconto_porcentagem != null && !(Number(desconto_porcentagem) >= 0 && Number(desconto_porcentagem) <= 100)) {
+        return res.status(400).json({ sucesso: false, mensagem: "Desconto inválido." });
     }
 
     const conexao = await pool.getConnection();
@@ -127,6 +91,11 @@ async function cadastrar(req, res) {
         const senhaTemporaria = gerarSenhaTemporaria();
         const senhaHash = await bcrypt.hash(senhaTemporaria, 10);
 
+        if (req.body.data_nascimento || req.body.responsaveis) {
+            const [vinculos] = await conexao.query("SELECT 1 FROM aluno_responsavel WHERE aluno_idaluno = ? LIMIT 1", [id]);
+            const erro = validarMatricula(req.body.data_nascimento, req.body.responsaveis, vinculos.length > 0);
+            if (erro) return res.status(400).json({ sucesso: false, mensagem: erro });
+        }
         await conexao.beginTransaction();
 
         const entradaCursos = cursos || curso || tipo_instrumento;
@@ -162,33 +131,23 @@ async function cadastrar(req, res) {
             desconto_porcentagem,
         });
 
-        if (Array.isArray(responsaveis)) {
-            for (const dadosResponsavel of responsaveis) {
-                const idResponsavel = await responsavelModel.criarOuBuscarPorEmailResponsavel(
-                    conexao,
-                    dadosResponsavel
-                );
-
-                await responsavelModel.vincularAluno(conexao, {
-                    aluno_idaluno: idAluno,
-                    idResponsavel,
-                    parentesco: dadosResponsavel.parentesco,
-                    responsavel_principal: dadosResponsavel.responsavel_principal ?? false,
-                });
-            }
-        }
+        await vincularResponsaveis(conexao, idAluno, responsaveis);
 
         await conexao.commit();
 
+        let emailEnviado = false;
         try {
             await enviarEmailCadastrado(email, nome, senhaTemporaria);
+            emailEnviado = true;
         } catch (emailErr) {
-            console.error("Aviso: Falha ao enviar e-mail de boas-vindas com senha temporária:", emailErr.message);
+            console.error("Falha no e-mail de cadastro:", emailErr.code || "SMTP");
         }
 
         return res.status(201).json({
             sucesso: true,
-            mensagem: "Aluno cadastrado com sucesso! As instruções de acesso foram enviadas por e-mail.",
+            mensagem: emailEnviado ? "Aluno cadastrado. Instruções de acesso enviadas."
+                : "Aluno cadastrado. O e-mail de acesso não foi enviado.",
+            emailEnviado,
             idAluno,
             menorDeIdade,
         });
@@ -235,7 +194,7 @@ async function buscarPorId(req, res) {
 
         const usuarioLogado = req.user || req.session?.usuario;
         const isAdmin = ehAdmin(usuarioLogado);
-        if (!isAdmin && aluno.usuario_login_id !== usuarioLogado?.id_usuario) {
+        if (!isAdmin && aluno.id_usuario !== usuarioLogado?.id_usuario) {
             return res.status(403).json({
                 sucesso: false,
                 mensagem: "Você não tem permissão para visualizar os dados deste aluno.",
@@ -255,6 +214,12 @@ async function buscarPorId(req, res) {
 }
 
 async function atualizar(req, res) {
+    if (req.body.desconto_porcentagem !== undefined && !ehOwner(req.user)) {
+        return res.status(403).json({ sucesso: false, mensagem: "Apenas o proprietário pode atribuir desconto." });
+    }
+    if (req.body.desconto_porcentagem != null && !(Number(req.body.desconto_porcentagem) >= 0 && Number(req.body.desconto_porcentagem) <= 100)) {
+        return res.status(400).json({ sucesso: false, mensagem: "Desconto inválido." });
+    }
     const { id } = req.params;
     const conexao = await pool.getConnection();
 
@@ -262,7 +227,6 @@ async function atualizar(req, res) {
         const alunoExistente = await alunoModel.buscarPorId(id);
 
         if (!alunoExistente) {
-            conexao.release();
             return res.status(404).json({
                 sucesso: false,
                 mensagem: "Aluno não encontrado.",
@@ -291,25 +255,8 @@ async function atualizar(req, res) {
         await usuarioModel.atualizar(conexao, alunoExistente.id_usuario, dadosUsuario);
         await alunoModel.atualizar(conexao, id, dadosAluno);
 
-        // Se alterou cursos ou desconto, recalcula parcelas pendentes / em análise
-        if (cursosFinal !== undefined || req.body.desconto_porcentagem !== undefined) {
-            const [alInfo] = await conexao.query("SELECT curso, desconto_porcentagem FROM aluno WHERE idaluno = ?", [id]);
-            if (alInfo.length > 0) {
-                const [cursosDb] = await conexao.query("SELECT nome, valor_mensalidade FROM curso_mensalidade WHERE ativo = 1");
-                const precosMap = {};
-                cursosDb.forEach(c => precosMap[c.nome.trim().toLowerCase()] = parseFloat(c.valor_mensalidade) || 180.00);
-                const listaNomes = String(alInfo[0].curso || "Piano").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-                let somaBase = 0;
-                listaNomes.forEach(n => somaBase += (precosMap[n] !== undefined ? precosMap[n] : 180.00));
-                if (somaBase === 0) somaBase = 180.00;
-                const dPct = parseFloat(alInfo[0].desconto_porcentagem) || 0;
-                const valorFinal = Math.max(0, somaBase * (1 - dPct / 100));
-                await conexao.query(
-                    `UPDATE financeiro_recebimento SET valor = ? WHERE aluno_idaluno = ? AND status_parcela IN ('pendente', 'em_analise')`,
-                    [valorFinal, id]
-                );
-            }
-        }
+        if (cursosFinal !== undefined || req.body.desconto_porcentagem !== undefined) await recalcularPorAluno(conexao, id);
+        await vincularResponsaveis(conexao, id, req.body.responsaveis);
 
         await conexao.commit();
 
@@ -332,40 +279,13 @@ async function atualizar(req, res) {
 }
 
 async function deletar(req, res) {
-    const { id } = req.params;
-    const conexao = await pool.getConnection();
-
     try {
-        const alunoExistente = await alunoModel.buscarPorId(id);
-
-        if (!alunoExistente) {
-            conexao.release();
-            return res.status(404).json({
-                sucesso: false,
-                mensagem: "Aluno não encontrado.",
-            });
-        }
-
-        await conexao.beginTransaction();
-
-        await alunoModel.removerDependencias(conexao, id);
-        await alunoModel.excluir(conexao, id);
-        await usuarioModel.excluir(conexao, alunoExistente.id_usuario);
-
-        await conexao.commit();
-
-        return res.status(200).json({
-            sucesso: true,
-            mensagem: "Aluno excluído com sucesso!",
-        });
-    } catch (error) {
-        await conexao.rollback();
-        return res.status(500).json({
-            sucesso: false,
-            mensagem: "Erro ao excluir aluno.",
-        });
-    } finally {
-        conexao.release();
+        const aluno = await alunoModel.buscarPorId(req.params.id);
+        if (!aluno) return res.status(404).json({ sucesso: false, mensagem: "Aluno não encontrado." });
+        req.params.id = aluno.id_usuario;
+        return usuarioController.deletarConta(req, res);
+    } catch (erro) {
+        return res.status(500).json({ sucesso: false, mensagem: "Erro ao desativar aluno." });
     }
 }
 

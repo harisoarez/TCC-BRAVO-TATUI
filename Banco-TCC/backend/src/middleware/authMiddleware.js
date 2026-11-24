@@ -1,40 +1,48 @@
 const jwt = require("jsonwebtoken");
+const { jwtSecret } = require("../config/ambiente");
+const usuarioModel = require("../models/usuarioModel");
 
-function authMiddleware(req, res, next) {
-    const authHeader = req.headers.authorization;
-
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-        const token = authHeader.replace("Bearer ", "").trim();
+async function identificar(req) {
+    let credencial = req.session?.usuario;
+    if (req.headers.authorization?.startsWith("Bearer ")) {
         try {
-            const segredo = process.env.JWT_SECRET || "instituto-bravo-segredo-jwt-2026";
-            const usuarioDecodificado = jwt.verify(token, segredo, { algorithms: ["HS256"] });
-
-            if (usuarioDecodificado && usuarioDecodificado.acao === "reset_senha") {
-                return res.status(401).json({
-                    sucesso: false,
-                    mensagem: "Token inválido para esta operação (uso exclusivo para redefinição de senha).",
-                });
-            }
-
-            req.user = usuarioDecodificado;
-            return next();
-        } catch (erro) {
-            return res.status(401).json({
-                sucesso: false,
-                mensagem: "Token inválido ou expirado.",
-            });
+            credencial = jwt.verify(req.headers.authorization.slice(7), jwtSecret, { algorithms: ["HS256"] });
+            if (credencial.acao !== "sessao") return null;
+        } catch {
+            return null;
         }
     }
-
-    if (req.session && req.session.usuario) {
-        req.user = req.session.usuario;
-        return next();
-    }
-
-    return res.status(401).json({
-        sucesso: false,
-        mensagem: "Token de autenticação não informado ou sessão expirada.",
-    });
+    if (!credencial?.id_usuario) return null;
+    const usuario = await usuarioModel.buscarPorId(credencial.id_usuario);
+    if (!usuario?.ativo || Number(credencial.versao_sessao) !== Number(usuario.versao_sessao)) return null;
+    return { ...usuario, primeiroAcesso: Boolean(usuario.primeiro_acesso) };
 }
 
-module.exports = authMiddleware;
+function autenticar({ html = false, opcional = false, primeiroAcesso = false } = {}) {
+    return async (req, res, next) => {
+        try {
+            const usuario = await identificar(req);
+            if (!usuario) {
+                if (opcional) return next();
+                if (html && req.method === "GET" && req.accepts("html")) {
+                    return res.redirect("/site/acesso-restrito");
+                }
+                return res.status(401).json({ sucesso: false, mensagem: "Faça login para continuar." });
+            }
+            if (usuario.primeiro_acesso && !primeiroAcesso) {
+                if (opcional) return next();
+                if (html && req.method === "GET" && req.accepts("html")) return res.redirect("/site/login.html?primeiro-acesso=1");
+                return res.status(403).json({ sucesso: false, mensagem: "Conclua o primeiro acesso.", primeiroAcesso: true });
+            }
+            req.user = usuario;
+            res.locals.usuario = usuario;
+            if (req.session && (html || req.session.usuario)) req.session.usuario = usuario;
+            return next();
+        } catch (erro) {
+            return next(erro);
+        }
+    };
+}
+
+module.exports = autenticar();
+module.exports.autenticar = autenticar;

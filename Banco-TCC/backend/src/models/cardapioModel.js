@@ -203,6 +203,7 @@ const cardapioModel = {
             }
         } catch (erro) {
             console.error("Erro ao garantir tabela do cardápio:", erro);
+            throw erro;
         }
     },
 

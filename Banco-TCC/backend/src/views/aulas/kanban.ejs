@@ -133,13 +133,12 @@
 <% if (souAdmin) { %>
 <script>
     async function alterarStatus(id, status) {
-        const token = localStorage.getItem("authToken");
+
         try {
             const resp = await fetch(`/api/aulas/${id}/status`, {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify({ status })
             });
@@ -156,12 +155,11 @@
 
     async function excluirAula(id) {
         if (!confirm("Deseja realmente excluir esta aula definitivamente?")) return;
-        const token = localStorage.getItem("authToken");
+
         try {
             const resp = await fetch(`/api/aulas/${id}`, {
                 method: "DELETE",
                 headers: {
-                    Authorization: `Bearer ${token}`
                 }
             });
             const dados = await resp.json();

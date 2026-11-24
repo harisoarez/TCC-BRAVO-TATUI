@@ -65,7 +65,7 @@ async function atribuirDesconto(req, res) {
         });
     } catch (err) {
         console.error("Erro ao atribuir desconto:", err);
-        return res.status(500).json({ sucesso: false, mensagem: err.message || "Erro ao aplicar desconto." });
+        return res.status(err.status || 500).json({ sucesso: false, mensagem: err.status ? err.message : "Erro ao aplicar desconto." });
     }
 }
 

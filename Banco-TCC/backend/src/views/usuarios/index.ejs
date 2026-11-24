@@ -92,7 +92,9 @@
                                 </strong>
                             </td>
                             <td>
-                                <% if (al.status_mes_atual === 'pago') { %>
+                                <% if (al.pix_em_revisao) { %>
+                                    <span class="status-pill em_analise">Pix em conferência</span>
+                                <% } else if (al.status_mes_atual === 'pago') { %>
                                     <span class="status-pill pago">● Pago</span>
                                 <% } else if (al.status_mes_atual === 'em_analise') { %>
                                     <span class="status-pill em_analise">Em Análise</span>
@@ -122,7 +124,13 @@
 
                                     <% if (isOwner) { %>
                                         <button type="button" class="btn-acao-editar" 
-                                            onclick="abrirModalEditarUsuario({ id_usuario: '<%= al.id_usuario %>', idaluno: '<%= al.idaluno %>', nome: '<%= al.nome %>', email: '<%= al.email %>', telefone: '<%= al.telefone || '' %>', cpf: '<%= al.cpf || '' %>', data_nascimento: '<%= al.data_nascimento ? new Date(al.data_nascimento).toISOString().split('T')[0] : '' %>', tipo: 'normal', cursos: '<%= al.curso || 'Piano' %>', desconto: '<%= al.desconto_porcentagem || 0 %>' })"
+                                            data-dados-aluno="<%= JSON.stringify({
+                                                id_usuario: al.id_usuario, idaluno: al.idaluno, nome: al.nome, email: al.email,
+                                                telefone: al.telefone, cpf: al.cpf, contrato_url: al.contrato_url,
+                                                data_nascimento: al.data_nascimento ? new Date(al.data_nascimento).toISOString().split('T')[0] : '',
+                                                tipo: 'normal', cursos: al.curso, desconto: al.desconto_porcentagem || 0
+                                            }) %>"
+                                            onclick="abrirModalEditarUsuario(JSON.parse(this.dataset.dadosAluno))"
                                             title="Editar Dados Cadastrais do Aluno">
                                             Editar
                                         </button>
@@ -136,11 +144,10 @@
                                             title="Atribuir Desconto Individual">
                                             Desconto
                                         </button>
-                                        <button type="button" class="btn-acao-excluir" 
+                                        <button type="button" class="btn-acao-editar" data-reenviar-acesso="<%= al.id_usuario %>">Reenviar acesso</button>
+                                    <button type="button" class="btn-acao-excluir"
                                             onclick="abrirConfirmarExclusao('<%= al.id_usuario %>', '<%= al.nome %>', 'Aluno')"
-                                            title="Excluir Conta do Aluno">
-                                            Excluir
-                                        </button>
+                                            title="Desativar Conta do Aluno">Desativar</button>
                                     <% } %>
 
                                     <button type="button" class="btn-acao-comprovante" 
@@ -212,9 +219,7 @@
                                         </button>
                                         <button type="button" class="btn-acao-excluir" 
                                             onclick="abrirConfirmarExclusao('<%= p.id_usuario %>', '<%= p.nome %>', 'Professor')"
-                                            title="Excluir Conta do Professor">
-                                            Excluir
-                                        </button>
+                                            title="Desativar Conta do Professor">Desativar</button>
                                     </div>
                                 </td>
                             <% } %>
@@ -282,9 +287,7 @@
                                             </button>
                                             <button type="button" class="btn-acao-excluir" 
                                                 onclick="abrirConfirmarExclusao('<%= adm.id_usuario %>', '<%= adm.nome %>', 'Administrador')"
-                                                title="Excluir Conta de Administrador">
-                                                Excluir
-                                            </button>
+                                                title="Desativar Conta de Administrador">Desativar</button>
                                         </div>
                                     <% } else { %>
                                         <span style="font-size: 11px; color: var(--text-muted);">Sua Conta</span>
@@ -474,6 +477,8 @@
                 <div class="form-grupo">
                     <label for="editModalDataNasc">Data de Nascimento (Aluno)</label>
                     <input type="date" id="editModalDataNasc">
+                <label for="editModalContrato">Link de contrato no Google Drive</label>
+                <input type="url" id="editModalContrato" maxlength="2048" placeholder="https://drive.google.com/…">
                 </div>
 
                 <div class="form-grupo">
@@ -525,13 +530,13 @@
 <div id="modalConfirmarExclusao" class="modal-overlay oculto">
     <div class="modal-card" style="max-width: 440px;">
         <div class="modal-header">
-            <h3 style="color: #ef4444;">Excluir Usuário</h3>
+            <h3 style="color: #ef4444;">Desativar usuário</h3>
             <button type="button" class="btn-fechar-modal" onclick="fecharConfirmarExclusao()">&times;</button>
         </div>
 
         <div>
             <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5;">
-                Tem certeza que deseja excluir permanentemente o usuário <strong id="excluirNomeUsuario" style="color: #ffffff;"></strong> (<span id="excluirTipoUsuario"></span>)?
+                Tem certeza que deseja desativar o usuário <strong id="excluirNomeUsuario" style="color: #ffffff;"></strong> (<span id="excluirTipoUsuario"></span>)?
             </p>
             <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 12px; margin-bottom: 16px;">
                 <p style="font-size: 12px; color: #fca5a5; margin: 0;">
@@ -663,7 +668,7 @@
         const id = document.getElementById('modalDescontoIdAluno').value;
         const desconto = document.getElementById('modalDescontoPorcentagem').value;
         const btn = document.getElementById('btnSalvarDesconto');
-        const token = localStorage.getItem('authToken');
+
 
         btn.disabled = true;
         btn.textContent = 'Aplicando desconto...';
@@ -673,7 +678,6 @@
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
-                    ...(token ? { Authorization: 'Bearer ' + token } : {})
                 },
                 body: JSON.stringify({ desconto }),
             });
@@ -731,7 +735,7 @@
             }
 
             const btn = document.getElementById('btnSalvarCursoAluno');
-            const token = localStorage.getItem('authToken');
+
 
             btn.disabled = true;
             btn.textContent = 'Salvando cursos...';
@@ -741,7 +745,6 @@
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
-                        ...(token ? { Authorization: 'Bearer ' + token } : {})
                     },
                     body: JSON.stringify({ cursos: selecionados }),
                 });
@@ -800,7 +803,7 @@
             }
 
             const btn = document.getElementById('btnSalvarEspecialidade');
-            const token = localStorage.getItem('authToken');
+
 
             btn.disabled = true;
             btn.textContent = 'Salvando especialidades...';
@@ -810,7 +813,6 @@
                     method: 'POST',
                     headers: { 
                         'Content-Type': 'application/json',
-                        ...(token ? { Authorization: 'Bearer ' + token } : {})
                     },
                     body: JSON.stringify({ especialidades: selecionados }),
                 });
@@ -867,6 +869,7 @@
         const campoDataNasc = document.getElementById('editModalDataNasc');
         if (campoDataNasc) {
             campoDataNasc.value = dados.data_nascimento || '';
+        document.getElementById("editModalContrato").value = dados.contrato_url || "";
         }
         const campoDesconto = document.getElementById('editModalDesconto');
         if (campoDesconto) {
@@ -935,6 +938,7 @@
                     return;
                 }
                 payload.data_nascimento = dataNasc;
+                payload.contrato_url = document.getElementById("editModalContrato").value.trim();
                 payload.desconto_porcentagem = desc;
                 payload.cursos = cursos;
             } else if (tipo === 'professor') {
@@ -947,7 +951,7 @@
             }
 
             const btn = document.getElementById('btnSalvarEdicaoCompleta');
-            const token = localStorage.getItem('authToken');
+
             btn.disabled = true;
             btn.textContent = 'Salvando alterações...';
 
@@ -956,7 +960,6 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        ...(token ? { Authorization: 'Bearer ' + token } : {})
                     },
                     body: JSON.stringify(payload)
                 });
@@ -996,7 +999,7 @@
         if (!idUsuarioParaExcluir) return;
 
         const btn = document.getElementById('btnConfirmarExclusaoDefinitiva');
-        const token = localStorage.getItem('authToken');
+
 
         btn.disabled = true;
         btn.textContent = 'Excluindo conta...';
@@ -1006,7 +1009,6 @@
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    ...(token ? { Authorization: 'Bearer ' + token } : {})
                 }
             });
             const dados = await resp.json();
@@ -1044,9 +1046,8 @@
         document.getElementById('modalHistoricoAluno').classList.remove('oculto');
 
         try {
-            const token = localStorage.getItem('authToken');
+
             const resp = await fetch(`/paginas/usuarios/aluno/${id}/historico`, {
-                headers: token ? { Authorization: 'Bearer ' + token } : {}
             });
             const res = await resp.json();
 
@@ -1130,12 +1131,11 @@
         btn.textContent = 'Validando pagamento...';
 
         try {
-            const token = localStorage.getItem('authToken');
+
             const resp = await fetch('/paginas/dashboard/confirmar-comprovante', {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
-                    ...(token ? { Authorization: 'Bearer ' + token } : {})
                 },
                 body: JSON.stringify({ idRecebimento: idRecebimentoValidando }),
             });
@@ -1157,3 +1157,20 @@
 </script>
 
 <%- include('../partials/footer') %>
+
+<script>
+    document.addEventListener("click", async evento => {
+        const botao = evento.target.closest("[data-reenviar-acesso]");
+        if (!botao) return;
+        botao.disabled = true;
+        try {
+            const resposta = await fetch("/api/usuarios/" + encodeURIComponent(botao.dataset.reenviarAcesso) + "/reenviar-acesso", { method: "POST" });
+            const dados = await resposta.json();
+            alert(dados.mensagem);
+        } catch {
+            alert("Não foi possível conectar ao sistema.");
+        } finally {
+            botao.disabled = false;
+        }
+    });
+</script>

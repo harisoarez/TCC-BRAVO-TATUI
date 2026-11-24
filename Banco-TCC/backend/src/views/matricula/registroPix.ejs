@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<main class="dashboard-container">
+    <section class="mensalidades-card">
+        <div class="secao-header">
+            <h1>Registro de pagamento Pix</h1>
+            <% if (registro.estado === 'revisao') { %>
+                <span class="status-pill em_analise">Em conferência</span>
+            <% } else { %>
+                <span class="status-pill pago">Confirmado pelo Mercado Pago</span>
+            <% } %>
+        </div>
+        <dl>
+            <dt>Aluno</dt>
+            <dd><%= registro.aluno_nome %></dd>
+            <dt>Referência da mensalidade</dt>
+            <dd><%= registro.mes_referencia || new Date(registro.data_vencimento).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) %></dd>
+            <dt>Valor da cobrança</dt>
+            <dd><%= Number(registro.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) %></dd>
+            <% if (registro.confirmado_em) { %>
+                <dt>Confirmação registrada em</dt>
+                <dd><%= new Date(registro.confirmado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) %></dd>
+            <% } %>
+            <dt>Ordem Mercado Pago</dt>
+            <dd><code><%= registro.ordem_id %></code></dd>
+            <dt>Pagamento Mercado Pago</dt>
+            <dd><code><%= registro.pagamento_id %></code></dd>
+            <% if (registro.end_to_end_id) { %>
+                <dt>Identificador Pix (EndToEnd)</dt>
+                <dd><code><%= registro.end_to_end_id %></code></dd>
+            <% } %>
+        </dl>
+        <p><%= registro.estado === 'revisao' ? 'Consulte a ordem no Mercado Pago para conferir o pagamento.' : 'Registro gerado pelo portal a partir da confirmação do Mercado Pago.' %></p>
+    </section>
+</main>
+
+<%- include('../partials/footer') %>

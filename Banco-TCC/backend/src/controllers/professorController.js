@@ -1,3 +1,4 @@
+const usuarioController = require("./usuarioController");
 const bcrypt = require("bcryptjs");
 const pool = require("../config/database");
 const usuarioModel = require("../models/usuarioModel");
@@ -99,15 +100,19 @@ async function cadastrar(req, res) {
 
         await conexao.commit();
 
+        let emailEnviado = false;
         try {
             await enviarEmailCadastroProfessor(email, nome, senhaTemporaria);
+            emailEnviado = true;
         } catch (emailErr) {
-            console.error("Aviso: Falha ao enviar e-mail de boas-vindas para o professor:", emailErr.message);
+            console.error("Falha no e-mail de cadastro:", emailErr.code || "SMTP");
         }
 
         return res.status(201).json({
             sucesso: true,
-            mensagem: "Professor cadastrado com sucesso! As credenciais de acesso foram enviadas por e-mail.",
+            mensagem: emailEnviado ? "Professor cadastrado. Instruções de acesso enviadas."
+                : "Professor cadastrado. O e-mail de acesso não foi enviado.",
+            emailEnviado,
             idProfessor,
         });
     } catch (error) {
@@ -124,20 +129,7 @@ async function cadastrar(req, res) {
 }
 
 function obterUsuarioRequisicao(req) {
-    if (req.user) return req.user;
-    if (req.session?.usuario) return req.session.usuario;
-    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
-        const token = req.headers.authorization.replace("Bearer ", "").trim();
-        try {
-            const jwt = require("jsonwebtoken");
-            const segredo = process.env.JWT_SECRET || "instituto-bravo-segredo-jwt-2026";
-            const decodificado = jwt.verify(token, segredo, { algorithms: ["HS256"] });
-            if (decodificado && decodificado.acao !== "reset_senha") {
-                return decodificado;
-            }
-        } catch (e) {}
-    }
-    return null;
+    return req.user;
 }
 
 async function listar(req, res) {
@@ -159,7 +151,8 @@ async function listar(req, res) {
             idprofessor: p.idprofessor,
             nome: p.nome,
             tipo_instrumento: p.tipo_instrumento,
-            foto_url: p.foto_url,
+            foto_url: p.autorizacao_imagem ? p.foto_url : null,
+            descricao: p.descricao,
             autorizacao_imagem: p.autorizacao_imagem,
         }));
 
@@ -180,7 +173,7 @@ async function buscarPorId(req, res) {
         const { id } = req.params;
         const professor = await professorModel.buscarPorId(id);
 
-        if (!professor) {
+        if (!professor || ((!professor.ativo || professor.tipo_usuario !== "professor") && !ehAdmin(req.user))) {
             return res.status(404).json({
                 sucesso: false,
                 mensagem: "Professor não encontrado.",
@@ -189,7 +182,7 @@ async function buscarPorId(req, res) {
 
         const usuarioLogado = obterUsuarioRequisicao(req);
         const isAdmin = ehAdmin(usuarioLogado);
-        const ehProprioProfessor = usuarioLogado && professor.usuario_login_id === usuarioLogado.id_usuario;
+        const ehProprioProfessor = usuarioLogado && professor.id_usuario === usuarioLogado.id_usuario;
 
         if (isAdmin || ehProprioProfessor) {
             return res.status(200).json({
@@ -205,7 +198,8 @@ async function buscarPorId(req, res) {
                 idprofessor: professor.idprofessor,
                 nome: professor.nome,
                 tipo_instrumento: professor.tipo_instrumento,
-                foto_url: professor.foto_url,
+                foto_url: professor.autorizacao_imagem ? professor.foto_url : null,
+                descricao: professor.descricao,
             },
         });
     } catch (error) {
@@ -272,40 +266,13 @@ async function atualizar(req, res) {
 }
 
 async function deletar(req, res) {
-    const { id } = req.params;
-    const conexao = await pool.getConnection();
-
     try {
-        const professorExistente = await professorModel.buscarPorId(id);
-
-        if (!professorExistente) {
-            conexao.release();
-            return res.status(404).json({
-                sucesso: false,
-                mensagem: "Professor não encontrado.",
-            });
-        }
-
-        await conexao.beginTransaction();
-
-        await professorModel.removerDependencias(conexao, id);
-        await professorModel.excluir(conexao, id);
-        await usuarioModel.excluir(conexao, professorExistente.id_usuario);
-
-        await conexao.commit();
-
-        return res.status(200).json({
-            sucesso: true,
-            mensagem: "Professor excluído com sucesso!",
-        });
-    } catch (error) {
-        await conexao.rollback();
-        return res.status(500).json({
-            sucesso: false,
-            mensagem: "Erro ao excluir professor.",
-        });
-    } finally {
-        conexao.release();
+        const professor = await professorModel.buscarPorId(req.params.id);
+        if (!professor) return res.status(404).json({ sucesso: false, mensagem: "Professor não encontrado." });
+        req.params.id = professor.id_usuario;
+        return usuarioController.deletarConta(req, res);
+    } catch (erro) {
+        return res.status(500).json({ sucesso: false, mensagem: "Erro ao desativar professor." });
     }
 }
 

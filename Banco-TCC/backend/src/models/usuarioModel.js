@@ -65,7 +65,7 @@ async function buscarPorEmail(email) {
             foto_url,
             data_cadastro, 
             ultimo_acesso, 
-            primeiro_acesso
+            primeiro_acesso, ativo, versao_sessao
         FROM usuario_login
         WHERE email = ?
         LIMIT 1`,
@@ -87,7 +87,7 @@ async function buscarPorId(id_usuario) {
             foto_url,
             data_cadastro,
             ultimo_acesso,
-            primeiro_acesso
+            primeiro_acesso, ativo, versao_sessao
         FROM usuario_login
         WHERE id_usuario = ?
         LIMIT 1`,
@@ -100,8 +100,8 @@ async function buscarPorId(id_usuario) {
 async function atualizarSenha(id_usuario, novaSenhaHash) {
     const [resultado] = await pool.query(
         `UPDATE usuario_login 
-         SET senha = ?, primeiro_acesso = 0 
-         WHERE id_usuario = ?`,
+         SET senha = ?, primeiro_acesso = 0, versao_sessao = versao_sessao + 1
+         WHERE id_usuario = ? AND primeiro_acesso = 1 AND ativo = 1`,
         [novaSenhaHash, id_usuario]
     );
 

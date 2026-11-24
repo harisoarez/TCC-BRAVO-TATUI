@@ -1,6 +1,5 @@
 // Calendário de Aulas - Instituto Bravo Tatuí
 
-const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return "";
@@ -15,28 +14,10 @@ function escapeHtml(str) {
 let dataAtual = new Date();
 let dataSelecionada = new Date();
 let usuarioAtivo = { tipo: "visitante" };
-let token = null;
 let listaProfessores = [];
 let listaAlunos = [];
 let salaSelecionada = "todas"; // 'todas', '1', '2', '3', '4', '5' (Sala de Bateria)
 
-function decodificarToken(token) {
-    if (!token) return null;
-    try {
-        const partes = token.split(".");
-        if (partes.length !== 3) return null;
-        const payloadBase64 = partes[1].replace(/-/g, "+").replace(/_/g, "/");
-        const jsonStr = decodeURIComponent(
-            atob(payloadBase64)
-                .split("")
-                .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-                .join("")
-        );
-        return JSON.parse(jsonStr);
-    } catch (e) {
-        return null;
-    }
-}
 
 // Helpers de Perfil e Acesso
 function isStaff() {
@@ -94,53 +75,31 @@ function aulaPertenceASala(aula, salaFiltro) {
 // Base de aulas carregada via API
 let aulas = [];
 
-// Fallback de aulas caso o servidor/banco esteja offline
-const aulasFallback = [
-    { id: 1, titulo: "Iniciação ao Piano", professor: "Carlos Eduardo", instrumento: "Piano", sala: 1, aluno_idaluno: 1, aluno_nome: "Lucas Silva", aluno_usuario_id: 4, data: "2026-10-07", hora: "09:00", tipo: "normal", observacoes: "Módulo 1 - Postura e primeiras notas" },
-    { id: 2, titulo: "Prática de Violoncelo", professor: "Carlos Eduardo", instrumento: "Violoncelo", sala: 2, aluno_idaluno: 3, aluno_nome: "Gabriel Souza", aluno_usuario_id: 6, data: "2026-10-15", hora: "14:00", tipo: "reposicao", observacoes: "Reposição da aula anterior" },
-    { id: 3, titulo: "Iniciação à Bateria", professor: "Carlos Eduardo", instrumento: "Bateria", sala: 5, aluno_idaluno: 1, aluno_nome: "Lucas Silva", aluno_usuario_id: 4, data: "2026-10-07", hora: "16:30", tipo: "normal", observacoes: "Estudo de rítmica básica na Sala de Bateria" },
-    { id: 4, titulo: "Teoria e Flauta", professor: "Carlos Eduardo", instrumento: "Flauta", sala: 3, aluno_idaluno: 5, aluno_nome: "Rafael Moreira", aluno_usuario_id: 8, data: "2026-10-16", hora: "10:30", tipo: "normal", observacoes: "Respiração e escalas" },
-    { id: 5, titulo: "Canto e Técnica Vocal", professor: "Carlos Eduardo", instrumento: "Canto", sala: 4, aluno_idaluno: 4, aluno_nome: "Mariana Costa", aluno_usuario_id: 7, data: "2026-10-25", hora: "15:00", tipo: "normal", observacoes: "Aquecimento e dicção" },
-    { id: 6, titulo: "Ritmos Brasileiros na Bateria", professor: "Carlos Eduardo", instrumento: "Bateria", sala: 5, aluno_idaluno: 1, aluno_nome: "Lucas Silva", aluno_usuario_id: 4, data: "2026-10-28", hora: "16:00", tipo: "reposicao", observacoes: "Levadas de samba e bossa nova" }
-];
-
 document.addEventListener("DOMContentLoaded", async () => {
-    const autenticado = inicializarAutenticacao();
+    const autenticado = await inicializarAutenticacao();
     if (!autenticado) return; // Interrompe execução para visitantes não logados
     configurarNavegacao();
     configurarFiltroSalas();
-    await carregarProfessores();
-    await carregarAlunos();
+    const cadastros = Promise.all([carregarProfessores(), carregarAlunos()]);
     await carregarAulas();
+    document.getElementById("carregamentoCalendario").hidden = true;
+    document.getElementById("conteudoCalendario").hidden = false;
+    await cadastros;
 });
 
-function inicializarAutenticacao() {
-    token = localStorage.getItem("authToken");
-    if (!token) {
+async function inicializarAutenticacao() {
+    try {
+        const resposta = await fetch("/api/sessao");
+        const { usuario } = await resposta.json();
+        if (!resposta.ok || !usuario) throw new Error("Sessão indisponível");
+        usuarioAtivo = { ...usuario, id: usuario.id_usuario, tipo: usuario.tipo_usuario };
+        renderizarAreaUsuario();
+        aplicarPermissoesUI();
+        return true;
+    } catch {
         window.location.replace("/site/acesso-restrito?recurso=calendario");
         return false;
     }
-
-    const payload = decodificarToken(token);
-    let u = {};
-    try {
-        const usuarioSalvo = localStorage.getItem("usuario");
-        if (usuarioSalvo) u = JSON.parse(usuarioSalvo);
-    } catch (e) {}
-
-    const tipoFinal = (payload?.tipo_usuario || u.tipo_usuario || u.tipo || "normal").toLowerCase();
-    usuarioAtivo = {
-        id: payload?.id_usuario || u.id_usuario || u.id,
-        nome: payload?.nome || u.nome || "Usuário",
-        email: payload?.email || u.email || "",
-        tipo: tipoFinal,
-        tipo_usuario: tipoFinal,
-        foto_url: u.foto_url || "",
-    };
-
-    renderizarAreaUsuario();
-    aplicarPermissoesUI();
-    return true;
 }
 
 function renderizarAreaUsuario() {
@@ -169,9 +128,7 @@ function renderizarAreaUsuario() {
 
         if (isPrivilegiado() && linkAdmin) {
             linkAdmin.classList.remove("oculto");
-            if (token) {
-                linkAdmin.href = `${API_BASE || 'http://localhost:3000'}/paginas/dashboard?token=${encodeURIComponent(token)}`;
-            }
+            linkAdmin.href = "/paginas/dashboard";
         }
     }
 
@@ -246,7 +203,7 @@ function aplicarPermissoesUI() {
 
 async function fazerLogout() {
     try {
-        await fetch(`${API_BASE || 'http://localhost:3000'}/api/logout`, { credentials: "include" });
+        await fetch("/api/logout", { method: "POST" });
     } catch (e) {}
     localStorage.removeItem("authToken");
     localStorage.removeItem("usuario");
@@ -258,31 +215,21 @@ async function fazerLogout() {
 // Carregamento de Professores e Alunos
 async function carregarProfessores() {
     const selectProf = document.getElementById("formProfessor");
-    if (!selectProf) return;
-
+    if (!selectProf || !isPrivilegiado()) return;
+    selectProf.replaceChildren(new Option("Selecione um professor", ""));
     try {
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const resp = await fetch(`${API_BASE}/api/professores`, { headers, credentials: "include" });
+        const resp = await fetch("/api/professores");
         const dados = await resp.json();
-
-        if (dados.sucesso && Array.isArray(dados.professores) && dados.professores.length > 0) {
-            listaProfessores = dados.professores;
-            selectProf.innerHTML = `
-                <option value="">Selecione um professor</option>
-                ${listaProfessores.map(p => `
-                    <option value="${p.idprofessor}">${escapeHtml(p.nome)} (${escapeHtml(p.tipo_instrumento || "Geral")})</option>
-                `).join("")}
-            `;
-            return;
+        if (!resp.ok || !Array.isArray(dados.professores)) throw new Error("Lista indisponível.");
+        listaProfessores = dados.professores;
+        for (const professor of listaProfessores) {
+            const nome = professor.nome + " (" + (professor.tipo_instrumento || "Geral") + ")";
+            selectProf.add(new Option(nome, professor.idprofessor));
         }
-    } catch (e) {
-        console.warn("API de professores indisponível.");
+        if (!listaProfessores.length) selectProf.options[0].text = "Nenhum professor cadastrado";
+    } catch {
+        selectProf.options[0].text = "Professores indisponíveis";
     }
-
-    selectProf.innerHTML = `
-        <option value="1">Prof. Carlos Eduardo (Piano/Bateria)</option>
-        <option value="2">Prof. Mariana (Canto/Violino)</option>
-    `;
 }
 
 async function carregarAlunos() {
@@ -290,8 +237,7 @@ async function carregarAlunos() {
     if (!selectAluno || !isPrivilegiado()) return;
 
     try {
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const resp = await fetch(`${API_BASE}/api/alunos`, { headers, credentials: "include" });
+        const resp = await fetch(`/api/alunos`, { credentials: "same-origin" });
         const dados = await resp.json();
 
         if (dados.sucesso && Array.isArray(dados.alunos) && dados.alunos.length > 0) {
@@ -500,19 +446,20 @@ function obterAulasVisiveis() {
 
 // Carregamento de aulas
 async function carregarAulas() {
+    const mensagem = document.getElementById("mensagemAgenda");
+    mensagem.textContent = "";
     try {
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const resp = await fetch(`${API_BASE}/api/aulas`, { headers, credentials: "include" });
-        const dados = await resp.json();
-
-        if (dados.sucesso && Array.isArray(dados.aulas)) {
-            aulas = dados.aulas;
-        } else {
-            aulas = isAluno() ? aulasFallback.filter(a => a.aluno_usuario_id === usuarioAtivo.id) : aulasFallback;
+        const resp = await fetch("/api/aulas");
+        if (resp.status === 401 || resp.status === 403) {
+            window.location.assign("/site/login.html");
+            return;
         }
-    } catch (e) {
-        console.warn("API de aulas indisponível, usando fallback:", e.message);
-        aulas = isAluno() ? aulasFallback.filter(a => a.aluno_usuario_id === usuarioAtivo.id) : aulasFallback;
+        const dados = await resp.json();
+        if (!resp.ok || !Array.isArray(dados.aulas)) throw new Error("Agenda indisponível");
+        aulas = dados.aulas;
+    } catch {
+        aulas = [];
+        mensagem.textContent = "Não foi possível carregar as aulas. Recarregue a página para tentar novamente.";
     }
 
     atualizarContadoresSalas();
@@ -525,7 +472,7 @@ function configurarNavegacao() {
     const btnAnt = document.getElementById("btnAnterior");
     if (btnAnt) {
         btnAnt.addEventListener("click", () => {
-            dataAtual.setMonth(dataAtual.getMonth() - 1);
+            dataAtual.setMonth(dataAtual.getMonth() - 1, 1);
             renderizarCalendario();
         });
     }
@@ -533,7 +480,7 @@ function configurarNavegacao() {
     const btnProx = document.getElementById("btnProximo");
     if (btnProx) {
         btnProx.addEventListener("click", () => {
-            dataAtual.setMonth(dataAtual.getMonth() + 1);
+            dataAtual.setMonth(dataAtual.getMonth() + 1, 1);
             renderizarCalendario();
         });
     }
@@ -541,7 +488,7 @@ function configurarNavegacao() {
     const btnMobPrev = document.getElementById("btnMobPrev");
     if (btnMobPrev) {
         btnMobPrev.addEventListener("click", () => {
-            dataAtual.setMonth(dataAtual.getMonth() - 1);
+            dataAtual.setMonth(dataAtual.getMonth() - 1, 1);
             renderizarCalendario();
         });
     }
@@ -549,7 +496,7 @@ function configurarNavegacao() {
     const btnMobNext = document.getElementById("btnMobNext");
     if (btnMobNext) {
         btnMobNext.addEventListener("click", () => {
-            dataAtual.setMonth(dataAtual.getMonth() + 1);
+            dataAtual.setMonth(dataAtual.getMonth() + 1, 1);
             renderizarCalendario();
         });
     }
@@ -661,6 +608,7 @@ function filtrarAulasBusca(termo) {
 
 // Renderização do Calendário Mensal
 function renderizarCalendario() {
+    window.renderizarGradeSemanal?.();
     const ano = dataAtual.getFullYear();
     const mes = dataAtual.getMonth();
 
@@ -725,8 +673,8 @@ function renderizarCalendario() {
         // Mini-aulas desktop (com indicação da sala)
         const htmlAulasDesktop = aulasDoDia.slice(0, 3).map(aula => {
             const salaTag = formatarNomeSalaCurto(aula.sala);
-            const rotuloAula = `${aula.hora ? aula.hora + ' ' : ''}${aula.titulo || 'Aula'} [${salaTag}]`;
-            return `<div class="mini-aula ${aula.tipo}" onclick="abrirResumo(${aula.id}, event)" title="${rotuloAula}">${rotuloAula}</div>`;
+            const rotuloAula = escapeHtml(`${aula.hora ? aula.hora + ' ' : ''}${aula.titulo || 'Aula'} [${salaTag}]`);
+            return `<div class="mini-aula ${escapeHtml(aula.tipo)}" onclick="abrirResumo(${Number(aula.id)}, event)" title="${rotuloAula}">${rotuloAula}</div>`;
         }).join("");
 
         htmlDias += `
@@ -842,44 +790,56 @@ function selecionarDia(dataStr) {
     renderizarAgendaDia(dataSelecionada);
 }
 
-function fecharModal(id) {
-    document.getElementById(id).classList.add("oculto");
+const modaisAgenda = ["modalResumo", "modalFormulario", "modalExcluir"];
+const focoAnterior = new WeakMap();
+
+function abrirModalAgenda(id) {
+    const modal = document.getElementById(id);
+    focoAnterior.set(modal, document.activeElement);
+    modal.classList.remove("oculto");
+    const primeiro = modal.querySelector("input:not([type='hidden']):not([disabled]), .btn-fechar");
+    primeiro?.focus();
 }
+
+function fecharModal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.add("oculto");
+    const origem = focoAnterior.get(modal);
+    if (origem?.isConnected && origem.getClientRects().length) {
+        origem.focus();
+    } else {
+        const controle = document.querySelector(".visao-agenda [aria-pressed='true']");
+        controle?.focus();
+    }
+}
+
+document.addEventListener("keydown", evento => {
+    const modal = modaisAgenda.map(id => document.getElementById(id))
+        .filter(item => item && !item.classList.contains("oculto")).at(-1);
+    if (!modal) return;
+
+    if (evento.key === "Escape") {
+        evento.preventDefault();
+        fecharModal(modal.id);
+    }
+    if (evento.key !== "Tab") return;
+
+    const campos = [...modal.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]
+        .filter(item => !item.disabled && item.tabIndex >= 0 && item.getClientRects().length);
+    if (!campos.length) return;
+    const primeiro = campos[0];
+    const ultimo = campos.at(-1);
+    const saiu = !modal.contains(document.activeElement);
+    if (evento.shiftKey && (saiu || document.activeElement === primeiro)) {
+        evento.preventDefault();
+        ultimo.focus();
+    } else if (!evento.shiftKey && (saiu || document.activeElement === ultimo)) {
+        evento.preventDefault();
+        primeiro.focus();
+    }
+});
 
 let aulaParaExcluir = null;
-
-// Gerador de datas para repetição de aulas (semanal ou mensal)
-function gerarDatasRecorrentes(dataInicioStr, horaStr, frequencia, qtdMeses) {
-    const [ano, mes, dia] = dataInicioStr.split("-").map(Number);
-    const dataInicial = new Date(ano, mes - 1, dia);
-    const mesesNum = Math.min(Math.max(parseInt(qtdMeses, 10) || 6, 1), 24);
-    const dataLimite = new Date(ano, mes - 1 + mesesNum, dia, 23, 59, 59);
-    const datas = [];
-
-    if (frequencia === "semanal") {
-        let atual = new Date(dataInicial);
-        while (atual <= dataLimite) {
-            const a = atual.getFullYear();
-            const m = String(atual.getMonth() + 1).padStart(2, "0");
-            const d = String(atual.getDate()).padStart(2, "0");
-            datas.push(`${a}-${m}-${d}`);
-            atual.setDate(atual.getDate() + 7);
-        }
-    } else if (frequencia === "mensal") {
-        for (let i = 0; i <= mesesNum; i++) {
-            const temp = new Date(ano, (mes - 1) + i, 1);
-            const ult = new Date(temp.getFullYear(), temp.getMonth() + 1, 0).getDate();
-            temp.setDate(Math.min(dia, ult));
-            const a = temp.getFullYear();
-            const m = String(temp.getMonth() + 1).padStart(2, "0");
-            const d = String(temp.getDate()).padStart(2, "0");
-            datas.push(`${a}-${m}-${d}`);
-        }
-    } else {
-        datas.push(dataInicioStr);
-    }
-    return datas;
-}
 
 function atualizarTextoDicaRecorrencia() {
     const elTexto = document.getElementById("textoDicaRecorrencia");
@@ -986,7 +946,7 @@ function abrirResumo(id, evento) {
         <p><strong>Observações:</strong> ${escapeHtml(aula.observacoes || "Nenhuma observação registrada.")}</p>
     `;
 
-    document.getElementById("modalResumo").classList.remove("oculto");
+    abrirModalAgenda("modalResumo");
 }
 
 // 2. Novo Agendamento (Admin e Owner)
@@ -1034,7 +994,7 @@ function abrirNovoAgendamento() {
     const selectAluno = document.getElementById("formAluno");
     if (selectAluno) selectAluno.value = "";
 
-    document.getElementById("modalFormulario").classList.remove("oculto");
+    abrirModalAgenda("modalFormulario");
 }
 
 // 3. Edição de Aula (Admin e Owner)
@@ -1053,6 +1013,7 @@ function abrirEdicao(id) {
     document.getElementById("formInstrumento").value = aula.instrumento || "";
     document.getElementById("formData").value = aula.data || "";
     document.getElementById("formHora").value = aula.hora || "";
+    document.getElementById("formDuracao").value = aula.duracao ?? 60;
     
     const salaVal = (String(aula.sala).toLowerCase().includes("bateria") || String(aula.sala) === "5") ? "5" : (aula.sala || "1");
     document.getElementById("formSala").value = salaVal;
@@ -1087,108 +1048,60 @@ function abrirEdicao(id) {
     document.getElementById("tituloModalForm").textContent = "Editar / Remarcar Aula";
     document.getElementById("btnLixeira").classList.remove("oculto");
 
-    document.getElementById("modalFormulario").classList.remove("oculto");
+    abrirModalAgenda("modalFormulario");
 }
 
 // 4. Salvar Aula via API (Admin e Owner)
-async function salvarAula(e) {
-    e.preventDefault();
+async function salvarAula(evento) {
+    evento.preventDefault();
+    if (!isPrivilegiado()) return;
 
-    if (!isPrivilegiado()) {
-        alert("Ação não permitida: apenas administradores podem salvar agendamentos.");
-        return;
-    }
-
-    const idAtual = document.getElementById("aulaId").value;
-    const selectProf = document.getElementById("formProfessor");
-    const profId = selectProf ? selectProf.value : "1";
-    const profNome = selectProf && selectProf.selectedIndex >= 0 ? selectProf.options[selectProf.selectedIndex].text.split("(")[0].trim() : "Professor";
-
-    const selectAluno = document.getElementById("formAluno");
-    const alunoId = selectAluno && selectAluno.value ? parseInt(selectAluno.value, 10) : null;
-    const alunoNome = selectAluno && selectAluno.selectedIndex > 0 ? selectAluno.options[selectAluno.selectedIndex].text.split("(")[0].trim() : "";
-
-    const salaSelecionadaForm = parseInt(document.getElementById("formSala").value, 10) || 1;
-
-    const dadosForm = {
-        titulo: document.getElementById("formTitulo").value.trim(),
-        instrumento: document.getElementById("formInstrumento").value.trim(),
-        professor_idprofessor: profId,
-        professor: profNome,
-        aluno_idaluno: alunoId,
-        aluno_nome: alunoNome,
-        data: document.getElementById("formData").value,
-        hora: document.getElementById("formHora").value,
-        sala: salaSelecionadaForm,
-        tipo: document.getElementById("formTipo").value,
-        observacoes: document.getElementById("formObs").value.trim(),
+    const form = evento.currentTarget;
+    const botao = form.querySelector('button[type="submit"]');
+    if (botao.disabled) return;
+    const valor = id => document.getElementById(id).value;
+    const id = valor("aulaId");
+    const dados = {
+        titulo: valor("formTitulo").trim(),
+        instrumento: valor("formInstrumento").trim(),
+        professor_idprofessor: Number(valor("formProfessor")),
+        aluno_idaluno: Number(valor("formAluno")) || null,
+        data: valor("formData"),
+        hora: valor("formHora"),
+        duracao_minutos: Number(valor("formDuracao")),
+        sala: Number(valor("formSala")),
+        tipo: valor("formTipo"),
+        observacoes: valor("formObs").trim()
     };
 
-    // Se for novo cadastro, verifica opções de repetição nos meses seguintes
-    if (!idAtual) {
-        const deveRepetir = document.getElementById("formRepetir")?.checked || false;
-        const meses = parseInt(document.getElementById("formMesesRecorrencia")?.value, 10) === 12 ? 12 : 6;
-
-        if (deveRepetir) {
-            dadosForm.repetir = true;
-            dadosForm.recorrencia_frequencia = "semanal";
-            dadosForm.recorrencia_meses = meses;
-        }
+    if (!id && document.getElementById("formRepetir").checked) {
+        dados.repetir = true;
+        dados.recorrencia_frequencia = "semanal";
+        dados.recorrencia_meses = Number(valor("formMesesRecorrencia"));
     }
 
-    const url = idAtual ? `${API_BASE}/api/aulas/${idAtual}` : `${API_BASE}/api/aulas`;
-    const metodo = idAtual ? "PUT" : "POST";
-
+    botao.disabled = true;
     try {
-        const resp = await fetch(url, {
-            method: metodo,
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify(dadosForm),
+        const resposta = await fetch(id ? "/api/aulas/" + id : "/api/aulas", {
+            method: id ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dados)
         });
-
-        const retorno = await resp.json();
-
-        if (retorno.sucesso) {
-            fecharModal("modalFormulario");
-            await carregarAulas();
-            alert(retorno.mensagem || (idAtual ? "Aula atualizada com sucesso!" : "Aula agendada com sucesso!"));
-        } else {
-            alert(retorno.mensagem || "Não foi possível salvar a aula.");
-        }
-    } catch (err) {
-        console.warn("Falha de rede ao salvar na API. Atualizando localmente:", err.message);
-        if (idAtual) {
-            const idx = aulas.findIndex(a => a.id == idAtual);
-            if (idx >= 0) aulas[idx] = { ...aulas[idx], ...dadosForm };
-        } else {
-            if (dadosForm.repetir) {
-                const datas = gerarDatasRecorrentes(dadosForm.data, dadosForm.hora, dadosForm.recorrencia_frequencia, dadosForm.recorrencia_meses);
-                const recId = "rec_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 8);
-                let proxId = aulas.length ? Math.max(...aulas.map(a => Number(a.id) || 0)) + 1 : 1;
-                datas.forEach(d => {
-                    aulas.push({
-                        id: proxId++,
-                        ...dadosForm,
-                        data: d,
-                        recorrencia_id: recId
-                    });
-                });
-            } else {
-                const novoId = aulas.length ? Math.max(...aulas.map(a => Number(a.id) || 0)) + 1 : 1;
-                aulas.push({ id: novoId, ...dadosForm, recorrencia_id: null });
-            }
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.sucesso) {
+            alert(resultado.mensagem || "Não foi possível salvar a aula.");
+            return;
         }
         fecharModal("modalFormulario");
-        atualizarContadoresSalas();
-        renderizarCalendario();
-        renderizarAgendaDia(dataSelecionada);
+        await carregarAulas();
+        alert(resultado.mensagem || "Aula salva com sucesso.");
+    } catch {
+        alert("Não foi possível confirmar o salvamento. Confira a agenda antes de tentar novamente.");
+    } finally {
+        botao.disabled = false;
     }
 }
 
-// 5. Início do Fluxo de Exclusão
 function iniciarExclusao(id) {
     if (!isPrivilegiado()) {
         alert("Ação restrita a administradores.");
@@ -1199,23 +1112,13 @@ function iniciarExclusao(id) {
     if (!aulaParaExcluir) return;
 
     const boxEscopo = document.getElementById("boxEscopoExclusao");
-    const labelSeguintes = document.getElementById("labelEscopoSeguintes");
-    const labelIndividual = document.getElementById("labelEscopoIndividual");
-    const radioSeguintes = document.querySelector('input[name="escopoExclusao"][value="seguintes"]');
     const radioIndividual = document.querySelector('input[name="escopoExclusao"][value="individual"]');
-
-    if (aulaParaExcluir.recorrencia_id) {
-        if (boxEscopo) boxEscopo.classList.remove("oculto");
-        if (radioSeguintes) radioSeguintes.checked = true;
-        if (labelSeguintes) labelSeguintes.classList.add("selecionado");
-        if (labelIndividual) labelIndividual.classList.remove("selecionado");
-    } else {
-        if (boxEscopo) boxEscopo.classList.add("oculto");
-        if (radioIndividual) radioIndividual.checked = true;
-    }
+    boxEscopo?.classList.toggle("oculto", !aulaParaExcluir.recorrencia_id);
+    if (radioIndividual) radioIndividual.checked = true;
+    atualizarEstiloRadiosEscopo();
 
     const modalExcluir = document.getElementById("modalExcluir");
-    if (modalExcluir) modalExcluir.classList.remove("oculto");
+    if (modalExcluir) abrirModalAgenda("modalExcluir");
 }
 
 function iniciarExclusaoPeloResumo(id) {
@@ -1223,85 +1126,42 @@ function iniciarExclusaoPeloResumo(id) {
     iniciarExclusao(id);
 }
 
-// 6. Processamento de Exclusão e Cancelamento
+let alterandoAula = false;
+
 async function processarExclusao(acao) {
-    if (!isPrivilegiado()) {
-        alert("Ação restrita a administradores.");
-        return;
-    }
+    if (alterandoAula || !isPrivilegiado() || !aulaParaExcluir || !["cancelar", "apagar"].includes(acao)) return;
 
-    const idParaExcluir = aulaParaExcluir?.id || document.getElementById("aulaId").value;
-    if (!idParaExcluir) return;
+    const id = aulaParaExcluir.id;
+    const selecionado = document.querySelector('input[name="escopoExclusao"]:checked')?.value;
+    const escopo = aulaParaExcluir.recorrencia_id && selecionado === "seguintes" ? "seguintes" : "individual";
+    const cancelar = acao === "cancelar";
+    const verbo = cancelar ? "cancelar" : "excluir";
+    const alvo = escopo === "seguintes" ? "esta aula e as próximas ocorrências" : "esta aula";
+    if (!confirm("Deseja " + verbo + " " + alvo + "?")) return;
 
-    const temRecorrencia = aulaParaExcluir && aulaParaExcluir.recorrencia_id;
-    const escopo = temRecorrencia
-        ? (document.querySelector('input[name="escopoExclusao"]:checked')?.value || "seguintes")
-        : "individual";
-
-    const descAcao = acao === "cancelar" ? "marcar como cancelada" : "excluir definitivamente";
-    const msgConfirm = (escopo === "seguintes" && temRecorrencia)
-        ? `Tem certeza que deseja ${descAcao} esta aula e todas as repetições dos meses seguintes?`
-        : `Tem certeza que deseja ${descAcao} esta aula?`;
-
-    if (!confirm(msgConfirm)) return;
-
+    alterandoAula = true;
     try {
-        if (acao === "cancelar") {
-            const resp = await fetch(`${API_BASE}/api/aulas/${idParaExcluir}/status`, {
+        const resposta = cancelar
+            ? await fetch("/api/aulas/" + id + "/status", {
                 method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({ status: "cancelada", escopo }),
-            });
-            const res = await resp.json();
-            if (res.sucesso) {
-                alert(res.mensagem || "Status atualizado com sucesso!");
-            } else {
-                alert(res.mensagem || "Não foi possível atualizar o status.");
-            }
-        } else if (acao === "apagar") {
-            const resp = await fetch(`${API_BASE}/api/aulas/${idParaExcluir}?escopo=${escopo}`, {
-                method: "DELETE",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            });
-            const res = await resp.json();
-            if (res.sucesso) {
-                alert(res.mensagem || "Aula excluída com sucesso!");
-            } else {
-                alert(res.mensagem || "Não foi possível excluir a aula.");
-            }
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "cancelada", escopo })
+            })
+            : await fetch("/api/aulas/" + id + "?escopo=" + escopo, { method: "DELETE" });
+        const resultado = await resposta.json();
+        if (!resposta.ok || !resultado.sucesso) {
+            alert(resultado.mensagem || "Não foi possível alterar a aula.");
+            return;
         }
-    } catch (e) {
-        console.warn("Falha ao comunicar exclusão com o servidor. Aplicando localmente:", e.message);
-        if (acao === "cancelar") {
-            if (escopo === "seguintes" && aulaParaExcluir?.recorrencia_id) {
-                const dataRef = aulaParaExcluir.data;
-                aulas.forEach(a => {
-                    if (a.recorrencia_id === aulaParaExcluir.recorrencia_id && a.data >= dataRef) {
-                        a.tipo = "cancelada";
-                    }
-                });
-            } else {
-                const idx = aulas.findIndex(a => a.id == idParaExcluir);
-                if (idx >= 0) aulas[idx].tipo = "cancelada";
-            }
-        } else if (acao === "apagar") {
-            if (escopo === "seguintes" && aulaParaExcluir?.recorrencia_id) {
-                const dataRef = aulaParaExcluir.data;
-                aulas = aulas.filter(a => !(a.recorrencia_id === aulaParaExcluir.recorrencia_id && a.data >= dataRef));
-            } else {
-                aulas = aulas.filter(a => a.id != idParaExcluir);
-            }
-        }
+        fecharModal("modalExcluir");
+        aulaParaExcluir = null;
+        await carregarAulas();
+        alert(resultado.mensagem || "Aula atualizada com sucesso.");
+    } catch {
+        alert("Não foi possível confirmar a alteração. Confira a agenda antes de tentar novamente.");
+    } finally {
+        alterandoAula = false;
     }
-
-    fecharModal("modalExcluir");
-    aulaParaExcluir = null;
-    await carregarAulas();
 }
 
 function formatarData(data) {

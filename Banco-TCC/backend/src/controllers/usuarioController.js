@@ -1,3 +1,6 @@
+const { validarContratoDrive } = require("../utils/contrato");
+const { validarMatricula, vincularResponsaveis } = require("../utils/matricula");
+const { recalcularPorAluno } = require("../models/dashboardModel");
 const bcrypt = require("bcryptjs");
 const pool = require("../config/database");
 const { ehOwner, ehAdmin } = require("../utils/admin");
@@ -5,7 +8,7 @@ const { validarCPF, validarEmail, validarTelefone } = require("../utils/validato
 
 async function criarConta(req, res) {
     try {
-        const { nome, cpf, email, telefone, senha, tipo_usuario, data_nascimento, cursos, especialidades, curso, especialidade } = req.body;
+        const { nome, cpf, email, telefone, senha, tipo_usuario, data_nascimento, cursos, especialidades, curso, especialidade, responsaveis } = req.body;
         const usuarioLogado = req.user || req.session?.usuario;
 
         if (!email || !senha) {
@@ -22,7 +25,7 @@ async function criarConta(req, res) {
             });
         }
 
-        if (senha.length < 8) {
+        if (typeof senha !== "string" || senha.length < 8 || Buffer.byteLength(senha) > 72) {
             return res.status(400).json({
                 sucesso: false,
                 mensagem: "A senha deve ter no mínimo 8 caracteres.",
@@ -92,6 +95,11 @@ async function criarConta(req, res) {
             especialidadesFormatadas = espInput.trim();
         }
 
+        if (tipoFinal === "normal") {
+            const erro = validarMatricula(data_nascimento, responsaveis);
+            if (erro) return res.status(400).json({ sucesso: false, mensagem: erro });
+        }
+
         const conexao = await pool.getConnection();
 
         try {
@@ -149,12 +157,13 @@ async function criarConta(req, res) {
 
             // Se for conta de usuário normal / aluno, vincula na tabela aluno
             if (tipoFinal === "normal") {
-                const dataNascFinal = (data_nascimento && data_nascimento.trim() !== "") ? data_nascimento.trim() : "2000-01-01";
-                await conexao.query(
+                const dataNascFinal = data_nascimento || null;
+                const [alunoCriado] = await conexao.query(
                     `INSERT INTO aluno (CPF, data_nascimento, usuario_login_id, curso)
                      VALUES (?, ?, ?, ?)`,
-                    [cpfLimpo || `SEM_CPF_${idUsuario}`, dataNascFinal, idUsuario, cursosFormatados || "Piano"]
+                    [cpfLimpo, dataNascFinal, idUsuario, cursosFormatados || "Piano"]
                 );
+                await vincularResponsaveis(conexao, alunoCriado.insertId, responsaveis);
             }
 
             // Se for conta de professor, vincula na tabela professor
@@ -162,7 +171,7 @@ async function criarConta(req, res) {
                 await conexao.query(
                     `INSERT INTO professor (CPF, usuario_login_id)
                      VALUES (?, ?)`,
-                    [cpfLimpo || `SEM_CPF_${idUsuario}`, idUsuario]
+                    [cpfLimpo, idUsuario]
                 );
             }
 
@@ -230,16 +239,10 @@ async function alterarCargo(req, res) {
             return res.status(400).json({ sucesso: false, mensagem: "Cargo inválido." });
         }
 
-        const [resultado] = await pool.query(
-            "UPDATE usuario_login SET tipo_usuario = ? WHERE id_usuario = ? AND tipo_usuario != 'owner'",
-            [novo_tipo, id]
-        );
-
-        if (resultado.affectedRows === 0) {
-            return res.status(404).json({ sucesso: false, mensagem: "Usuário não encontrado ou é o Owner principal." });
-        }
-
-        return res.status(200).json({ sucesso: true, mensagem: `Cargo alterado para ${novo_tipo} com sucesso!` });
+        const [alvos] = await pool.query("SELECT tipo_usuario FROM usuario_login WHERE id_usuario = ?", [id]);
+        if (!alvos[0] || alvos[0].tipo_usuario === "owner") return res.status(404).json({ sucesso: false, mensagem: "Usuário não encontrado ou é o proprietário." });
+        req.body = { tipo_usuario: novo_tipo };
+        return editarUsuario(req, res);
     } catch (error) {
         return res.status(500).json({ sucesso: false, mensagem: "Erro ao alterar cargo." });
     }
@@ -288,8 +291,21 @@ async function editarUsuario(req, res) {
             especialidades,
             especialidade,
             desconto_porcentagem,
+            responsaveis,
+            contrato_url,
         } = req.body;
 
+        if (desconto_porcentagem != null && !isOwner) return res.status(403).json({ sucesso: false, mensagem: "Apenas o proprietário pode atribuir desconto." });
+        if (desconto_porcentagem != null && desconto_porcentagem !== "" && !(Number(desconto_porcentagem) >= 0 && Number(desconto_porcentagem) <= 100)) return res.status(400).json({ sucesso: false, mensagem: "Desconto inválido." });
+        if (cpf && !validarCPF(cpf)) return res.status(400).json({ sucesso: false, mensagem: "CPF inválido." });
+        if (email && !validarEmail(email)) return res.status(400).json({ sucesso: false, mensagem: "E-mail inválido." });
+        if (telefone && !validarTelefone(telefone)) return res.status(400).json({ sucesso: false, mensagem: "Telefone inválido." });
+        let contrato;
+        try {
+            if (contrato_url !== undefined) contrato = validarContratoDrive(contrato_url);
+        } catch {
+            return res.status(400).json({ sucesso: false, mensagem: "Informe um link HTTPS do Google Drive ou Google Docs." });
+        }
         const conexao = await pool.getConnection();
         try {
             await conexao.beginTransaction();
@@ -301,7 +317,7 @@ async function editarUsuario(req, res) {
                     [cpfLimpo, idUsuario]
                 );
                 if (existenteCpf.length > 0) {
-                    conexao.release();
+                    await conexao.rollback();
                     return res.status(409).json({ sucesso: false, mensagem: "Já existe outro usuário com este CPF." });
                 }
             }
@@ -312,7 +328,7 @@ async function editarUsuario(req, res) {
                     [email.trim().toLowerCase(), idUsuario]
                 );
                 if (existenteEmail.length > 0) {
-                    conexao.release();
+                    await conexao.rollback();
                     return res.status(409).json({ sucesso: false, mensagem: "Já existe outro usuário com este e-mail." });
                 }
             }
@@ -348,17 +364,18 @@ async function editarUsuario(req, res) {
                 `UPDATE usuario_login
                     SET nome = COALESCE(?, nome),
                         email = COALESCE(?, email),
-                        telefone = ?,
-                        cpf = ?,
+                        telefone = CASE WHEN ? THEN ? ELSE telefone END,
+                        cpf = CASE WHEN ? THEN ? ELSE cpf END,
+                        versao_sessao = versao_sessao + IF(tipo_usuario <> ?, 1, 0),
                         tipo_usuario = ?,
                         tipo_instrumento = COALESCE(?, tipo_instrumento)
                   WHERE id_usuario = ?`,
                 [
                     nome ? nome.trim() : null,
                     email ? email.trim().toLowerCase() : null,
-                    telefone ? telefone.trim() : null,
-                    cpfLimpo,
-                    novoTipo,
+                    telefone !== undefined, telefone ? telefone.trim() : null,
+                    cpf !== undefined, cpfLimpo,
+                    novoTipo, novoTipo,
                     especialidadeFinal || cursosFinal || null,
                     idUsuario,
                 ]
@@ -372,9 +389,19 @@ async function editarUsuario(req, res) {
                 );
                 const dataNasc = (data_nascimento && data_nascimento.trim()) ? data_nascimento.trim() : null;
 
+                const [vinculos] = await conexao.query("SELECT 1 FROM aluno_responsavel WHERE aluno_idaluno = ? LIMIT 1", [alunoExistente[0]?.idaluno ?? 0]);
+                const erro = validarMatricula(dataNasc, responsaveis, vinculos.length > 0);
+                if (erro) {
+                    await conexao.rollback();
+                    return res.status(400).json({ sucesso: false, mensagem: erro });
+                }
                 if (alunoExistente.length > 0) {
                     const paramsUpdate = [];
                     const setClausulas = [];
+                    if (contrato !== undefined) {
+                        setClausulas.push("contrato_url = ?");
+                        paramsUpdate.push(contrato);
+                    }
                     if (dataNasc) {
                         setClausulas.push("data_nascimento = ?");
                         paramsUpdate.push(dataNasc);
@@ -398,39 +425,23 @@ async function editarUsuario(req, res) {
                             paramsUpdate
                         );
 
-                        // Recalcular mensalidades pendentes / em análise se alterou curso ou desconto
-                        if (cursosFinal || (isOwner && desconto_porcentagem !== undefined && desconto_porcentagem !== null && desconto_porcentagem !== "")) {
-                            const idAluno = alunoExistente[0].idaluno;
-                            const [dadosRec] = await conexao.query("SELECT curso, desconto_porcentagem FROM aluno WHERE idaluno = ?", [idAluno]);
-                            if (dadosRec.length > 0) {
-                                const [cursosDb] = await conexao.query("SELECT nome, valor_mensalidade FROM curso_mensalidade WHERE ativo = 1");
-                                const precosMap = {};
-                                cursosDb.forEach(c => precosMap[c.nome.trim().toLowerCase()] = parseFloat(c.valor_mensalidade) || 180.00);
-                                const listaNomes = String(dadosRec[0].curso || "Piano").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-                                let somaBase = 0;
-                                listaNomes.forEach(n => somaBase += (precosMap[n] !== undefined ? precosMap[n] : 180.00));
-                                if (somaBase === 0) somaBase = 180.00;
-                                const dPct = parseFloat(dadosRec[0].desconto_porcentagem) || 0;
-                                const valorFinal = Math.max(0, somaBase * (1 - dPct / 100));
-                                await conexao.query(
-                                    `UPDATE financeiro_recebimento SET valor = ? WHERE aluno_idaluno = ? AND status_parcela IN ('pendente', 'em_analise')`,
-                                    [valorFinal, idAluno]
-                                );
-                            }
-                        }
+                        if (cursosFinal || desconto_porcentagem !== undefined) await recalcularPorAluno(conexao, alunoExistente[0].idaluno);
                     }
+                    await vincularResponsaveis(conexao, alunoExistente[0].idaluno, responsaveis);
                 } else {
-                    await conexao.query(
-                        `INSERT INTO aluno (CPF, data_nascimento, usuario_login_id, curso, desconto_porcentagem)
-                         VALUES (?, COALESCE(?, '2000-01-01'), ?, COALESCE(?, 'Piano'), ?)`,
+                    const [alunoCriado] = await conexao.query(
+                        `INSERT INTO aluno (CPF, data_nascimento, usuario_login_id, curso, desconto_porcentagem, contrato_url)
+                         VALUES (?, ?, ?, COALESCE(?, 'Piano'), ?, ?)`,
                         [
-                            cpfLimpo || `SEM_CPF_${idUsuario}`,
+                            cpfLimpo,
                             dataNasc,
                             idUsuario,
                             cursosFinal || "Piano",
-                            isOwner && desconto_porcentagem ? parseFloat(desconto_porcentagem) : 0,
+                            isOwner && desconto_porcentagem ? Number(desconto_porcentagem) : 0,
+                            contrato ?? null,
                         ]
                     );
+                    await vincularResponsaveis(conexao, alunoCriado.insertId, responsaveis);
                 }
             }
 
@@ -442,7 +453,7 @@ async function editarUsuario(req, res) {
                 if (profExistente.length === 0) {
                     await conexao.query(
                         "INSERT INTO professor (CPF, usuario_login_id) VALUES (?, ?)",
-                        [cpfLimpo || `SEM_CPF_${idUsuario}`, idUsuario]
+                        [cpfLimpo, idUsuario]
                     );
                 } else if (cpfLimpo) {
                     await conexao.query(
@@ -496,54 +507,8 @@ async function deletarConta(req, res) {
             });
         }
 
-        const conexao = await pool.getConnection();
-        try {
-            await conexao.beginTransaction();
-
-            // Desvincula e remove registros vinculados de aluno
-            await conexao.query(
-                "DELETE FROM aluno_responsavel WHERE aluno_idaluno IN (SELECT idaluno FROM aluno WHERE usuario_login_id = ?)",
-                [id]
-            );
-            await conexao.query(
-                "DELETE FROM financeiro_recebimento WHERE aluno_idaluno IN (SELECT idaluno FROM aluno WHERE usuario_login_id = ?)",
-                [id]
-            );
-            await conexao.query(
-                "DELETE FROM aula WHERE aluno_idaluno IN (SELECT idaluno FROM aluno WHERE usuario_login_id = ?)",
-                [id]
-            );
-            await conexao.query(
-                "DELETE FROM aluno WHERE usuario_login_id = ?",
-                [id]
-            );
-
-            // Desvincula e remove registros vinculados de professor
-            await conexao.query(
-                "DELETE FROM financeiro_pagamento WHERE professor_idprofessor IN (SELECT idprofessor FROM professor WHERE usuario_login_id = ?)",
-                [id]
-            );
-            await conexao.query(
-                "DELETE FROM aula WHERE professor_idprofessor IN (SELECT idprofessor FROM professor WHERE usuario_login_id = ?)",
-                [id]
-            );
-            await conexao.query(
-                "DELETE FROM professor WHERE usuario_login_id = ?",
-                [id]
-            );
-
-            // Por fim remove a conta em usuario_login
-            await conexao.query("DELETE FROM usuario_login WHERE id_usuario = ?", [id]);
-
-            await conexao.commit();
-
-            return res.status(200).json({ sucesso: true, mensagem: "Usuário e todos os seus registros foram excluídos com sucesso!" });
-        } catch (e) {
-            await conexao.rollback();
-            throw e;
-        } finally {
-            conexao.release();
-        }
+        await pool.query("UPDATE usuario_login SET ativo = 0, versao_sessao = versao_sessao + 1 WHERE id_usuario = ? AND ativo = 1", [id]);
+        return res.json({ sucesso: true, mensagem: "Conta desativada. O histórico foi preservado." });
     } catch (error) {
         console.error("Erro ao excluir conta:", error);
         return res.status(500).json({ sucesso: false, mensagem: "Erro ao excluir conta." });
@@ -585,7 +550,25 @@ async function atualizarPerfil(req, res) {
     }
 }
 
+async function reenviarAcesso(req, res) {
+    const usuario = req.user;
+    const [alvos] = await pool.query("SELECT email, tipo_usuario, ativo FROM usuario_login WHERE id_usuario = ?", [req.params.id]);
+    const alvo = alvos[0];
+    if (!alvo?.ativo) return res.status(404).json({ sucesso: false, mensagem: "Conta ativa não encontrada." });
+    if (["owner", "admin"].includes(alvo.tipo_usuario) && !ehOwner(usuario)) {
+        return res.status(403).json({ sucesso: false, mensagem: "Apenas o proprietário pode reenviar o acesso dessa conta." });
+    }
+    try {
+        await require("../services/authService").solicitarRecuperacaoSenha(alvo.email);
+        return res.json({ sucesso: true, mensagem: "Link de acesso enviado por e-mail." });
+    } catch (erro) {
+        console.error("Falha no reenvio de acesso:", erro.code || "SMTP");
+        return res.status(502).json({ sucesso: false, mensagem: "Não foi possível enviar. Confira a configuração de e-mail." });
+    }
+}
+
 module.exports = {
+    reenviarAcesso,
     criarConta,
     listarContas,
     alterarCargo,

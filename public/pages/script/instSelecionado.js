@@ -1,7 +1,6 @@
 // Instrumento Selecionado - Instituto Bravo Tatuí
 
 (function () {
-    const API_BASE = (window.location.port === "3000" || (!window.location.port && window.location.protocol === "http:")) ? "" : "http://localhost:3000";
 
     const params = new URLSearchParams(window.location.search);
     const idParam = params.get("id");
@@ -55,7 +54,7 @@
 
     function resolverImagemInstrumento(id, nome, imagemCadastrada) {
         if (imagemCadastrada && imagemCadastrada.startsWith("/uploads/")) {
-            return `${API_BASE}${imagemCadastrada}`;
+            return `${imagemCadastrada}`;
         }
         if (imagemCadastrada && (imagemCadastrada.startsWith("../images/") || imagemCadastrada.startsWith("http://") || imagemCadastrada.startsWith("https://")) && !imagemCadastrada.includes("instSelecionado.png")) {
             return imagemCadastrada;
@@ -159,40 +158,20 @@
     let isAdmin = false;
 
     // Autenticação e permissões
-    function decodificarToken(token) {
-        if (!token) return null;
-        try {
-            const partes = token.split(".");
-            if (partes.length !== 3) return null;
-            const payloadBase64 = partes[1].replace(/-/g, "+").replace(/_/g, "/");
-            const jsonStr = decodeURIComponent(
-                atob(payloadBase64)
-                    .split("")
-                    .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-                    .join("")
-            );
-            return JSON.parse(jsonStr);
-        } catch (e) {
-            return null;
-        }
-    }
 
     function checarPermissoesAdmin() {
-        const token = localStorage.getItem("authToken");
         let u = null;
         try {
             const uStr = localStorage.getItem("usuario");
             if (uStr) u = JSON.parse(uStr);
         } catch (e) {}
 
-        const payload = decodificarToken(token);
-        const tipo = (payload?.tipo_usuario || payload?.tipo || u?.tipo_usuario || u?.tipo || "").toLowerCase();
+        const tipo = (u?.tipo_usuario || u?.tipo || "").toLowerCase();
 
         usuarioLogado = {
-            id: payload?.id_usuario || u?.id_usuario || u?.id,
-            nome: payload?.nome || u?.nome || "Usuário",
+            id: u?.id_usuario || u?.id,
+            nome: u?.nome || "Usuário",
             tipo: tipo,
-            token: token
         };
 
         isAdmin = (tipo === "admin" || tipo === "owner");
@@ -200,9 +179,9 @@
         if (isAdmin) {
             if (elAdminControls) elAdminControls.style.display = "flex";
             if (elAdminTopBar) elAdminTopBar.style.display = "inline-flex";
-            if (elLinkPainelAdmin && token) {
+            if (elLinkPainelAdmin) {
                 elLinkPainelAdmin.style.display = "inline-flex";
-                elLinkPainelAdmin.href = `${API_BASE}/paginas/instrumentos?token=${encodeURIComponent(token)}`;
+                elLinkPainelAdmin.href = `/paginas/instrumentos`;
             }
         } else {
             if (elAdminControls) elAdminControls.style.display = "none";
@@ -228,29 +207,8 @@
         descricaoOriginal = instrumentoAtual.descricao;
         renderizarInstrumentoNaTela();
 
-        // Tenta enriquecer via cache da sessão se disponível
         try {
-            const cachedList = sessionStorage.getItem("bravo_instrumentos_aulas_cache");
-            if (cachedList) {
-                const parsed = JSON.parse(cachedList);
-                const achei = parsed.find(i => String(i.id_instrumento) === String(idFinal));
-                if (achei) {
-                    instrumentoAtual = {
-                        id_instrumento: achei.id_instrumento,
-                        nome: achei.nome || padrao.nome,
-                        categoria: achei.categoria || padrao.categoria,
-                        icone: achei.icone || "",
-                        descricao: (achei.descricao && achei.descricao.trim()) ? achei.descricao : padrao.descricao,
-                        imagem_url: resolverImagemInstrumento(achei.id_instrumento, achei.nome, achei.imagem_url)
-                    };
-                    descricaoOriginal = instrumentoAtual.descricao;
-                    renderizarInstrumentoNaTela();
-                }
-            }
-        } catch (e) {}
-
-        try {
-            const resp = await fetch(`${API_BASE}/api/instrumentos/item/${idFinal}`);
+            const resp = await fetch(`/api/instrumentos/item/${idFinal}`);
             const dados = await resp.json();
 
             if (dados.sucesso && dados.dados) {
@@ -317,7 +275,7 @@
         }
 
         if (elProfTexto) {
-            elProfTexto.textContent = `O corpo docente de ${nomeInst} do Instituto Musical Bravo Tatuí é constituído por mestres, concertistas e educadores de renome com sólida formação superior pelas mais prestigiadas academias musicais do país, como o Conservatório Dramático e Musical Dr. Carlos de Campos de Tatuí, a UNICAMP e a USP. Nossos professores trabalham um currículo pedagógico individualizado e dinâmico, focado no desenvolvimento artístico, técnico e expressivo de cada estudante. O aprendizado integra postura anatômica saudável, afinação e sonoridade refinada, leitura à primeira vista, percepção rítmica e harmônica, além de vivência em prática de câmara e orquestral em salas acusticamente isoladas com instrumentos de alta performance.`;
+            elProfTexto.textContent = "Veja os professores que lecionam " + nomeInst + " e consulte a escola sobre horários.";
         }
 
         if (elBtnAcaoProfessores) {
@@ -327,7 +285,7 @@
 
         // Consulta professores cadastrados no sistema que lecionam o instrumento
         try {
-            const resp = await fetch(`${API_BASE}/api/professores`);
+            const resp = await fetch(`/api/professores`);
             const dados = await resp.json();
 
             if (dados.sucesso && Array.isArray(dados.professores) && dados.professores.length > 0) {
@@ -341,15 +299,42 @@
 
                 if (elProfDestaques) {
                     if (professoresDoInst.length > 0) {
-                        elProfDestaques.innerHTML = professoresDoInst.map((prof) => `
-                            <div class="chip-professor-item" title="Professor(a) de ${prof.tipo_instrumento || nomeInst}">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5D696" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="12" cy="7" r="4"></circle>
-                                </svg>
-                                <span>Prof. <strong>${prof.nome}</strong> (${prof.tipo_instrumento || nomeInst})</span>
-                            </div>
-                        `).join("");
+                        elProfDestaques.replaceChildren(...professoresDoInst.map(prof => {
+                            const card = document.createElement("article");
+                            card.className = "chip-professor-item";
+                            const detalhes = document.createElement("div");
+                            const titulo = document.createElement("strong");
+                            titulo.textContent = prof.nome;
+                            detalhes.append(titulo);
+                            if (prof.tipo_instrumento) {
+                                const especialidade = document.createElement("p");
+                                especialidade.textContent = prof.tipo_instrumento;
+                                detalhes.append(especialidade);
+                            }
+                            if (prof.descricao?.trim()) {
+                                const release = document.createElement("p");
+                                release.textContent = prof.descricao;
+                                detalhes.append(release);
+                            }
+                            if (prof.autorizacao_imagem && prof.foto_url) {
+                                try {
+                                    const url = new URL(prof.foto_url, location.href);
+                                    if (url.origin === location.origin || url.protocol === "https:") {
+                                        const foto = document.createElement("img");
+                                        foto.src = url.href;
+                                        foto.alt = "Foto de " + prof.nome;
+                                        foto.width = 48;
+                                        foto.height = 48;
+                                        foto.loading = "lazy";
+                                        card.append(foto);
+                                    }
+                                } catch {
+                                    // O release permanece disponível quando o endereço da foto é inválido.
+                                }
+                            }
+                            card.append(detalhes);
+                            return card;
+                        }));
                         elProfDestaques.style.display = "flex";
                     } else {
                         elProfDestaques.style.display = "none";
@@ -422,8 +407,7 @@
             return;
         }
 
-        const token = localStorage.getItem("authToken");
-        if (!token) {
+        if (!isAdmin) {
             exibirFeedbackModal("Sessão expirada. Faça login novamente.", "erro");
             return;
         }
@@ -433,7 +417,7 @@
         if (elTextoBtnSalvar) elTextoBtnSalvar.textContent = "Salvando...";
 
         try {
-            const resp = await fetch(`${API_BASE}/api/instrumentos/${instrumentoAtual.id_instrumento}`, {
+            const resp = await fetch(`/api/instrumentos/${instrumentoAtual.id_instrumento}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -492,14 +476,11 @@
         }, tempoMs);
     }
 
-    // Eventos
     function registrarEventos() {
-        // Abertura do Modal de Edição (Admin)
         if (elBtnEditarDescricao) {
             elBtnEditarDescricao.addEventListener("click", abrirModalEdicao);
         }
 
-        // Fechamento do Modal
         if (elBtnFecharModal) {
             elBtnFecharModal.addEventListener("click", fecharModalEdicao);
         }
@@ -533,13 +514,11 @@
             elBtnRestaurar.addEventListener("click", restaurarDescricaoOriginal);
         }
 
-        // Submissão do formulário de edição
         if (elFormEdicao) {
             elFormEdicao.addEventListener("submit", salvarEdicaoDescricao);
         }
     }
 
-    // Inicialização da página
     function inicializar() {
         checarPermissoesAdmin();
         registrarEventos();

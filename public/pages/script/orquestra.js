@@ -1,4 +1,3 @@
-// Orquestra Bravo Tatuí - Interatividade, Carregamento Dinâmico & CRUD Administrativo
 
 (function () {
     function escaparHtml(valor) {
@@ -9,26 +8,20 @@
 
 
 
-    // Elementos do Modal de Vídeo
     const videoModal = document.getElementById("videoModal");
     const videoIframe = document.getElementById("videoIframe");
     const modalTitulo = document.getElementById("modalTitulo");
 
-    // Elementos da Barra Administrativa e Modal CRUD
     const barraAdmin = document.getElementById("barraAdminOrquestra");
     const linkPainelOrquestra = document.getElementById("linkPainelOrquestra");
     const modalAdmin = document.getElementById("modalAdminOrquestra");
     const toastStatusAdmin = document.getElementById("toastStatusAdmin");
 
-    // Estado local em memória
     let dadosOrquestraCache = {
         conteudo: null,
         videos: []
     };
 
-    // =========================================================
-    // 1. Verificação de Acesso Administrativo (Admin e Owner)
-    // =========================================================
 
     function obterUsuarioAtual() {
 
@@ -64,9 +57,6 @@
         }
     }
 
-    // =========================================================
-    // 2. Carregamento de Dados da API Pública
-    // =========================================================
     async function carregarDadosOrquestra() {
         try {
             const resp = await fetch(`/api/orquestra`);
@@ -85,7 +75,6 @@
     function renderizarConteudoNaPagina(c) {
         if (!c) return;
 
-        // Título e Subtítulo
         const displayTitulo = document.getElementById("displayTitulo");
         if (displayTitulo && c.titulo) {
             const partes = c.titulo.split(" ");
@@ -107,21 +96,18 @@
         const displaySubtitulo = document.getElementById("displaySubtitulo");
         if (displaySubtitulo && c.subtitulo) displaySubtitulo.textContent = c.subtitulo;
 
-        // Foto Hero e Legenda
         const heroImg = document.getElementById("heroOrquestraImg");
         if (heroImg && c.imagem_hero) heroImg.src = c.imagem_hero;
 
         const displayLegenda = document.getElementById("displayLegendaHero");
         if (displayLegenda && c.legenda_hero) displayLegenda.textContent = c.legenda_hero;
 
-        // História
         const p1 = document.getElementById("displayHistoriaP1");
         if (p1 && c.historia_p1) p1.textContent = c.historia_p1;
 
         const p2 = document.getElementById("displayHistoriaP2");
         if (p2 && c.historia_p2) p2.textContent = c.historia_p2;
 
-        // Informações Gerais
         const ensaios = document.getElementById("displayEnsaios");
         if (ensaios && c.ensaios) ensaios.textContent = c.ensaios;
 
@@ -134,7 +120,6 @@
         const instrumentos = document.getElementById("displayInstrumentos");
         if (instrumentos && c.instrumentos) instrumentos.textContent = c.instrumentos;
 
-        // Maestro
         const maestroNome = document.getElementById("displayMaestroNome");
         if (maestroNome && c.maestro_nome) maestroNome.textContent = c.maestro_nome;
 
@@ -150,7 +135,6 @@
         const maestroBio = document.getElementById("displayMaestroBio");
         if (maestroBio && c.maestro_bio) maestroBio.textContent = c.maestro_bio;
 
-        // YouTube
         const linkYt = document.getElementById("linkYoutubeOficial");
         if (linkYt && c.youtube_url) linkYt.href = c.youtube_url;
     }
@@ -194,9 +178,6 @@
         }));
     }
 
-    // =========================================================
-    // 3. Modal de Reprodução de Vídeo (Player Lightbox)
-    // =========================================================
     window.abrirVideoModal = function (titulo, url) {
         if (!videoModal || !videoIframe) return;
 
@@ -232,15 +213,11 @@
         document.body.style.overflow = "";
     };
 
-    // =========================================================
-    // 4. Modal de Edição Administrativa (CRUD In-Page)
-    // =========================================================
     window.abrirModalEdicaoOrquestra = function () {
         if (!modalAdmin) return;
 
         const c = dadosOrquestraCache.conteudo || {};
 
-        // Preenche campos de Textos
         const setVal = (id, val, padrao = "") => {
             const el = document.getElementById(id);
             if (el) el.value = val !== undefined && val !== null ? val : padrao;
@@ -253,7 +230,6 @@
         setVal("adminInputHistoriaP1", c.historia_p1, "");
         setVal("adminInputHistoriaP2", c.historia_p2, "");
 
-        // Preenche Informações & Maestro
         setVal("adminInputEnsaios", c.ensaios, "Sábados, das 14h às 17h");
         setVal("adminInputParticipacao", c.participacao, "Alunos e músicos da comunidade");
         setVal("adminInputInscricoes", c.inscricoes, "Abertas no início de cada semestre");
@@ -266,7 +242,6 @@
 
         setVal("adminInputYoutube", c.youtube_url, "https://www.youtube.com/@bravo_tatui");
 
-        // Renderiza lista de vídeos no modal
         renderizarListaVideosModal();
 
         modalAdmin.style.display = "flex";
@@ -290,7 +265,6 @@
         const ativa = document.getElementById(`aba-${abaId}`);
         if (ativa) ativa.classList.add("ativa");
 
-        // Ajusta classe dos botões
         const botoes = document.querySelectorAll(".modal-admin-tabs .tab-btn");
         botoes.forEach(b => {
             const clickAttr = b.getAttribute("onclick") || "";
@@ -333,9 +307,6 @@
         if (box) box.style.display = "none";
     };
 
-    // =========================================================
-    // 5. Salvar Conteúdo via API REST (PUT /api/orquestra)
-    // =========================================================
     window.salvarConteudoViaApi = async function (e) {
         if (e) e.preventDefault();
 
@@ -387,7 +358,6 @@
                     toastStatusAdmin.textContent = "✓ Salvo com sucesso!";
                 }
 
-                // Atualiza cache e tela imediatamente
                 dadosOrquestraCache.conteudo = { ...dadosOrquestraCache.conteudo, ...payload };
                 renderizarConteudoNaPagina(dadosOrquestraCache.conteudo);
 
@@ -414,7 +384,6 @@
         }
     };
 
-    // Adicionar Vídeo via API REST (POST /api/orquestra/videos)
     window.adicionarVideoViaApi = async function () {
         const u = obterUsuarioAtual();
         if (!u || !u.isAdmin) return;
@@ -447,14 +416,12 @@
 
             const json = await resp.json();
             if (json.sucesso) {
-                // Limpa campos
                 document.getElementById("novoVideoTitulo").value = "";
                 document.getElementById("novoVideoUrl").value = "";
                 document.getElementById("novoVideoThumb").value = "";
                 document.getElementById("novoVideoTemporada").value = "";
                 esconderFormNovoVideo();
 
-                // Recarrega dados completos
                 await carregarDadosOrquestra();
                 renderizarListaVideosModal();
             } else {
@@ -466,7 +433,6 @@
         }
     };
 
-    // Excluir Vídeo via API REST (DELETE /api/orquestra/videos/:id)
     window.excluirVideoViaApi = async function (id_video) {
         if (!confirm("Deseja realmente remover este vídeo?")) return;
 
@@ -493,7 +459,6 @@
         }
     };
 
-    // Fechar modais ao pressionar ESC
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
             if (videoModal && videoModal.classList.contains("modal-aberto")) {
@@ -505,7 +470,6 @@
         }
     });
 
-    // Inicialização ao carregar o DOM
     function inicializar() {
         checarPermissoesAdmin();
         carregarDadosOrquestra();

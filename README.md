@@ -4,6 +4,8 @@ Portal público e sistema de gestão da escola de música. Inclui agenda, matrí
 
 ## Executar no computador
 
+No primeiro uso, com o Node.js 22 instalado, inicie o MySQL no XAMPP e execute `npm.cmd run local` na pasta que contém este README (no Linux ou macOS, use `npm run local`). O comando cria a configuração local se necessário, instala o backend e inicia o site em [localhost:3000](http://localhost:3000). Se seu banco usa outra porta, usuário ou senha, ajuste a configuração local. Nas próximas vezes, com as dependências instaladas, use `npm.cmd start` no Windows ou `npm start` nos demais sistemas.
+
 1. Instale Node.js 22 e inicie o servidor MariaDB ou MySQL. O MySQL Workbench é um cliente de administração.
 2. Copie `Banco-TCC/backend/.env.example` para `.env.local` na raiz e ajuste `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASS`. Use `DB_CREATE=true` se o usuário tiver permissão para criar o banco. Para um banco já provisionado, use `DB_CREATE=false`.
 3. Execute `npm run install:backend` e `npm start`. O servidor inicia após preparar as tabelas. Acesse [o portal](http://localhost:3000/site/index.html).
@@ -12,6 +14,8 @@ Portal público e sistema de gestão da escola de música. Inclui agenda, matrí
 ## Demonstração e testes
 
 Para a banca, configure um banco separado com nome terminado em `_demo`. Defina uma senha de demonstração de pelo menos 12 caracteres em `BRAVO_DEMO_PASSWORD` e execute `npm run seed`. O comando mostra os e-mails das contas fictícias. O servidor usa o mesmo `DB_NAME` para exibir essa base.
+
+Use `npm run seed:apresentacao` para preencher a base com alunos, professores, aulas de exemplo e mensalidades do mês atual e dos anteriores. O calendário recebe exemplos na semana atual e na seguinte. Entre com `owner@demo.invalid` para a gestão ou com `bianca@apresentacao.demo.invalid` para ver a área da aluna. Use a senha de demonstração nos dois acessos.
 
 Execute `npm test` para os testes locais de código. Para a suíte de integração, aponte as configurações `TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_USER` e `TEST_DB_PASS` para um MariaDB/MySQL local onde o usuário de teste possa criar uma base. Execute `npm run test:integration`. Cada execução cria uma base isolada com nome aleatório.
 

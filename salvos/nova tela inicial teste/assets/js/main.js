@@ -1,4 +1,3 @@
-// Menu Mobile Drawer Toggle
 document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.getElementById('mobile-toggle');
   const drawer = document.getElementById('mobile-drawer');
@@ -21,7 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Header scroll shadow / blur effect
   const header = document.getElementById('header');
   if (header) {
     window.addEventListener('scroll', () => {

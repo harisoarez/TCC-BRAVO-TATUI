@@ -2,7 +2,6 @@ const instrumentoModel = require("../models/instrumentoModel");
 const { ehAdmin, ehOwner } = require("../utils/admin");
 
 const paginaInstrumentoController = {
-    // Renderiza a página administrativa de gestão de instrumentos
     async paginaInstrumentos(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario);
@@ -13,7 +12,6 @@ const paginaInstrumentoController = {
             const isAdmin = ehAdmin(usuario);
             const isOwner = ehOwner(usuario);
 
-            // Alunos são redirecionados para a visualização pública
             if (!isAdmin) {
                 return res.redirect("/site/instrumentos.html");
             }
@@ -41,7 +39,6 @@ const paginaInstrumentoController = {
         }
     },
 
-    // Criar instrumento via formulário SSR do painel
     async criarInstrumento(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;
@@ -88,7 +85,6 @@ const paginaInstrumentoController = {
         }
     },
 
-    // Atualizar instrumento via formulário SSR do painel
     async atualizarInstrumento(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;
@@ -136,7 +132,6 @@ const paginaInstrumentoController = {
         }
     },
 
-    // Alternar status (ativo, aulas, eventos) via SSR
     async alternarStatus(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;
@@ -154,7 +149,6 @@ const paginaInstrumentoController = {
         }
     },
 
-    // Excluir instrumento via formulário SSR do painel
     async excluirInstrumento(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;

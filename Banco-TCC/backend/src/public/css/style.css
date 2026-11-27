@@ -24,7 +24,6 @@ body {
     min-height: 100vh;
 }
 
-/* ---------- Conteúdo ---------- */
 .conteudo {
     flex: 1;
     padding: 2.5rem 2rem;
@@ -48,7 +47,6 @@ body {
     letter-spacing: 1px;
 }
 
-/* ---------- Tabela padrão ---------- */
 .tabela-padrao {
     width: 100%;
     border-collapse: collapse;
@@ -80,7 +78,6 @@ body {
     background-color: rgba(30, 41, 59, 0.5);
 }
 
-/* ---------- Botões ---------- */
 .botao {
     display: inline-block;
     padding: 0.55rem 1.1rem;
@@ -119,7 +116,6 @@ body {
     gap: 0.6rem;
 }
 
-/* ---------- Formulários ---------- */
 .formulario {
     background-color: var(--cor-card);
     padding: 2.2rem;

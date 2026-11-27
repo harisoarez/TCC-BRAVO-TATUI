@@ -138,7 +138,6 @@ async function listar(req, res) {
         const usuarioLogado = obterUsuarioRequisicao(req);
         const isAdmin = ehAdmin(usuarioLogado);
 
-        // Se for admin ou owner, retorna os dados completos para gestão interna
         if (isAdmin) {
             return res.status(200).json({
                 sucesso: true,
@@ -146,7 +145,6 @@ async function listar(req, res) {
             });
         }
 
-        // Se for acesso público ou de aluno, sanitiza para proteger dados pessoais (LGPD)
         const professoresPublicos = professores.map((p) => ({
             idprofessor: p.idprofessor,
             nome: p.nome,
@@ -191,7 +189,6 @@ async function buscarPorId(req, res) {
             });
         }
 
-        // Dados públicos seguros
         return res.status(200).json({
             sucesso: true,
             professor: {

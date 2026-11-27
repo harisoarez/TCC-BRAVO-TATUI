@@ -1,8 +1,4 @@
-/* ==========================================================================
-   BRAVO TATUÍ — VERSÃO TCC ADAPTADA AO DESIGN EDITORIAL
-   ========================================================================== */
 
-/* --- Botão Alternador no Header --- */
 .nav-btn-switcher {
   display: inline-flex;
   align-items: center;
@@ -30,18 +26,12 @@
   padding-bottom: 0.5rem;
 }
 
-/* ==========================================================================
-   HERO — AJUSTE DE IMAGEM DE FUNDO PARA O TCC
-   ========================================================================== */
 
 .hero-section .hero-img {
   object-position: center 55%;
   filter: brightness(0.68) contrast(1.1) saturate(1.1);
 }
 
-/* ==========================================================================
-   OS 3 CARDS DE SERVIÇOS DO TCC
-   ========================================================================== */
 
 .tcc-services-section {
   position: relative;
@@ -125,7 +115,6 @@
   pointer-events: none;
 }
 
-/* Tratamento de imagem específico no Card 01 (Eventos & Casamentos) */
 .tcc-card-media--eventos img {
   filter: brightness(0.62) contrast(1.08) saturate(0.9) sepia(0.12);
 }
@@ -140,7 +129,6 @@
     radial-gradient(ellipse at 40% 15%, rgba(35, 25, 15, 0.5) 0%, transparent 65%);
 }
 
-/* Refinamento das etiquetas (Badges) superiores com vidro fosco */
 .tcc-card-tag {
   position: absolute;
   top: 1.15rem;
@@ -172,7 +160,6 @@
   flex: 1;
 }
 
-/* Numeração (01, 02, 03) em estilo editorial */
 .tcc-card-number {
   font-family: var(--font-serif);
   font-size: 2rem;
@@ -191,7 +178,6 @@
   transform: translateY(-2px);
 }
 
-/* Alinhamento horizontal dos blocos de texto: altura mínima para título + subtítulo */
 .tcc-card-header-block {
   min-height: 4.8rem;
   display: flex;
@@ -214,7 +200,6 @@
   color: var(--gold-light);
 }
 
-/* Subtítulo elegante com tom champanhe quente */
 .tcc-card-subtitle {
   font-family: var(--font-serif);
   font-style: italic;
@@ -265,9 +250,6 @@
   transform: translateX(5px);
 }
 
-/* ==========================================================================
-   SEÇÃO SOBRE NÓS DO TCC (Filosofia de Nietzsche & Música)
-   ========================================================================== */
 
 .tcc-sobre-section {
   position: relative;
@@ -277,7 +259,6 @@
   border-top: 1px solid var(--gold-border-subtle);
 }
 
-/* Divisor vertical com símbolo musical entre os Cards e a Filosofia */
 .gold-vertical-divider {
   display: flex;
   flex-direction: column;
@@ -352,7 +333,6 @@
   font-style: italic;
 }
 
-/* Citação de Nietzsche */
 .tcc-sobre-quote {
   position: relative;
   background: linear-gradient(135deg, rgba(245, 214, 150, 0.04) 0%, rgba(0, 0, 0, 0.6) 100%);
@@ -401,7 +381,6 @@
   margin-top: 2.5rem;
 }
 
-/* Moldura de Mídia */
 .tcc-sobre-media-col {
   position: relative;
   display: flex;
@@ -442,7 +421,6 @@
   pointer-events: none;
 }
 
-/* Ícones Sociais do Rodapé */
 .tcc-social-icons-row {
   display: flex;
   align-items: center;
@@ -469,9 +447,6 @@
   transform: translateY(-2px);
 }
 
-/* ==========================================================================
-   PÍLULA FLUTUANTE DE ALTERNÂNCIA DE PÁGINAS
-   ========================================================================== */
 
 .floating-page-switcher {
   position: fixed;
@@ -527,9 +502,6 @@
   color: #000000;
 }
 
-/* ==========================================================================
-   RESPONSIVIDADE DA PÁGINA ADAPTADA DO TCC
-   ========================================================================== */
 
 @media (max-width: 1024px) {
   .tcc-cards-grid {
@@ -565,7 +537,6 @@
   }
 }
 
-/* Botão de transição rápida na Hero */
 .hero-cta-wrapper {
   display: flex;
   align-items: center;

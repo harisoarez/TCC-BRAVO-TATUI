@@ -11,7 +11,6 @@ const autoInicializarBanco = require("./src/config/databaseAutoInit");
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
 
-// Cabeçalhos de segurança HTTP com Helmet
 app.use(
     helmet({
         contentSecurityPolicy: false, // Permite scripts do Chart.js e templates EJS inline
@@ -73,7 +72,6 @@ app.get("/uploads/comprovantes/:arquivo", autenticar(), async (req, res, next) =
 
 const verificarSessao = require("./src/middleware/verificarSessao");
 
-// Rota de acesso restrito institucional estilizada
 app.get(["/teste-restrito", "/site/acesso-restrito"], (req, res) => {
     const { gerarHtmlAcessoRestrito } = require("./src/utils/renderAcessoRestrito");
     const recurso = req.query.recurso;
@@ -91,12 +89,10 @@ app.get(["/teste-restrito", "/site/acesso-restrito"], (req, res) => {
     );
 });
 
-// Proteção da página de calendário (apenas usuários autenticados)
 app.get(["/calendario", "/site/calendario.html", "/calendario.html", "/html/calendario.html", "/public/pages/html/calendario.html"], verificarSessao, (req, res) => {
     res.sendFile(path.join(__dirname, "../../public/pages/html/calendario.html"));
 });
 
-// Servir arquivos estáticos do painel administrativo (CSS, imagens públicas)
 for (const pasta of ["css", "img", "uploads/perfis", "uploads/cardapio", "uploads/instrumentos", "uploads/orquestra"]) {
     app.use("/" + pasta, express.static(path.join(__dirname, "src/public", pasta)));
 }
@@ -115,7 +111,6 @@ for (const pagina of ["index", "login", "cardapio", "instrumentos", "instSelecio
         (req, res) => res.sendFile(path.join(paginasPublicas, "html", pagina + ".html")));
 }
 
-// Atalhos para páginas institucionais
 app.get("/", (req, res) => {
     res.redirect("/site/index.html");
 });
@@ -144,7 +139,6 @@ app.get("/logout", (req, res) => {
     res.redirect("/site/login.html");
 });
 
-// Rotas da API REST
 const loginRoutes = require("./src/routes/loginRoutes");
 app.use("/api", loginRoutes);
 
@@ -178,7 +172,6 @@ app.use("/api/instrumentos", instrumentoRoutes);
 const orquestraRoutes = require("./src/routes/orquestraRoutes");
 app.use("/api/orquestra", orquestraRoutes);
 
-// Rotas das páginas do sistema administrativo (SSR EJS)
 const professorRoutes = require("./src/routes/professorRoutes"); 
 app.use("/paginas/professores", professorRoutes);
 
@@ -212,7 +205,6 @@ app.get("/api", async (req, res) => {
     }
 });
 
-// Middleware para tratamento de 404
 app.use((req, res) => {
     res.status(404).json({
         sucesso: false,
@@ -220,7 +212,6 @@ app.use((req, res) => {
     });
 });
 
-// Middleware global de tratamento de erros
 app.use((erro, req, res, next) => {
     if (res.headersSent) return next(erro);
     console.error("Erro interno:", erro.code || erro.message);

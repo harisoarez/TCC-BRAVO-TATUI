@@ -21,7 +21,6 @@
         </div>
     </header>
 
-    <!-- Feedback de Sucesso ou Erro -->
     <% if (sucesso) { %>
         <div style="background: #dcfce7; border: 1px solid #bbf7d0; color: #15803d; padding: 12px 18px; border-radius: 8px; font-size: 13.5px; font-weight: 600; margin-bottom: 20px;">
             ✓ <%= sucesso %>
@@ -33,7 +32,6 @@
         </div>
     <% } %>
 
-    <!-- Resumo do Cardápio -->
     <section class="kpi-grid">
         <div class="kpi-card destaque-ouro">
             <div class="kpi-header">
@@ -72,7 +70,6 @@
         </div>
     </section>
 
-    <!-- Barra de Filtros e Busca Rápida -->
     <section class="mensalidades-card" style="margin-top: 24px;">
         <div class="secao-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
             <div>
@@ -82,7 +79,6 @@
                 </span>
             </div>
 
-            <!-- Controles de Filtro -->
             <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
                 <input type="text" id="filtroBusca" placeholder="Pesquisar por nome ou descrição..." onkeyup="filtrarTabela()" style="padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 6px; background: #111520; color: #fff; font-size: 13px; width: 260px;">
 
@@ -101,7 +97,6 @@
             </div>
         </div>
 
-        <!-- Tabela de Itens -->
         <div class="tabela-container" style="margin-top: 16px; overflow-x: auto;">
             <table class="tabela-mensalidades" id="tabelaCardapio">
                 <thead>
@@ -196,7 +191,6 @@
     </section>
 </main>
 
-<!-- Modal de cadastro e edição de item -->
 <div id="modalItemCardapio" class="modal-overlay oculto" style="position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 20px;">
     <div class="modal-card" style="background: #111520; border: 1px solid var(--border-color); color: #fff; width: 100%; max-width: 540px; border-radius: 12px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto;">
         <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
@@ -236,7 +230,6 @@
                 </div>
             </div>
 
-            <!-- Campo caso o admin queira criar uma categoria nova -->
             <div class="form-grupo" id="boxCategoriaNova" style="display: none; margin-bottom: 14px;">
                 <label for="campoCategoriaNova" style="display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; color: #F5D696;">Nome da Nova Categoria:</label>
                 <input type="text" id="campoCategoriaNova" name="categoria_nova" placeholder="Ex: Chás Especiais" style="width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #F5D696; background: #0b0d13; color: #fff; font-size: 13.5px; box-sizing: border-box;">
@@ -247,7 +240,6 @@
                 <textarea id="campoItemDescricao" name="descricao" rows="2" placeholder="Descreva os ingredientes ou características do prato/bebida..." style="width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: #0b0d13; color: #fff; font-size: 13.5px; box-sizing: border-box; resize: vertical;"></textarea>
             </div>
 
-            <!-- Imagem: Upload de Arquivo ou URL -->
             <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
                 <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #cbd5e1;">Imagem do Produto</label>
                 
@@ -282,7 +274,6 @@
     </div>
 </div>
 
-<!-- Modal de confirmação de exclusão -->
 <div id="modalExclusao" class="modal-overlay oculto" style="position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 99999; padding: 20px;">
     <div style="background: #111520; border: 1px solid rgba(239, 68, 68, 0.4); color: #fff; width: 100%; max-width: 420px; border-radius: 12px; padding: 24px; text-align: center;">
         <div style="display: flex; justify-content: center; margin-bottom: 14px;">

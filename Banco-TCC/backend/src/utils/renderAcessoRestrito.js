@@ -1,7 +1,3 @@
-/**
- * Módulo para renderizar a página estilizada de "Acesso Restrito / Autenticação Necessária"
- * Mantém total coerência visual com a identidade do Instituto Musical Bravo Tatuí (Dark Luxury & Gold).
- */
 
 function gerarHtmlAcessoRestrito(opcoes = {}) {
     const {
@@ -73,7 +69,6 @@ function gerarHtmlAcessoRestrito(opcoes = {}) {
             overflow-x: hidden;
         }
 
-        /* Linhas sutis decorativas de fundo */
         body::before {
             content: "";
             position: fixed;
@@ -116,7 +111,6 @@ function gerarHtmlAcessoRestrito(opcoes = {}) {
             }
         }
 
-        /* Topo: Logo & Ícone */
         .topo-icones {
             display: flex;
             flex-direction: column;
@@ -182,7 +176,6 @@ function gerarHtmlAcessoRestrito(opcoes = {}) {
             color: #F5D696;
         }
 
-        /* Badges */
         .badge-tag {
             display: inline-block;
             font-size: 10.5px;
@@ -203,7 +196,6 @@ function gerarHtmlAcessoRestrito(opcoes = {}) {
             border-color: rgba(239, 68, 68, 0.3);
         }
 
-        /* Títulos e Textos */
         .titulo-pagina {
             font-family: 'Cinzel', serif;
             font-size: clamp(22px, 3.5vw, 26px);
@@ -233,7 +225,6 @@ function gerarHtmlAcessoRestrito(opcoes = {}) {
             color: #e2e8f0;
         }
 
-        /* Caixa de usuário conectado */
         .usuario-conectado-box {
             display: flex;
             align-items: center;
@@ -276,7 +267,6 @@ function gerarHtmlAcessoRestrito(opcoes = {}) {
             font-weight: 500;
         }
 
-        /* Botões de Ação */
         .botoes-acoes {
             display: flex;
             flex-direction: column;
@@ -335,7 +325,6 @@ function gerarHtmlAcessoRestrito(opcoes = {}) {
             transform: translateY(-1px);
         }
 
-        /* Rodapé do Cartão */
         .rodape-info {
             padding-top: 18px;
             border-top: 1px solid rgba(255, 255, 255, 0.06);

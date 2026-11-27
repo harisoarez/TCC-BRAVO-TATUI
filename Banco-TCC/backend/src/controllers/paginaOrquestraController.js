@@ -2,7 +2,6 @@ const orquestraModel = require("../models/orquestraModel");
 const { ehAdmin, ehOwner } = require("../utils/admin");
 
 const paginaOrquestraController = {
-    // Renderiza a página administrativa de gestão da Orquestra
     async paginaOrquestra(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario);
@@ -38,7 +37,6 @@ const paginaOrquestraController = {
         }
     },
 
-    // Atualizar textos e dados gerais da página
     async salvarConteudo(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario);
@@ -56,7 +54,6 @@ const paginaOrquestraController = {
         }
     },
 
-    // Adicionar novo vídeo
     async criarVideo(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario);
@@ -92,7 +89,6 @@ const paginaOrquestraController = {
         }
     },
 
-    // Atualizar vídeo existente
     async atualizarVideo(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario);
@@ -130,7 +126,6 @@ const paginaOrquestraController = {
         }
     },
 
-    // Excluir vídeo
     async excluirVideo(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario);

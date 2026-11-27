@@ -33,7 +33,7 @@ const fileFilter = (req, file, cb) => {
 
 const uploadPerfil = multer({
     storage: storage,
-    limits: { fileSize: 4 * 1024 * 1024 }, // 4 MB
+    limits: { fileSize: 4 * 1024 * 1024 },
     fileFilter: fileFilter,
 });
 

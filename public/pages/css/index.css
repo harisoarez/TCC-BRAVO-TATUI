@@ -1,6 +1,4 @@
-/* Página Inicial */
 
-/* Fontes */
 @font-face {
   font-family: "Cormorant Garamond";
   src: url('../fonts/Cormorant_Garamond/CormorantGaramond-Light.ttf') format('truetype');
@@ -35,14 +33,12 @@
   font-display: swap;
 }
 
-/* Cores */
 :root {
   --bg-abyssal: #000000;
   --bg-primary: #080808;
   --bg-secondary: #0c0c0c;
   --bg-card: #0f0f11;
 
-  /* Dourado Champanhe Oficial (#F5D696 / rgb(245, 214, 150)) */
   --gold-primary: #f5d696;
   --gold-light: #fff0cc;
   --gold-pale: #fcf4e3;
@@ -55,7 +51,6 @@
   --text-secondary: #cbd5e1;
   --text-muted: #8492a6;
 
-  /* Tipografia */
   --font-display: "julius", "Cinzel", "Julius Sans One", serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -68,7 +63,6 @@
   --transition-crossfade: 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Base */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -115,7 +109,6 @@ button {
   color: inherit;
 }
 
-/* Container */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -126,10 +119,6 @@ button {
   box-sizing: border-box;
 }
 
-/* ==========================================================================
-   [PRIMEIRA DOBRA — HERO]
-   Fundo preto com fotografia artística em meio-tom escuro.
-   ========================================================================== */
 .hero-section {
   position: relative;
   min-height: calc(100vh - 97px);
@@ -283,7 +272,6 @@ button {
   transform: translateY(3px);
 }
 
-/* Serviços */
 .tcc-services-section {
   position: relative;
   background-color: #000000;
@@ -511,7 +499,6 @@ button {
   transform: translateX(5px);
 }
 
-/* Sobre Nós - Nietzsche */
 .tcc-sobre-section {
   position: relative;
   background-color: #050505;
@@ -594,7 +581,6 @@ button {
   font-style: italic;
 }
 
-/* Citação de Nietzsche */
 .tcc-sobre-quote {
   position: relative;
   background: linear-gradient(135deg, rgba(245, 214, 150, 0.04) 0%, rgba(0, 0, 0, 0.6) 100%);
@@ -666,7 +652,6 @@ button {
   transform: translateY(-2px);
 }
 
-/* Moldura de Mídia */
 .tcc-sobre-media-col {
   position: relative;
   display: flex;
@@ -706,7 +691,6 @@ button {
   pointer-events: none;
 }
 
-/* Animações de Transição Vindo de Lado (Scroll Reveal) */
 .sobre-reveal-left {
   opacity: 0;
   transform: translateX(-70px);
@@ -748,7 +732,6 @@ button {
   }
 }
 
-/* Rodapé */
 .site-footer {
   background-color: #000000;
   border-top: 1px solid var(--gold-border-subtle);
@@ -879,7 +862,6 @@ button {
   letter-spacing: 0.05em;
 }
 
-/* Responsivo */
 @media (max-width: 1024px) {
   .tcc-cards-grid {
     grid-template-columns: 1fr;

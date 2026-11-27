@@ -16,7 +16,6 @@
         <a href="https://www.instagram.com/imbtoficial/" target="_blank" rel="noopener noreferrer">@imbtoficial</a>
     </div>
 
-    <!-- Navbar Global -->
     <div id="nav-bar"></div>
 
     <div class="container">
@@ -30,7 +29,6 @@
                 <span>Voltar aos Instrumentos</span>
             </a>
 
-            <!-- Indicador do modo admin na barra superior -->
             <div id="adminTopBarIndicador" class="admin-topbar-badge" style="display: none;">
                 <span class="ponto-status-admin"></span>
                 <span>Modo Administrador Ativo</span>
@@ -38,14 +36,11 @@
         </div>
         
         <div class="parent">
-            <!-- Card Superior Esquerdo: Imagem do Instrumento -->
             <div class="div1">
                 <img id="instrumentoImagem" src="../images/piano.png" alt="Imagem do Instrumento">
             </div>
 
-            <!-- Card Superior Direito: Título, Descrição e Ações do CRUD Admin -->
             <div class="div3">
-                <!-- Barra de Ferramentas do Administrador (visível apenas para admin/owner) -->
                 <div id="adminControlsInstrumento" class="admin-inst-controles" style="display: none;">
                     <div class="admin-botoes-grupo">
                         <button type="button" id="btnEditarDescricao" class="btn-admin-editar-desc" title="Clique para editar a descrição deste instrumento no banco de dados">
@@ -79,8 +74,6 @@
                 </div>
             </div>
 
-            <!-- Card Inferior: Destinado a Informações dos Professores -->
-            <!-- Título na esquerda, texto justificado, botão no canto inferior direito -->
             <div class="div2">
                 <div class="card-prof-topo">
                     <h3 id="professoresTitulo" class="card-prof-titulo">Informações dos Professores</h3>
@@ -89,11 +82,9 @@
                         O corpo docente do Instituto Musical Bravo Tatuí é formado por músicos concertistas e educadores com sólida formação superior e especialização nas mais prestigiadas academias musicais do país, como o Conservatório Dramático e Musical Dr. Carlos de Campos de Tatuí, a UNICAMP e a USP. Nossos professores desenvolvem um plano pedagógico individualizado focado no desenvolvimento artístico, técnico e expressivo de cada aluno, integrando domínio instrumental, postura anatômica saudável, leitura musical à primeira vista, percepção auditiva e vivência prática de câmara em auditórios com acústica de ponta.
                     </p>
 
-                    <!-- Lista dinâmica de professores cadastrados que lecionam o instrumento selecionado -->
                     <div id="professoresDestaques" class="professores-destaques-container" style="display: none;"></div>
                 </div>
 
-                <!-- Botão posicionado no canto inferior direito do card -->
                 <div class="card-prof-btn-wrapper">
                     <a id="btnAcaoProfessores" href="https://wa.me/5515996257683?text=Ol%C3%A1!%20Gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20as%20aulas%20de%20m%C3%BAsica%20no%20IMBT." target="_blank" class="btn-matricular-cta">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -106,7 +97,6 @@
         </div> 
     </div>
 
-    <!-- Modal de Edição da Descrição -->
     <div id="modalEditarDescricao" class="modal-overlay-inst" style="display: none;">
         <div class="modal-card-inst" role="dialog" aria-modal="true" aria-labelledby="modalTituloDesc">
             <div class="modal-header-inst">
@@ -161,7 +151,6 @@
         </div>
     </div>
 
-    <!-- Toast de Notificação Flutuante -->
     <div id="toastNotificacao" class="toast-notificacao"></div>
 
     <script src="/script/responsavel.js" defer></script>

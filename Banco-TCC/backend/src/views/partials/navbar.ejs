@@ -101,7 +101,6 @@
     </div>
 </nav>
 
-<!-- MODAL GLOBAL DE PERFIL DO USUÁRIO (FOTO & DESCRIÇÃO) -->
 <div id="modalPerfilGlobal" class="modal-overlay oculto">
     <div class="modal-card">
         <div class="modal-header">
@@ -150,7 +149,6 @@
 </div>
 
 <% if (!isAluno) { %>
-<!-- MODAL GLOBAL DO PAINEL: ADICIONAR NOVA CONTA -->
 <div id="modalCriarContaPainel" class="modal-overlay oculto">
     <div class="modal-card" style="max-width: 520px; width: 92%;">
         <div class="modal-header">
@@ -193,7 +191,6 @@
                 </select>
             </div>
 
-            <!-- Campos Específicos para Aluno -->
             <div id="painelSecaoAluno">
                 <div class="form-grupo">
                     <label for="painelDataNasc">Data de Nascimento (Aluno)</label>
@@ -226,7 +223,6 @@
                 </div>
             </div>
 
-            <!-- Campos Específicos para Professor -->
             <div id="painelSecaoProfessor" style="display: none;">
                 <div class="form-grupo">
                     <label>Especialidades / Instrumentos Lecionados (Selecione 1 ou mais)</label>
@@ -242,7 +238,6 @@
                 </div>
             </div>
 
-            <!-- Senha Gerada -->
             <div class="form-grupo">
                 <label>Senha Inicial Gerada</label>
                 <div style="display: flex; gap: 8px;">
@@ -265,7 +260,6 @@
     (function() {
         localStorage.removeItem("authToken");
 
-        // Sincroniza usuário ativo da sessão no localStorage
         <% if (locals.usuario) { %>
             const usuarioSessao = <%- JSON.stringify(locals.usuario || {}).replace(/</g, '\\u003c').replace(/>/g, '\\u003e') %>;
             try {
@@ -335,7 +329,6 @@
         }
     });
 
-    // Funções do Modal Criar Conta Painel
     function abrirModalCriarContaPainel() {
         const modal = document.getElementById('modalCriarContaPainel');
         if (!modal) return;

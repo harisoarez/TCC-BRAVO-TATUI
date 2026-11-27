@@ -171,7 +171,7 @@ async function excluir(req, res) {
 }
 
 async function vincularAluno(req, res) {
-    const { id } = req.params; // idResponsavel
+    const { id } = req.params;
     const { aluno_idaluno, parentesco, responsavel_principal } = req.body;
 
     if (!aluno_idaluno || !parentesco) {

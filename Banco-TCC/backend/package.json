@@ -7,6 +7,7 @@
     "start": "node app.js",
     "dev": "nodemon app.js",
     "seed": "node src/utils/seed.js",
+    "seed:apresentacao": "node src/utils/seedApresentacao.js",
     "test": "node --test test/local.test.js test/pix.test.js",
     "criar-owner": "node src/utils/criarOwner.js",
     "test:integration": "node --test test/integration.test.js",

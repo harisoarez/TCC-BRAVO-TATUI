@@ -7,7 +7,6 @@ const uploadCardapio = require("../config/multerCardapio");
 
 router.use(verificarSessao);
 
-// Wrapper para tratamento de erros de upload
 function tratarUpload(req, res, next) {
     uploadCardapio.single("imagem")(req, res, function (err) {
         if (err) {
@@ -20,7 +19,6 @@ function tratarUpload(req, res, next) {
 
 const { ehAdmin } = require("../utils/admin");
 
-// Middleware de autorização para ações administrativas
 function exigirAdmin(req, res, next) {
     const usuario = req.session?.usuario || res.locals?.usuario || req.user;
     if (!usuario || !ehAdmin(usuario)) {
@@ -40,10 +38,8 @@ function exigirAdmin(req, res, next) {
     next();
 }
 
-// Visualização da tabela e gestão do cardápio
 router.get("/", paginaCardapioController.paginaCardapio);
 
-// Ações do formulário (Restritas a Administradores e Owner)
 router.post("/criar", exigirAdmin, tratarUpload, paginaCardapioController.criarItem);
 router.post("/editar/:id", exigirAdmin, tratarUpload, paginaCardapioController.atualizarItem);
 router.post("/status/:id", exigirAdmin, paginaCardapioController.alternarStatus);

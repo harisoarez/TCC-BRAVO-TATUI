@@ -7,7 +7,6 @@ const uploadInstrumento = require("../config/multerInstrumento");
 
 router.use(verificarSessao);
 
-// Wrapper para tratamento de upload no SSR
 function tratarUpload(req, res, next) {
     uploadInstrumento.single("imagem")(req, res, function (err) {
         if (err) {
@@ -20,7 +19,6 @@ function tratarUpload(req, res, next) {
 
 const { ehAdmin } = require("../utils/admin");
 
-// Middleware de autorização para ações administrativas
 function exigirAdmin(req, res, next) {
     const usuario = req.session?.usuario || res.locals?.usuario || req.user;
     if (!usuario || !ehAdmin(usuario)) {
@@ -40,10 +38,8 @@ function exigirAdmin(req, res, next) {
     next();
 }
 
-// Visualização da tabela e gestão de instrumentos
 router.get("/", paginaInstrumentoController.paginaInstrumentos);
 
-// Ações do formulário (Restritas a Administradores e Owner)
 router.post("/criar", exigirAdmin, tratarUpload, paginaInstrumentoController.criarInstrumento);
 router.post("/editar/:id", exigirAdmin, tratarUpload, paginaInstrumentoController.atualizarInstrumento);
 router.post("/status/:id", exigirAdmin, paginaInstrumentoController.alternarStatus);

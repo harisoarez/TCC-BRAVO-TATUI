@@ -1,10 +1,8 @@
 const pool = require("../config/database");
 
 const orquestraModel = {
-    // Garante que as tabelas orquestra_conteudo e orquestra_video existam e tenham dados padrão
     async garantirTabela() {
         try {
-            // 1. Tabela de Conteúdo Geral da Página
             await pool.query(`
                 CREATE TABLE IF NOT EXISTS orquestra_conteudo (
                     id_conteudo INT PRIMARY KEY AUTO_INCREMENT,
@@ -28,7 +26,6 @@ const orquestraModel = {
                 )
             `);
 
-            // 2. Tabela de Vídeos e Apresentações
             await pool.query(`
                 CREATE TABLE IF NOT EXISTS orquestra_video (
                     id_video INT PRIMARY KEY AUTO_INCREMENT,
@@ -43,7 +40,6 @@ const orquestraModel = {
                 )
             `);
 
-            // Verifica se orquestra_conteudo possui registro
             const [conteudos] = await pool.query("SELECT COUNT(*) AS total FROM orquestra_conteudo");
             if (conteudos[0].total === 0) {
                 console.log("Inserindo conteúdo inicial da Orquestra Bravo Tatuí...");
@@ -75,7 +71,6 @@ const orquestraModel = {
                 `);
             }
 
-            // Verifica se orquestra_video possui registros
             const [videos] = await pool.query("SELECT COUNT(*) AS total FROM orquestra_video");
             if (videos[0].total === 0) {
                 console.log("Inserindo vídeos padrão da Orquestra Bravo Tatuí...");
@@ -118,7 +113,6 @@ const orquestraModel = {
         }
     },
 
-    // Retorna o conteúdo geral da página
     async obterConteudo() {
         try {
             const [linhas] = await pool.query("SELECT * FROM orquestra_conteudo ORDER BY id_conteudo ASC LIMIT 1");
@@ -129,7 +123,6 @@ const orquestraModel = {
         }
     },
 
-    // Atualiza o conteúdo geral da página
     async atualizarConteudo(dados) {
         try {
             const campos = [];
@@ -161,7 +154,6 @@ const orquestraModel = {
         }
     },
 
-    // Listar todos os vídeos
     async listarVideos(apenasAtivos = false) {
         try {
             const condicao = apenasAtivos ? "WHERE ativo = 1" : "";
@@ -173,7 +165,6 @@ const orquestraModel = {
         }
     },
 
-    // Obter vídeo por ID
     async obterVideoPorId(id_video) {
         try {
             const [linhas] = await pool.query("SELECT * FROM orquestra_video WHERE id_video = ?", [id_video]);
@@ -184,7 +175,6 @@ const orquestraModel = {
         }
     },
 
-    // Criar novo vídeo
     async criarVideo(dados) {
         try {
             const { titulo, video_url, thumbnail_url, data_apresentacao, ordem } = dados;
@@ -199,7 +189,6 @@ const orquestraModel = {
         }
     },
 
-    // Atualizar vídeo existente
     async atualizarVideo(id_video, dados) {
         try {
             const campos = [];
@@ -225,7 +214,6 @@ const orquestraModel = {
         }
     },
 
-    // Excluir vídeo
     async excluirVideo(id_video) {
         try {
             await pool.query("DELETE FROM orquestra_video WHERE id_video = ?", [id_video]);

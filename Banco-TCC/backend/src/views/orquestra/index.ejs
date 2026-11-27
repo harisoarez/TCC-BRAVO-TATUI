@@ -21,7 +21,6 @@
         </div>
     </header>
 
-    <!-- Feedback de Sucesso ou Erro -->
     <% if (sucesso) { %>
         <div style="background: #dcfce7; border: 1px solid #bbf7d0; color: #15803d; padding: 12px 18px; border-radius: 8px; font-size: 13.5px; font-weight: 600; margin-bottom: 20px;">
             ✓ <%= sucesso %>
@@ -33,7 +32,6 @@
         </div>
     <% } %>
 
-    <!-- Cards de Resumo -->
     <section class="kpi-grid" style="margin-bottom: 24px;">
         <div class="kpi-card destaque-ouro">
             <div class="kpi-header">
@@ -63,7 +61,6 @@
         </div>
     </section>
 
-    <!-- FORMULÁRIO 1: Edição de Conteúdo Geral e Textos da Página -->
     <section class="painel-secao" style="background: #111422; border: 1px solid rgba(245, 214, 150, 0.22); border-radius: 12px; padding: 24px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(245, 214, 150, 0.15); padding-bottom: 14px; margin-bottom: 20px;">
             <div>
@@ -76,7 +73,6 @@
         </div>
 
         <form action="/paginas/orquestra/salvar" method="POST" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
-            <!-- Bloco Título Principal & Subtítulo -->
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Título Principal da Página:</label>
                 <input type="text" name="titulo" value="<%= conteudo ? conteudo.titulo : 'ORQUESTRA DO INSTITUTO MUSICAL BRAVO TATUÍ' %>" required style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
@@ -87,7 +83,6 @@
                 <input type="text" name="subtitulo" value="<%= conteudo ? (conteudo.subtitulo || '') : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
-            <!-- Bloco Foto Hero e Legenda -->
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">URL da Foto Hero (Palco / Concerto):</label>
                 <input type="text" name="imagem_hero" value="<%= conteudo ? conteudo.imagem_hero : '../images/orquestra/orquestra_hero.jpg' %>" required style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
@@ -98,7 +93,6 @@
                 <input type="text" name="legenda_hero" value="<%= conteudo ? conteudo.legenda_hero : 'Nossa Orquestra em concerto no teatro da cidade' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
-            <!-- Bloco Nossa História: Parágrafo 1 e 2 -->
             <div style="grid-column: span 2;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Nossa História — 1º Parágrafo:</label>
                 <textarea name="historia_p1" rows="3" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 13.5px; line-height: 1.5; box-sizing: border-box;"><%= conteudo ? conteudo.historia_p1 : '' %></textarea>
@@ -109,7 +103,6 @@
                 <textarea name="historia_p2" rows="3" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 13.5px; line-height: 1.5; box-sizing: border-box;"><%= conteudo ? conteudo.historia_p2 : '' %></textarea>
             </div>
 
-            <!-- Bloco Informações Gerais (Sidebar) -->
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Horário dos Ensaios:</label>
                 <input type="text" name="ensaios" value="<%= conteudo ? conteudo.ensaios : 'Sábados, das 14h às 17h' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
@@ -130,7 +123,6 @@
                 <input type="text" name="instrumentos" value="<%= conteudo ? conteudo.instrumentos : 'Cordas, Sopros e Percussão' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
-            <!-- Bloco O Maestro -->
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Nome do Maestro:</label>
                 <input type="text" name="maestro_nome" value="<%= conteudo ? conteudo.maestro_nome : 'Maestro Gabriel Lima' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
@@ -164,7 +156,6 @@
         </form>
     </section>
 
-    <!-- TABELA / CRUD 2: Gestão de Vídeos e Apresentações -->
     <section class="painel-secao" style="background: #111422; border: 1px solid rgba(245, 214, 150, 0.22); border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(245, 214, 150, 0.15); padding-bottom: 14px; margin-bottom: 20px;">
             <div>
@@ -246,7 +237,6 @@
     </section>
 </main>
 
-<!-- MODAL 1: Adicionar Novo Vídeo -->
 <div id="modalNovoVideo" style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
     <div style="background: #14110d; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 14px; width: 100%; max-width: 540px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.9);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(212, 175, 55, 0.2); padding-bottom: 12px; margin-bottom: 16px;">
@@ -289,7 +279,6 @@
     </div>
 </div>
 
-<!-- MODAL 2: Editar Vídeo Existente -->
 <div id="modalEditarVideo" style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
     <div style="background: #14110d; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 14px; width: 100%; max-width: 540px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.9);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(212, 175, 55, 0.2); padding-bottom: 12px; margin-bottom: 16px;">

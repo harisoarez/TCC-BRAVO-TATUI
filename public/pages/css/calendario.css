@@ -1,34 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-/* ================================================================
-   INSTITUTO MUSICAL BRAVO TATUÍ - CALENDÁRIO ACADÊMICO
-   TEMA DARK ELEGANTE E UNIFICADO PARA NOTEBOOK, CELULARES E TABLETS
-   CORES PADRONIZADAS: NORMAL (AZUL), REPOSIÇÃO (DOURADO), CANCELADA (VERMELHO)
-   ================================================================ */
 
 :root {
-    /* Paleta Monocromática: Cinza Escuro, Cinza Médio e Cinza Claro */
-    --bg-color: #121215;            /* Fundo geral em cinza escuro */
-    --surface: #1e1e24;             /* Superfícies principais (calendário, sidebar, modais) */
-    --surface-card: #282830;        /* Cards, dias e caixas em cinza escuro intermediário */
-    --surface-card-hover: #34343e;  /* Efeito hover em cinza médio */
+    --bg-color: #121215;
+    --surface: #1e1e24;
+    --surface-card: #282830;
+    --surface-card-hover: #34343e;
     --surface-card-selected: #30303a;/* Dia selecionado em cinza escuro realçado */
 
-    --text-main: #f4f4f6;           /* Texto principal em cinza claro */
-    --text-muted: #a1a1aa;          /* Texto secundário em cinza médio suave */
-    --text-dim: #71717a;            /* Texto atenuado em cinza grafite */
+    --text-main: #f4f4f6;
+    --text-muted: #a1a1aa;
+    --text-dim: #71717a;
 
-    --border-color: #363640;        /* Linhas e bordas estruturais em cinza */
-    --border-light: #52525e;        /* Bordas de foco em cinza mais claro */
+    --border-color: #363640;
+    --border-light: #52525e;
 
-    --accent-light: #e4e4e7;        /* Destaques, botões principais e badges em cinza claro */
-    --accent-light-hover: #ffffff;  /* Hover em branco limpo */
-    --accent-text-dark: #121215;    /* Texto escuro de alto contraste sobre cinza claro */
+    --accent-light: #e4e4e7;
+    --accent-light-hover: #ffffff;
+    --accent-text-dark: #121215;
 
-    /* Status das Aulas: Normal (Azul), Experimental (Roxo), Reposição (Dourado), Cancelada (Vermelho) */
-    --c-normal: #38bdf8;            /* Normal: Azul celeste */
-    --c-experimental: #a855f7;      /* Experimental: Roxo vibrante */
-    --c-reposicao: #F5D696;         /* Reposição: Dourado Instituto Bravo */
-    --c-cancelada: #ef4444;         /* Cancelada: Vermelho */
+    --c-normal: #38bdf8;
+    --c-experimental: #a855f7;
+    --c-reposicao: #F5D696;
+    --c-cancelada: #ef4444;
 }
 
 * {
@@ -59,7 +52,6 @@ body {
     display: none !important;
 }
 
-/* Header Instagram */
 .header {
     background-color: transparent;
     border-bottom: none;
@@ -81,7 +73,6 @@ body {
     color: var(--text-main);
 }
 
-/* Layout */
 #bravoHeaderGlobalWrapper {
     flex: 0 0 auto;
 }
@@ -109,7 +100,6 @@ body {
     width: 100%;
 }
 
-/* Calendário Principal Desktop */
 .calendar-main {
     flex: 1;
     background: var(--surface);
@@ -175,7 +165,6 @@ body {
     transform: translateY(-1px);
 }
 
-/* Grid do Calendário Desktop */
 .weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -254,7 +243,6 @@ body {
     color: var(--text-main);
 }
 
-/* Tags das Aulas Desktop */
 .mini-aula {
     display: block;
     width: 100%;
@@ -304,7 +292,6 @@ body {
     opacity: 0.7;
 }
 
-/* Lateral (Agenda do Dia Desktop) */
 .sidebar-details {
     width: 330px;
     background: var(--surface);
@@ -424,7 +411,6 @@ body {
     border-color: rgba(239, 68, 68, 0.4);
 }
 
-/* Legenda Desktop */
 .event-types {
     margin-top: 30px;
     border-top: 1px solid var(--border-color);
@@ -473,7 +459,6 @@ body {
     box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
 }
 
-/* Modais Padronizados */
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -561,7 +546,6 @@ body {
     background: var(--surface-card);
 }
 
-/* Formulário do Modal */
 .form-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -661,7 +645,6 @@ body {
     justify-content: space-between;
 }
 
-/* Elementos mobile ocultos por padrão no desktop */
 .calendario-mob-topbar,
 .barra-busca-mob,
 .mob-selected-day-header,
@@ -685,7 +668,6 @@ body {
     overflow: hidden;
 }
 
-/* Responsividade */
 @media (max-width: 960px) {
     body {
         background-color: var(--bg-color) !important;
@@ -701,7 +683,6 @@ body {
         box-sizing: border-box;
     }
 
-    /* Container do Calendário Principal Mobile */
     .calendar-main {
         width: 100%;
         background: var(--surface) !important;
@@ -712,7 +693,6 @@ body {
         box-sizing: border-box;
     }
 
-    /* Ocultar cabeçalhos exclusivos do desktop */
     .calendar-header,
     .desk-agenda-title,
     .desk-agenda-sub,
@@ -721,12 +701,10 @@ body {
         display: none !important;
     }
 
-    /* Exibir elementos do mobile */
     .txt-mob {
         display: inline !important;
     }
 
-    /* Topbar Mobile: Mês sem abreviar + Busca + Hoje + Botão Adicionar Aula */
     .calendario-mob-topbar {
         display: flex !important;
         align-items: center;
@@ -795,7 +773,6 @@ body {
         background: var(--surface-card-hover);
     }
 
-    /* Ícone do Dia de Hoje */
     .btn-mob-hoje {
         height: 32px;
         min-width: 32px;
@@ -818,7 +795,6 @@ body {
         color: var(--accent-text-dark);
     }
 
-    /* Botão Adicionar Aula Solicitado no Topo Mobile/Tablet */
     .btn-agendar-aula-mob {
         display: inline-flex !important;
         align-items: center;
@@ -840,7 +816,6 @@ body {
         transform: translateY(-1px);
     }
 
-    /* Barra de Busca Expansível Mobile */
     .barra-busca-mob {
         display: flex !important;
         align-items: center;
@@ -876,7 +851,6 @@ body {
         line-height: 1;
     }
 
-    /* Cabeçalho de Dias da Semana (D, S, T, Q, Q, S, S) */
     .weekdays {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
@@ -892,7 +866,6 @@ body {
         font-weight: 800;
     }
 
-    /* Grid do Calendário */
     .days-grid {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -900,7 +873,6 @@ body {
         width: 100%;
     }
 
-    /* Células de Dia no Mobile */
     .dia {
         min-height: 54px;
         height: 56px;
@@ -952,7 +924,6 @@ body {
         text-align: center;
     }
 
-    /* Dia Selecionado Mobile */
     .dia.selecionado {
         border: 1.5px solid var(--accent-light) !important;
         background: var(--surface-card-selected) !important;
@@ -968,7 +939,6 @@ body {
         line-height: 1.2;
     }
 
-    /* Barras Horizontais nos dias com aula */
     .mob-indicadores-aulas {
         display: flex !important;
         flex-direction: column;
@@ -1004,7 +974,6 @@ body {
         box-shadow: 0 0 4px rgba(239, 68, 68, 0.6);
     }
 
-    /* Painel de Detalhes Inferior */
     .sidebar-details {
         width: 100%;
         background: var(--surface) !important;
@@ -1184,9 +1153,6 @@ body {
     }
 }
 
-/* ==========================================================================
-   ACESSIBILIDADE: FOCO & REDUÇÃO DE MOVIMENTO
-   ========================================================================== */
 :focus-visible {
     outline: 2px solid #F5D696;
     outline-offset: 2px;
@@ -1201,9 +1167,6 @@ body {
 }
 
 
-/* ==========================================================================
-   SEÇÃO DE FILTRO DE SALAS (DROPDOWN - Owner, Admin, Professor)
-   ========================================================================== */
 .secao-filtro-salas {
     display: flex;
     justify-content: space-between;
@@ -1246,13 +1209,11 @@ body {
     color: var(--c-normal);
 }
 
-/* Container do Menu Dropdown */
 .dropdown-menu-sala {
     position: relative;
     min-width: 240px;
 }
 
-/* Botão Trigger que abre/fecha o Dropdown */
 .btn-dropdown-sala-trigger {
     display: flex;
     align-items: center;
@@ -1346,7 +1307,6 @@ body {
     color: var(--c-reposicao);
 }
 
-/* Menu Flutuante de Opções */
 .dropdown-salas-opcoes {
     position: absolute;
     top: calc(100% + 6px);
@@ -1381,7 +1341,6 @@ body {
     }
 }
 
-/* Itens individuais de sala */
 .dropdown-item-sala {
     display: flex;
     align-items: center;
@@ -1460,7 +1419,6 @@ body {
     color: #07070a;
 }
 
-/* Indicador de sala ativa */
 .indicador-sala-ativa {
     font-size: 12.5px;
     color: var(--text-muted);
@@ -1475,9 +1433,6 @@ body {
     color: var(--c-reposicao);
 }
 
-/* ==========================================================================
-   BANNER EXCLUSIVO DO ALUNO (Visualização Restrita)
-   ========================================================================== */
 .secao-banner-aluno {
     background: linear-gradient(135deg, rgba(30, 30, 42, 0.95), rgba(20, 20, 28, 0.95));
     border: 1.5px solid rgba(56, 189, 248, 0.35);
@@ -1520,7 +1475,6 @@ body {
     line-height: 1.4;
 }
 
-/* Tag / Badge de Sala nos cards de evento */
 .badge-sala-tag {
     display: inline-block;
     padding: 2px 7px;
@@ -1596,9 +1550,6 @@ body {
     }
 }
 
-/* ==========================================================================
-   RECORRÊNCIA DE AULAS (MESES SEGUINTES) & CONTROLES DE REMARCAÇÃO / EXCLUSÃO
-   ========================================================================== */
 
 .bloco-recorrencia {
     background: #1e1e26;
@@ -1702,7 +1653,6 @@ body {
     color: #38bdf8;
 }
 
-/* Caixa de Aviso ao Editar/Remarcar Aula Pontual */
 .aviso-remarcacao-box {
     display: flex;
     align-items: flex-start;
@@ -1722,7 +1672,6 @@ body {
     margin-top: 2px;
 }
 
-/* Modal de Exclusão com Seleção de Escopo */
 .box-escopo-recorrencia {
     background: #1b1b22;
     border: 1px solid #363645;

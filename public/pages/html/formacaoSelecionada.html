@@ -16,15 +16,11 @@
         <a href="https://www.instagram.com/bravo_tatui/" target="_blank">@bravo_tatui</a>
     </div>
 
-    <!-- Central Site Navbar (Auto-managed by navbar.js) -->
     <div id="nav-bar"></div>
 
-    <!-- Main Container -->
     <main class="page-container">
-        <!-- Ambient Radial Glow in background (tinted with formation color) -->
         <div class="ambient-glow" id="ambientGlow"></div>
 
-        <!-- Top Breadcrumbs (Clean, direct return without redundant dropdown) -->
         <nav class="nav-breadcrumbs" aria-label="Navegação estrutural">
             <a href="./formacoes.html" class="btn-voltar">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -40,7 +36,6 @@
             </div>
         </nav>
 
-        <!-- Hero Header -->
         <header class="formation-hero">
             <h1 class="formation-title" id="tituloFormacao">
                 Bravo <span class="destaque">Plus</span>
@@ -50,11 +45,8 @@
             </p>
         </header>
 
-        <!-- Main 2-Column Responsive Grid -->
         <div class="formation-grid">
-            <!-- Left Column: Narrative, Instrumentation (Fixed or Custom Builder), Occasions, Styles -->
             <div class="grid-left">
-                <!-- Section: Narrative / Musical Overview -->
                 <section class="card-section card-glass">
                     <div class="section-header">
                         <h2>Sobre a Formação</h2>
@@ -64,7 +56,6 @@
                     </p>
                 </section>
 
-                <!-- SECTION A: Standard Fixed Instrumentation (For 15 standard formations) -->
                 <section class="card-section card-glass" id="secaoInstrumentosPadrao">
                     <div class="section-header">
                         <div>
@@ -73,11 +64,9 @@
                         </div>
                     </div>
                     <div class="instruments-grid" id="instrumentosContainer">
-                        <!-- Populated dynamically via JS -->
                     </div>
                 </section>
 
-                <!-- SECTION B: Custom Interactive Instrument Chooser (Only for 'Faça do seu Jeito') -->
                 <section class="card-section card-glass secao-personalizada" id="secaoInstrumentosPersonalizada" style="display: none;">
                     <div class="section-header">
                         <div>
@@ -86,12 +75,9 @@
                         </div>
                     </div>
 
-                    <!-- Category Groups Container -->
                     <div class="instrument-categories-container" id="containerCategoriasInstrumentos">
-                        <!-- Categories and instrument choice cards injected by JS -->
                     </div>
 
-                    <!-- Live Selection Summary Box -->
                     <div class="custom-selection-box">
                         <div class="custom-box-header">
                             <div class="counter-badge">
@@ -101,12 +87,10 @@
                             <button type="button" class="btn-limpar-selecao" onclick="window.limparInstrumentosPersonalizados()">Limpar Todos</button>
                         </div>
 
-                        <!-- Selected Tag Chips List -->
                         <div class="selected-tags-list" id="tagsInstrumentosSelecionados">
                             <span class="nenhum-selecionado">Nenhum instrumento selecionado ainda. Clique nas opções acima para montar sua formação.</span>
                         </div>
 
-                        <!-- Optional Notes/Songs Input -->
                         <div class="custom-obs-group">
                             <label for="campoObservacoesPersonalizadas">Observações ou Músicas Especiais que Sonha Ouvir (opcional):</label>
                             <textarea id="campoObservacoesPersonalizadas" rows="2" placeholder="Ex: Gostaria da música A Thousand Years na entrada da noiva e um arranjo especial de Viva La Vida no cortejo..." oninput="window.atualizarMensagemWhatsappPersonalizada()"></textarea>
@@ -114,7 +98,6 @@
                     </div>
                 </section>
 
-                <!-- Section: Recommended Occasions -->
                 <section class="card-section card-glass" id="secaoOcasioes">
                     <div class="section-header">
                         <div>
@@ -123,11 +106,9 @@
                         </div>
                     </div>
                     <div class="occasions-list" id="ocasioesContainer">
-                        <!-- Populated by JS -->
                     </div>
                 </section>
 
-                <!-- Section: Styles & Musical Aesthetics -->
                 <section class="card-section card-glass">
                     <div class="section-header">
                         <div>
@@ -136,21 +117,17 @@
                         </div>
                     </div>
                     <div class="styles-tags" id="estilosContainer">
-                        <!-- Populated by JS -->
                     </div>
                 </section>
             </div>
 
-            <!-- Right Column: Visual Showcase, Audio Playlist, Budget CTA -->
             <div class="grid-right">
-                <!-- Visual Showcase Card -->
                 <div class="card-media card-glass">
                     <div class="media-frame">
                         <img id="imagemFormacao" src="" alt="Imagem da Formação Musical" class="formation-img" loading="lazy">
                     </div>
                 </div>
 
-                <!-- Playlist / Suggested Tracks Card (Hidden on 'Faça do seu Jeito') -->
                 <section class="card-section card-glass playlist-card" id="secaoPlaylist">
                     <div class="section-header">
                         <div>
@@ -159,7 +136,6 @@
                         </div>
                     </div>
                     <div class="playlist-tracks" id="playlistContainer">
-                        <!-- Populated by JS -->
                     </div>
                     <p class="playlist-live-note">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -171,7 +147,6 @@
                     </p>
                 </section>
 
-                <!-- Dedicated Custom Repertoire Advice (Shown on 'Faça do seu Jeito') -->
                 <section class="card-section card-glass custom-advice-card" id="secaoAvisoCustom" style="display: none;">
                     <div class="section-header">
                         <div>
@@ -184,7 +159,6 @@
                     </p>
                 </section>
 
-                <!-- Exclusive Budget CTA Card -->
                 <section class="cta-card card-glass">
                     <div class="cta-content">
                         <h3 id="tituloCta">Deseja esta Formação no seu Evento?</h3>
@@ -207,7 +181,6 @@
             </div>
         </div>
 
-        <!-- Bottom Navigation & All Formations Carousel -->
         <section class="bottom-navigation">
             <div class="prev-next-bar">
                 <a id="btnPrevFormacao" href="#" class="btn-nav-step">
@@ -229,17 +202,14 @@
                 </a>
             </div>
 
-            <!-- 16 Formations Strip -->
             <div class="all-formations-strip">
                 <span class="strip-title">Navegar por todas as 16 formações:</span>
                 <div class="pills-track" id="pillsTrack">
-                    <!-- Populated dynamically via JS -->
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Global Scripts -->
     <script src="/script/responsavel.js" defer></script>
     <script src="../script/formacaoSelecionada.js"></script>
 </body>

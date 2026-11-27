@@ -1,4 +1,3 @@
-// Navbar
 
 (function () {
     function escaparHtml(valor) {
@@ -54,7 +53,6 @@
         const isCalendario = paginaAtual.includes("calendario");
         const isLogin = paginaAtual.includes("login");
 
-        // Tema da página
         let temaPagina = "nav-tema-index";
         if (isOrquestra) {
             temaPagina = "nav-tema-orquestra";
@@ -89,13 +87,11 @@
         nav.classList.remove(...todosTemasNavbar);
         nav.classList.add(temaPagina);
 
-        // Identifica se está na página do Instituto Musical (Aulas / Instrumentos)
         const isInstituto = (paginaAtual.includes("instrumentos") || isInstSelecionado) && !isOrquestra;
         const logoSrc = isInstituto ? "../images/logo_imbt.png" : "../images/logo_bravo.png";
         const logoTexto = isInstituto ? "IMBT" : "BRAVO TATUÍ";
         const logoTitulo = isInstituto ? "IMBT" : "Instituto Musical Bravo Tatuí";
 
-        // Logo
         const logoHtml = `
             <div class="logo-container">
                 <a href="./index.html" class="logo-link" title="${logoTitulo}">
@@ -105,7 +101,6 @@
             </div>
         `;
 
-        // Links
         const linkCalendarioHtml = usuario ? `
             <a href="./calendario.html" class="${isCalendario ? 'link-ativo' : ''}">
                 Calendário
@@ -136,11 +131,9 @@
             </div>
         `;
 
-        // Usuário
         let areaUsuarioHtml = "";
 
         if (!usuario) {
-            // Não autenticado
             areaUsuarioHtml = `
                 <div class="nav-user-area">
                     <div class="user-guest-box">
@@ -154,7 +147,6 @@
                 </div>
             `;
         } else {
-            // LOGADO: Borda colorida por tipo de usuário (Sem Emojis nos Badges):
             
             
             
@@ -179,7 +171,6 @@
 
             const primeiroNome = usuario.nome.split(" ")[0];
 
-            // Botão adicionar conta
             const botaoAdicionarConta = (usuario.tipo === "owner" || usuario.tipo === "admin") ? `
                 <button type="button" class="btn-nav-adicionar-conta" onclick="window.abrirModalCriarConta()">
                     + Adicionar Conta
@@ -227,7 +218,6 @@
             </div>
         `;
 
-        // Menu mobile
         injetarMenuMobileDrawer(usuario, {
             isIndex,
             isFormacoes,
@@ -239,18 +229,15 @@
             temaPagina
         });
 
-        // Modal de perfil
         if (usuario) {
             injetarModalPerfilGlobal(usuario);
         }
 
-        // Modal criar conta
         if (usuario && (usuario.tipo === "owner" || usuario.tipo === "admin")) {
             injetarModalCriarConta(usuario);
         }
 
-        // Unifica cabeçalho superior (.header) e navbar (#nav-bar) em um wrapper sticky único em y=0
-        // Isso elimina a colisão e parada mecânica que ocorria quando a navbar tentava grudar no topo
+        // Um contêiner sticky evita que o cabeçalho e a navegação disputem o topo.
         let wrapper = document.getElementById("bravoHeaderGlobalWrapper");
         let headerTop = nav.previousElementSibling;
         if (!wrapper && headerTop && (headerTop.classList.contains("header") || headerTop.classList.contains("header-top") || headerTop.tagName === "HEADER")) {
@@ -263,7 +250,6 @@
             headerTop = wrapper.querySelector(".header, .header-top, header.header");
         }
 
-        // Aplica o mesmo tema no wrapper e no header superior para mesclar completamente
         if (wrapper) {
             wrapper.classList.remove(...todosTemasNavbar);
             wrapper.classList.add(temaPagina);
@@ -273,11 +259,9 @@
             headerTop.classList.add(temaPagina);
         }
 
-        // Configuração da Navbar Inteligente (Hide on Scroll Down, Show on Scroll Up)
         configurarNavbarScroll(nav, wrapper);
     }
 
-    // Configuração de comportamento de rolagem inteligente para a navbar
     function configurarNavbarScroll(nav, wrapper) {
         const elementoAlvo = wrapper || nav;
         if (!elementoAlvo || elementoAlvo.dataset.scrollConfigurado === "true") return;
@@ -288,15 +272,12 @@
         let ticking = false;
 
         function isInteracaoAberta() {
-            // Se o menu mobile drawer estiver aberto, não esconde a navbar
             const mobileDrawer = document.getElementById("menuMobileDrawer");
             if (mobileDrawer && mobileDrawer.classList.contains("aberto")) return true;
 
-            // Se o modal de perfil de usuário estiver aberto, não esconde
             const modalPerfil = document.getElementById("modalPerfilGlobalSite");
             if (modalPerfil && !modalPerfil.classList.contains("oculto")) return true;
 
-            // Se o modal de criação de conta estiver aberto, não esconde
             const modalConta = document.getElementById("modalCriarContaGlobal");
             if (modalConta && !modalConta.classList.contains("oculto")) return true;
 
@@ -334,24 +315,19 @@
                         exibirHeader();
                         accumulatedDelta = 0;
                     } else if (currentScrollY <= 8) {
-                        // No topo absoluto da página: sempre visível
                         exibirHeader();
                         accumulatedDelta = 0;
                     } else if (delta > 0) {
-                        // Rolagem para baixo (scroll down)
                         if (accumulatedDelta < 0) accumulatedDelta = 0;
                         accumulatedDelta += delta;
 
-                        // Esconde imediatamente com a rolagem para baixo, sem esperar e sem congelar
                         if (accumulatedDelta > 4) {
                             ocultarHeader();
                         }
                     } else if (delta < 0) {
-                        // Rolagem para cima (scroll up)
                         if (accumulatedDelta > 0) accumulatedDelta = 0;
                         accumulatedDelta += delta;
 
-                        // Se rolou para cima pelo menos 5px, reaparece suavemente
                         if (accumulatedDelta < -5) {
                             exibirHeader();
                         }
@@ -366,7 +342,6 @@
 
         window.addEventListener("scroll", onScroll, { passive: true });
 
-        // Garante exibição caso a navegação por âncoras mude o scroll
         window.addEventListener("hashchange", () => {
             exibirHeader();
             accumulatedDelta = 0;
@@ -375,7 +350,6 @@
         window.__exibirHeaderGlobal = exibirHeader;
     }
 
-    // Navbar
     window.abrirMenuMobile = function () {
         if (typeof window.__exibirHeaderGlobal === "function") {
             window.__exibirHeaderGlobal();
@@ -572,7 +546,6 @@
         }
     }
 
-    // Modal adicionar conta
     function injetarModalCriarConta(usuarioLogado) {
         if (document.getElementById("modalCriarContaGlobal")) return;
 
@@ -656,7 +629,6 @@
 
                     ${campoTipoUsuario}
 
-                    <!-- Seção Aluno -->
                     <div id="grupoAlunoContaGlobal">
                         <div class="form-grupo-conta" id="grupoDataNascConta">
                             <label for="campoDataNascimento">Data de Nascimento</label>
@@ -684,7 +656,6 @@
                         </div>
                     </div>
 
-                    <!-- Seção Professor -->
                     <div id="grupoProfessorContaGlobal" style="display: none;">
                         <div class="form-grupo-conta" id="grupoEspecialidadesConta">
                             <label>Especialidades / Instrumentos Lecionados (Selecione 1 ou mais)</label>
@@ -745,7 +716,6 @@
         }
     };
 
-    // Gerar senha
     function gerarSenhaAleatoria() {
         const maiusculas = "ABCDEFGHJKLMNPQRSTUVWXYZ";
         const minusculas = "abcdefghijkmnpqrstuvwxyz";

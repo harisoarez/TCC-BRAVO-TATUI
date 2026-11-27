@@ -17,7 +17,6 @@
         </div>
     </header>
 
-    <!-- Tabs para alternar entre Administradores, Professores e Alunos -->
     <div style="display: flex; gap: 10px; border-bottom: 2px solid var(--border-color); padding-bottom: 12px; flex-wrap: wrap;">
         <button type="button" class="tab-btn ativo" id="tabBtnAlunos" onclick="trocarAbaUsuarios('alunos', true)">
             Alunos Matriculados <span class="tab-badge"><%= alunos.length %></span>
@@ -30,7 +29,6 @@
         </button>
     </div>
 
-    <!-- 1. TABELA DE ALUNOS -->
     <section class="mensalidades-card" id="secaoAlunos">
         <div class="secao-header">
             <h2>Lista de Alunos</h2>
@@ -164,7 +162,6 @@
         </div>
     </section>
 
-    <!-- 2. TABELA DE PROFESSORES -->
     <section class="mensalidades-card oculto" id="secaoProfessores">
         <div class="secao-header">
             <h2>Corpo Docente (Professores)</h2>
@@ -230,7 +227,6 @@
         </div>
     </section>
 
-    <!-- 3. TABELA DE ADMINISTRADORES -->
     <section class="mensalidades-card oculto" id="secaoAdmins">
         <div class="secao-header">
             <h2>Equipe Administrativa</h2>
@@ -302,7 +298,6 @@
     </section>
 </main>
 
-<!-- MODAL DE ATRIBUIÇÃO DE DESCONTO (EXCLUSIVO OWNER) -->
 <div id="modalDescontoOwner" class="modal-overlay oculto">
     <div class="modal-card">
         <div class="modal-header">
@@ -349,7 +344,6 @@
     }
 %>
 
-<!-- MODAL PARA O OWNER MUDAR O CURSO DO ALUNO (MÚLTIPLOS CURSOS) -->
 <div id="modalEditarCursoAluno" class="modal-overlay oculto">
     <div class="modal-card" style="max-width: 520px;">
         <div class="modal-header">
@@ -387,7 +381,6 @@
     </div>
 </div>
 
-<!-- MODAL PARA O OWNER MUDAR AS ESPECIALIDADES DO PROFESSOR (MÚLTIPLAS ESPECIALIDADES) -->
 <div id="modalEditarEspecialidadeProfessor" class="modal-overlay oculto">
     <div class="modal-card" style="max-width: 520px;">
         <div class="modal-header">
@@ -425,7 +418,6 @@
     </div>
 </div>
 
-<!-- MODAL COMPLETO DE EDIÇÃO DE DADOS DE USUÁRIO (OWNER / ADMIN) -->
 <div id="modalEditarUsuarioCompleto" class="modal-overlay oculto">
     <div class="modal-card" style="max-width: 540px; width: 92%;">
         <div class="modal-header">
@@ -472,7 +464,6 @@
                 <input type="hidden" id="editModalTipoUsuario" value="normal">
             <% } %>
 
-            <!-- Seção Aluno -->
             <div id="editSecaoAluno">
                 <div class="form-grupo">
                     <label for="editModalDataNasc">Data de Nascimento (Aluno)</label>
@@ -504,7 +495,6 @@
                 <% } %>
             </div>
 
-            <!-- Seção Professor -->
             <div id="editSecaoProfessor" style="display: none;">
                 <div class="form-grupo">
                     <label>Especialidades / Instrumentos (Selecione 1 ou mais)</label>
@@ -526,7 +516,6 @@
     </div>
 </div>
 
-<!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO (EXCLUSIVO OWNER) -->
 <div id="modalConfirmarExclusao" class="modal-overlay oculto">
     <div class="modal-card" style="max-width: 440px;">
         <div class="modal-header">
@@ -556,7 +545,6 @@
     </div>
 </div>
 
-<!-- MODAL DE HISTÓRICO DE MENSALIDADES (ADMIN E OWNER) -->
 <div id="modalHistoricoAluno" class="modal-overlay oculto">
     <div class="modal-card" style="max-width: 650px;">
         <div class="modal-header">
@@ -573,7 +561,6 @@
     </div>
 </div>
 
-<!-- MODAL DE VALIDAÇÃO DE COMPROVANTE (PEDIDO DE VERIFICAÇÃO) -->
 <div id="modalValidacaoComprovante" class="modal-overlay oculto">
     <div class="modal-card">
         <div class="modal-header">
@@ -625,18 +612,15 @@
             }
         });
 
-        // Atualiza a URL com a âncora correspondente sem reload
         if (window.history && window.history.replaceState) {
             window.history.replaceState(null, '', '#' + aba);
         }
 
-        // Rola suavemente até a seção correspondente
         if (rolar && secoes[aba] && secoes[aba].el) {
             secoes[aba].el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }
 
-    // Inicialização automática a partir do hash da URL (#alunos, #professores, #admins)
     (function verificarHashInicial() {
         const hash = (window.location.hash || '').replace('#', '').toLowerCase();
         if (['alunos', 'professores', 'admins'].includes(hash)) {
@@ -651,7 +635,6 @@
         }
     });
 
-    // Modal Desconto
     function abrirModalDesconto(id, nome, descontoAtual) {
         document.getElementById('modalDescontoIdAluno').value = id;
         document.getElementById('modalDescontoNomeAluno').value = nome;
@@ -697,7 +680,6 @@
         }
     });
 
-    // Modal Mudar Curso do Aluno (Owner) - Multi-cursos
     function abrirModalCurso(id, nome, cursosStr) {
         document.getElementById('cursoModalIdAluno').value = id;
         document.getElementById('cursoModalNomeAluno').value = nome;
@@ -765,7 +747,6 @@
         });
     }
 
-    // Modal Mudar Especialidade do Professor (Owner) - Multi-especialidades
     function abrirModalEspecialidade(id, nome, espStr) {
         document.getElementById('espModalIdProfessor').value = id;
         document.getElementById('espModalNomeProfessor').value = nome;
@@ -833,7 +814,6 @@
         });
     }
 
-    // Alternar campos conforme o tipo de usuário no modal de edição completa
     function alternarCamposEdicao(tipo) {
         const secaoAluno = document.getElementById('editSecaoAluno');
         const secaoProf = document.getElementById('editSecaoProfessor');
@@ -845,7 +825,6 @@
         }
     }
 
-    // Modal Completo de Edição de Usuário (Owner e Admin)
     function abrirModalEditarUsuario(dados) {
         if (!dados) return;
 
@@ -865,7 +844,6 @@
 
         alternarCamposEdicao(tipoFinal);
 
-        // Se for aluno
         const campoDataNasc = document.getElementById('editModalDataNasc');
         if (campoDataNasc) {
             campoDataNasc.value = dados.data_nascimento || '';
@@ -888,7 +866,6 @@
             if (label) label.classList.toggle('ativo', marcado);
         });
 
-        // Se for professor
         const listaEsp = (dados.especialidades || '')
             .split(',')
             .map(e => e.trim().toLowerCase())
@@ -980,7 +957,6 @@
         });
     }
 
-    // Modal de Confirmação de Exclusão (Exclusivo Owner)
     let idUsuarioParaExcluir = null;
 
     function abrirConfirmarExclusao(id, nome, tipo) {
@@ -1028,7 +1004,6 @@
         }
     }
 
-    // Sincroniza estilo ativo dos chips dinamicamente
     document.addEventListener('change', function(e) {
         if (e.target.matches('.tag-check-chip input[type="checkbox"]')) {
             const label = e.target.closest('.tag-check-chip');
@@ -1039,7 +1014,6 @@
         }
     });
 
-    // Modal Histórico
     async function abrirHistoricoAluno(id, nome) {
         document.getElementById('modalHistoricoTitulo').textContent = 'Histórico: ' + nome;
         document.getElementById('corpoHistoricoModal').innerHTML = '<p style="text-align:center; padding:20px; color:var(--text-muted);">Buscando histórico...</p>';
@@ -1107,7 +1081,6 @@
         document.getElementById('modalHistoricoAluno').classList.add('oculto');
     }
 
-    // Modal Validação de Comprovante
     let idRecebimentoValidando = null;
 
     function abrirModalValidacao(id, nome, valor, anexoUrl) {

@@ -1,7 +1,6 @@
 const pool = require("../config/database");
 
 const cardapioModel = {
-    // Garante que a tabela exista e tenha itens padrão iniciais
     async garantirTabela() {
         try {
             await pool.query(`
@@ -20,7 +19,6 @@ const cardapioModel = {
                 )
             `);
 
-            // Verifica se a tabela já possui itens cadastrados
             // Atualiza imagem do Mocha se estiver quebrada
             await pool.query(
                 "UPDATE cardapio_item SET imagem_url = 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=600&auto=format&fit=crop&q=80' WHERE nome = 'Mocha Bravo Belga' AND (imagem_url LIKE '%photo-1578314670553-3335bc858485%' OR imagem_url IS NULL OR imagem_url = '')"
@@ -207,7 +205,6 @@ const cardapioModel = {
         }
     },
 
-    // Lista todos os itens com filtros opcionais
     async listarTodos({ categoria, apenasDisponiveis, busca, destaque } = {}) {
         let sql = "SELECT * FROM cardapio_item WHERE 1=1";
         const params = [];
@@ -237,13 +234,11 @@ const cardapioModel = {
         return linhas;
     },
 
-    // Busca um item por ID
     async buscarPorId(id) {
         const [linhas] = await pool.query("SELECT * FROM cardapio_item WHERE id_item = ?", [id]);
         return linhas[0] || null;
     },
 
-    // Cria um novo item no cardápio
     async criar({ nome, descricao, preco, categoria, imagem_url, disponivel = 1, destaque = 0, ordem = 0 }) {
         const precoNumerico = parseFloat(preco) || 0.00;
         const [resultado] = await pool.query(
@@ -263,7 +258,6 @@ const cardapioModel = {
         return resultado.insertId;
     },
 
-    // Atualiza um item existente
     async atualizar(id, { nome, descricao, preco, categoria, imagem_url, disponivel, destaque, ordem }) {
         const itemAtual = await this.buscarPorId(id);
         if (!itemAtual) return null;
@@ -287,7 +281,6 @@ const cardapioModel = {
         return await this.buscarPorId(id);
     },
 
-    // Alterna status de disponibilidade (disponível / esgotado)
     async alternarStatus(id, disponivel) {
         let novoStatus = disponivel;
         if (novoStatus === undefined) {
@@ -302,13 +295,11 @@ const cardapioModel = {
         return novoStatus;
     },
 
-    // Exclui um item
     async excluir(id) {
         const [resultado] = await pool.query("DELETE FROM cardapio_item WHERE id_item = ?", [id]);
         return resultado.affectedRows > 0;
     },
 
-    // Retorna categorias distintas
     async listarCategorias() {
         const [linhas] = await pool.query(
             "SELECT DISTINCT categoria FROM cardapio_item WHERE categoria IS NOT NULL AND categoria <> '' ORDER BY categoria ASC"
@@ -316,7 +307,6 @@ const cardapioModel = {
         return linhas.map(l => l.categoria);
     },
 
-    // Estatísticas gerais para os cards do painel
     async obterEstatisticas() {
         const [total] = await pool.query("SELECT COUNT(*) AS total FROM cardapio_item");
         const [disponiveis] = await pool.query("SELECT COUNT(*) AS total FROM cardapio_item WHERE disponivel = 1");

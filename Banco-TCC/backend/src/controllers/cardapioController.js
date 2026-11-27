@@ -1,7 +1,6 @@
 const cardapioModel = require("../models/cardapioModel");
 
 const cardapioController = {
-    // Listar itens (público)
     async listar(req, res) {
         try {
             const { categoria, apenasDisponiveis, busca, destaque } = req.query;
@@ -25,7 +24,6 @@ const cardapioController = {
         }
     },
 
-    // Buscar item por ID
     async obterPorId(req, res) {
         try {
             const id = req.params.id;
@@ -46,7 +44,6 @@ const cardapioController = {
         }
     },
 
-    // Criar novo item (admin/owner)
     async criar(req, res) {
         try {
             const { nome, descricao, preco, categoria, imagem_url, disponivel, destaque, ordem } = req.body;
@@ -93,7 +90,6 @@ const cardapioController = {
         }
     },
 
-    // Atualizar item (admin/owner)
     async atualizar(req, res) {
         try {
             const id = req.params.id;
@@ -136,7 +132,6 @@ const cardapioController = {
         }
     },
 
-    // Alternar status de disponibilidade (admin/owner)
     async alternarStatus(req, res) {
         try {
             const id = req.params.id;
@@ -161,7 +156,6 @@ const cardapioController = {
         }
     },
 
-    // Excluir item (admin/owner)
     async excluir(req, res) {
         try {
             const id = req.params.id;
@@ -183,7 +177,6 @@ const cardapioController = {
         }
     },
 
-    // Listar categorias distintas
     async listarCategorias(req, res) {
         try {
             const categorias = await cardapioModel.listarCategorias();
@@ -193,7 +186,6 @@ const cardapioController = {
         }
     },
 
-    // Obter estatísticas para os cards
     async obterEstatisticas(req, res) {
         try {
             const stats = await cardapioModel.obterEstatisticas();

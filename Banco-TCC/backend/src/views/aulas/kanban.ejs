@@ -16,7 +16,6 @@
     </div>
 
     <div class="kanban">
-        <!-- Coluna: Aulas Normais -->
         <div class="kanban-coluna" data-status="normal">
             <div class="kanban-coluna-titulo">
                 Aulas Regulares (<%= aulas.filter(a => a.tipo === 'normal').length %>)
@@ -44,7 +43,6 @@
             </div>
         </div>
 
-        <!-- Coluna: Aulas Experimentais -->
         <div class="kanban-coluna" data-status="experimental">
             <div class="kanban-coluna-titulo" style="color: #a855f7;">
                 Experimentais (<%= aulas.filter(a => a.tipo === 'experimental').length %>)
@@ -72,7 +70,6 @@
             </div>
         </div>
 
-        <!-- Coluna: Reposições -->
         <div class="kanban-coluna" data-status="reposicao">
             <div class="kanban-coluna-titulo" style="color: #d97706;">
                 Reposições (<%= aulas.filter(a => a.tipo === 'reposicao').length %>)
@@ -100,7 +97,6 @@
             </div>
         </div>
 
-        <!-- Coluna: Canceladas -->
         <div class="kanban-coluna" data-status="cancelada">
             <div class="kanban-coluna-titulo" style="color: #dc2626;">
                 Canceladas (<%= aulas.filter(a => a.tipo === 'cancelada').length %>)

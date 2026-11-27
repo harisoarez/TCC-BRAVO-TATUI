@@ -5,7 +5,6 @@ const orquestraController = require("../controllers/orquestraController");
 const authMiddleware = require("../middleware/authMiddleware");
 const { ehAdmin } = require("../utils/admin");
 
-// Middleware para validar se o usuário é Admin ou Owner
 function exigirAdminOuOwner(req, res, next) {
     const usuario = req.user || (req.session && req.session.usuario);
     if (!usuario) {
@@ -25,11 +24,9 @@ function exigirAdminOuOwner(req, res, next) {
     next();
 }
 
-// Rotas públicas
 router.get("/", orquestraController.obterDados);
 router.get("/videos", orquestraController.listarVideos);
 
-// Rotas restritas (Admin e Owner)
 router.put("/", authMiddleware, exigirAdminOuOwner, orquestraController.atualizarConteudo);
 router.post("/videos", authMiddleware, exigirAdminOuOwner, orquestraController.criarVideo);
 router.put("/videos/:id", authMiddleware, exigirAdminOuOwner, orquestraController.atualizarVideo);

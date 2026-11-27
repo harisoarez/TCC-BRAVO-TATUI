@@ -43,7 +43,6 @@ async function paginaListarUsuarios(req, res) {
     });
 }
 
-// Atribuir desconto em porcentagem para um aluno específico (EXCLUSIVO OWNER)
 async function atribuirDesconto(req, res) {
     try {
         const usuario = req.session?.usuario;
@@ -69,7 +68,6 @@ async function atribuirDesconto(req, res) {
     }
 }
 
-// Histórico de mensalidades do aluno (Admin e Owner)
 async function obterHistoricoAluno(req, res) {
     try {
         const usuario = req.session?.usuario;
@@ -92,7 +90,6 @@ async function obterHistoricoAluno(req, res) {
     }
 }
 
-// Alterar curso do aluno (EXCLUSIVO OWNER)
 async function alterarCursoAluno(req, res) {
     try {
         const usuario = req.session?.usuario;
@@ -131,7 +128,6 @@ async function alterarCursoAluno(req, res) {
     }
 }
 
-// Alterar especialidade do professor (EXCLUSIVO OWNER)
 async function alterarEspecialidadeProfessor(req, res) {
     try {
         const usuario = req.session?.usuario;
@@ -170,12 +166,10 @@ async function alterarEspecialidadeProfessor(req, res) {
     }
 }
 
-// Editar dados completos do usuário (Owner total, Admin para alunos)
 async function editarUsuario(req, res) {
     return usuarioController.editarUsuario(req, res);
 }
 
-// Excluir conta de usuário (Owner total, Admin para alunos)
 async function excluirUsuario(req, res) {
     return usuarioController.deletarConta(req, res);
 }

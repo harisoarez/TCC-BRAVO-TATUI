@@ -26,10 +26,8 @@ function exigirAdmin(req, res, next) {
     next();
 }
 
-// Visualização do painel da orquestra
 router.get("/", paginaOrquestraController.paginaOrquestra);
 
-// Ações do formulário administrativo
 router.post("/salvar", exigirAdmin, paginaOrquestraController.salvarConteudo);
 router.post("/videos/criar", exigirAdmin, paginaOrquestraController.criarVideo);
 router.post("/videos/editar/:id", exigirAdmin, paginaOrquestraController.atualizarVideo);

@@ -4,7 +4,6 @@ async function migrate() {
     try {
         console.log("Iniciando migração do Dashboard e Financeiro...");
 
-        // 1. Verificar e adicionar comprovante_url
         const [colsComprovante] = await pool.query(
             "SHOW COLUMNS FROM financeiro_recebimento LIKE 'comprovante_url'"
         );
@@ -17,7 +16,6 @@ async function migrate() {
             console.log("✓ Coluna comprovante_url já existe.");
         }
 
-        // 2. Verificar e adicionar mes_referencia
         const [colsMes] = await pool.query(
             "SHOW COLUMNS FROM financeiro_recebimento LIKE 'mes_referencia'"
         );

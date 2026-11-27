@@ -1,7 +1,6 @@
 const orquestraModel = require("../models/orquestraModel");
 
 const orquestraController = {
-    // Obter dados completos para exibição pública na página
     async obterDados(req, res) {
         try {
             const conteudo = await orquestraModel.obterConteudo();
@@ -40,7 +39,6 @@ const orquestraController = {
         }
     },
 
-    // Atualizar conteúdo da página (Admin e Owner)
     async atualizarConteudo(req, res) {
         try {
             const dados = req.body;
@@ -61,7 +59,6 @@ const orquestraController = {
         }
     },
 
-    // Listar vídeos
     async listarVideos(req, res) {
         try {
             const videos = await orquestraModel.listarVideos(true);
@@ -78,7 +75,6 @@ const orquestraController = {
         }
     },
 
-    // Criar vídeo
     async criarVideo(req, res) {
         try {
             const { titulo, video_url, thumbnail_url, data_apresentacao, ordem } = req.body;
@@ -90,7 +86,6 @@ const orquestraController = {
                 });
             }
 
-            // Normaliza URLs do YouTube se necessário
             let urlFinal = video_url.trim();
             if (urlFinal.includes("watch?v=")) {
                 urlFinal = urlFinal.replace("watch?v=", "embed/");
@@ -120,7 +115,6 @@ const orquestraController = {
         }
     },
 
-    // Atualizar vídeo existente
     async atualizarVideo(req, res) {
         try {
             const id = req.params.id;
@@ -151,7 +145,6 @@ const orquestraController = {
         }
     },
 
-    // Excluir vídeo
     async excluirVideo(req, res) {
         try {
             const id = req.params.id;

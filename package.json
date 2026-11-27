@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "description": "Instituto Musical Bravo Tatuí - Root Runner",
   "scripts": {
+    "local": "node iniciar-local.cjs",
     "start": "npm --prefix Banco-TCC/backend start",
     "dev": "npm --prefix Banco-TCC/backend run dev",
     "seed": "npm --prefix Banco-TCC/backend run seed",
+    "seed:apresentacao": "npm --prefix Banco-TCC/backend run seed:apresentacao",
     "install:backend": "npm --prefix Banco-TCC/backend ci",
     "test": "npm --prefix Banco-TCC/backend test",
     "criar-owner": "npm --prefix Banco-TCC/backend run criar-owner",

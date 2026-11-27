@@ -14,7 +14,6 @@ async function login(req, res) {
 
         const resultado = await authService.login(email, senha);
 
-        // Se houver sessão configurada, armazena para rotas SSR
         if (req.session) {
             await new Promise((ok, falha) => req.session.regenerate(erro => erro ? falha(erro) : ok()));
             req.session.usuario = resultado.usuario;

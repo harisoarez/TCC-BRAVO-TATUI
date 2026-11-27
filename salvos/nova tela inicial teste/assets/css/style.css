@@ -1,10 +1,4 @@
-/* ==========================================================================
-   INSTITUTO MUSICAL BRAVO — TATUÍ / SP
-   Design System & Editorial Stylesheet
-   Harmonizado com a Identidade Tipográfica de TCC-BRAVO-TATUI
-   ========================================================================== */
 
-/* --- @font-face declarations (Fontes Locais) --- */
 @font-face {
   font-family: "Cormorant Garamond";
   src: url('../fonts/Cormorant_Garamond/CormorantGaramond-Light.ttf') format('truetype');
@@ -39,7 +33,6 @@
   font-display: swap;
 }
 
-/* --- Custom Properties / Theme Variables --- */
 :root {
   --bg-abyssal: #000000;
   --bg-primary: #080808;
@@ -47,7 +40,6 @@
   --bg-tertiary: #141414;
   --bg-card: #181818;
 
-  /* Dourado Champanhe Oficial do TCC-BRAVO-TATUI (#F5D696 / rgb(245, 214, 150)) */
   --gold-primary: #f5d696;
   --gold-light: #fff0cc;
   --gold-pale: #fcf4e3;
@@ -60,7 +52,6 @@
   --text-secondary: #cbd5e1;
   --text-muted: #8492a6;
 
-  /* Tipografia: Serifa Fina e Leve (Cormorant Garamond), Display Clássico (Julius Sans One) e Sans (Inter) */
   --font-display: "julius", "Cinzel", "Julius Sans One", serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -73,7 +64,6 @@
   --transition-crossfade: 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* --- Reset & Base --- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -119,7 +109,6 @@ button {
   color: inherit;
 }
 
-/* --- Barra de Rolagem Refinada --- */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -137,7 +126,6 @@ button {
   background: var(--gold-border);
 }
 
-/* --- Container Utility --- */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -147,10 +135,6 @@ button {
   padding-right: var(--container-pad);
 }
 
-/* ==========================================================================
-   [NAVEGAÇÃO SUPERIOR]
-   Fundo preto absoluto. Tipografia limpa, alinhada nas extremidades, sem botões contornados.
-   ========================================================================== */
 .site-header {
   position: fixed;
   top: 0;
@@ -225,7 +209,6 @@ button {
   user-select: none;
 }
 
-/* Botão sem contorno, alinhado à tipografia */
 .nav-btn-text {
   font-family: var(--font-sans);
   background: transparent;
@@ -242,7 +225,6 @@ button {
   color: var(--gold-light);
 }
 
-/* Mobile Toggle Hamburger */
 .mobile-toggle {
   display: none;
   flex-direction: column;
@@ -270,7 +252,6 @@ button {
   transform: translateY(-4px) rotate(-45deg);
 }
 
-/* Mobile Drawer */
 .mobile-drawer {
   position: fixed;
   top: 0;
@@ -348,12 +329,6 @@ button {
   color: var(--gold-primary);
 }
 
-/* ==========================================================================
-   [PRIMEIRA DOBRA — HERO]
-   Fundo preto com fotografia artística em meio-tom escuro.
-   Alinhamento à esquerda, tipografia serifada clássica no título.
-   Chamada de Ação: texto em dourado com sublinhado fino contínuo.
-   ========================================================================== */
 .hero-section {
   position: relative;
   height: 100vh;
@@ -391,7 +366,6 @@ button {
   transform: scale(1.05);
 }
 
-/* Gradiente artístico em meio-tom escuro puxando para o dourado e preto absoluto */
 .hero-overlay {
   position: absolute;
   inset: 0;
@@ -427,7 +401,7 @@ button {
 .hero-title {
   font-family: var(--font-serif);
   font-size: clamp(2.5rem, 5.4vw, 4.6rem);
-  font-weight: 300; /* Tipografia fina, esguia e nobre — zero aspecto de negrito */
+  font-weight: 300;
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--text-primary);
@@ -445,7 +419,6 @@ button {
   margin-bottom: 2.75rem;
 }
 
-/* Chamada de Ação: Texto em dourado com sublinhado fino contínuo */
 .hero-cta-wrapper {
   display: inline-flex;
 }
@@ -479,11 +452,6 @@ button {
   transform: translateX(6px);
 }
 
-/* ==========================================================================
-   [SEGUNDA DOBRA — MANIFESTO]
-   Fundo preto sólido. Coluna única larga, estilo editorial clássico.
-   Apenas uma linha fina vertical dourada dividindo a dobra anterior desta.
-   ========================================================================== */
 .manifesto-section {
   position: relative;
   background-color: #000000;
@@ -492,7 +460,6 @@ button {
   text-align: center;
 }
 
-/* Linha fina vertical dourada */
 .gold-vertical-divider {
   width: 1px;
   height: 90px;
@@ -544,12 +511,6 @@ button {
   margin: 0 auto;
 }
 
-/* ==========================================================================
-   [TERCEIRA DOBRA — OS INSTRUMENTOS]
-   Sem grades de "cards" ou caixas com bordas.
-   Apresentação em lista tipográfica larga, separada apenas por linhas horizontais finíssimas em dourado escuro.
-   Ao passar o mouse sobre a família de instrumentos, a foto de fundo muda suavemente.
-   ========================================================================== */
 .instrumentos-section {
   position: relative;
   background-color: #000000;
@@ -558,7 +519,6 @@ button {
   overflow: hidden;
 }
 
-/* Camada de fundos que trocam suavemente com transição artística */
 .instrument-bg-layer {
   position: absolute;
   inset: 0;
@@ -625,7 +585,6 @@ button {
   color: var(--text-muted);
 }
 
-/* Lista tipográfica larga */
 .instruments-list {
   display: flex;
   flex-direction: column;
@@ -733,7 +692,6 @@ button {
   transform: translateX(0);
 }
 
-/* Link de apoio no final da lista */
 .instruments-footer {
   margin-top: 3.5rem;
   padding-top: 1rem;
@@ -767,12 +725,6 @@ button {
   transform: translateX(5px);
 }
 
-/* ==========================================================================
-   [QUARTA DOBRA — O DIFERENCIAL BRAVO]
-   Layout assimétrico em duas colunas, sem caixas de contorno.
-   À esquerda: título fixo em dourado.
-   À direita: três blocos de texto corrido.
-   ========================================================================== */
 .diferencial-section {
   position: relative;
   background-color: #000000;
@@ -788,7 +740,6 @@ button {
   align-items: start;
 }
 
-/* Coluna da Esquerda (Título Fixo / Sticky) */
 .diferencial-col-left {
   position: sticky;
   top: 7rem;
@@ -818,7 +769,6 @@ button {
   color: var(--gold-primary);
 }
 
-/* Coluna da Direita (Três blocos de texto corrido sem caixas) */
 .diferencial-col-right {
   display: flex;
   flex-direction: column;
@@ -865,11 +815,6 @@ button {
   font-weight: 300;
 }
 
-/* ==========================================================================
-   [QUINTA DOBRA — PARA QUEM É O INSTITUTO]
-   Fundo preto profundo. Três colunas limpas, apenas tipografia branca sobre preto,
-   com os títulos em dourado.
-   ========================================================================== */
 .publico-section {
   position: relative;
   background-color: #050505;
@@ -920,13 +865,6 @@ button {
   font-weight: 300;
 }
 
-/* ==========================================================================
-   [DOBRA FINAL — CONVITE & RODAPÉ]
-   Um grande espaço de respiro.
-   Uma única chamada forte no centro da tela antes dos dados de endereço.
-   Botão sólido em dourado fosco, letras pretas, cantos retos.
-   Rodapé minimalista em 3 colunas.
-   ========================================================================== */
 .convite-section {
   position: relative;
   background-color: #000000;
@@ -972,7 +910,6 @@ button {
   margin-bottom: 3.5rem;
 }
 
-/* Botão Sólido Dourado Fosco, Letras Pretas, Cantos Retos */
 .btn-gold-solid {
   display: inline-block;
   background-color: var(--gold-primary);
@@ -982,7 +919,7 @@ button {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  border-radius: 0; /* Cantos retos */
+  border-radius: 0;
   padding: 1.25rem 2.75rem;
   border: 1px solid var(--gold-primary);
   transition: background-color var(--transition-smooth), color var(--transition-smooth), box-shadow var(--transition-smooth), transform var(--transition-smooth);
@@ -996,9 +933,6 @@ button {
   transform: translateY(-2px);
 }
 
-/* ==========================================================================
-   RODAPÉ (Minimalista, três colunas na base da página)
-   ========================================================================== */
 .site-footer {
   background-color: #000000;
   border-top: 1px solid var(--gold-border-subtle);
@@ -1018,7 +952,6 @@ button {
   flex-direction: column;
 }
 
-/* Coluna 1: Marca */
 .footer-brand-title {
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -1045,7 +978,6 @@ button {
   max-width: 320px;
 }
 
-/* Colunas 2 & 3: Endereço & Atendimento */
 .footer-label {
   font-family: var(--font-display);
   font-size: 0.74rem;
@@ -1090,7 +1022,6 @@ button {
   border-bottom-color: var(--gold-light);
 }
 
-/* Linha inferior de copyright */
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   padding-top: 2rem;
@@ -1106,9 +1037,6 @@ button {
   letter-spacing: 0.05em;
 }
 
-/* ==========================================================================
-   MODAIS INTERATIVOS (Agendar & Horários)
-   ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1260,7 +1188,6 @@ button {
   margin-top: 0.25rem;
 }
 
-/* Grade de Horários Modal */
 .instrument-schedule-list {
   display: flex;
   flex-direction: column;
@@ -1306,9 +1233,6 @@ button {
   border-bottom-color: var(--gold-light);
 }
 
-/* ==========================================================================
-   RESPONSIVIDADE (Tablets & Mobile)
-   ========================================================================== */
 @media (max-width: 1024px) {
   .nav-list {
     display: none;

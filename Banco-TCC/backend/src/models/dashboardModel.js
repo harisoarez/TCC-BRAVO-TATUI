@@ -32,7 +32,6 @@ async function contarProfessores() {
     return linhas[0].total;
 }
 
-// Aniversariantes do mês atual (Outubro / Mês corrente)
 async function aniversariantesDoMes() {
     const [linhas] = await pool.query(
         `SELECT u.nome, u.email, u.telefone, u.foto_url, a.curso, a.data_nascimento,
@@ -45,7 +44,6 @@ async function aniversariantesDoMes() {
     return linhas;
 }
 
-// Cursos e valores de mensalidade configurados pelo Owner
 async function listarCursos() {
     const [linhas] = await pool.query(
         `SELECT idcurso, nome, valor_mensalidade, ativo FROM curso_mensalidade ORDER BY nome ASC`
@@ -112,7 +110,6 @@ async function atualizarValorCurso(idcurso, novoValor) {
     });
 }
 
-// Lista completa de mensalidades dos alunos para o painel
 async function listarMensalidadesAlunos() {
     const [linhas] = await pool.query(
         `SELECT 
@@ -170,7 +167,6 @@ async function listarMensalidadesAlunos() {
     };
 }
 
-// Listagem separada de Usuários: Administradores, Professores e Alunos
 async function listarAdministradores() {
     const [linhas] = await pool.query(
         `SELECT id_usuario, nome, email, telefone, cpf, foto_url, descricao, tipo_usuario, data_cadastro
@@ -273,7 +269,6 @@ async function atualizarCursoAluno(idaluno, novoCurso) {
     });
 }
 
-// Atualizar especialidade do professor (Exclusivo Owner)
 async function atualizarEspecialidadeProfessor(idprofessor, novaEspecialidade) {
     if (!novaEspecialidade) throw new Error("A especialidade é obrigatória.");
 
@@ -288,7 +283,6 @@ async function atualizarEspecialidadeProfessor(idprofessor, novaEspecialidade) {
     return true;
 }
 
-// Histórico de mensalidades de um aluno (para Admin e Owner)
 async function obterHistoricoAluno(idaluno) {
     const [aluno] = await pool.query(
         `SELECT a.idaluno, u.nome, u.email, a.curso, a.desconto_porcentagem
@@ -320,7 +314,6 @@ async function obterHistoricoAluno(idaluno) {
     };
 }
 
-// Validar / Confirmar comprovante enviado pelo aluno (Admin e Owner)
 async function confirmarPagamentoComprovante(idRecebimento) {
     const [resultado] = await pool.query(
         `UPDATE financeiro_recebimento
@@ -332,7 +325,6 @@ async function confirmarPagamentoComprovante(idRecebimento) {
     return resultado.affectedRows > 0;
 }
 
-// Dados para a aba / página "Matrícula" do Aluno
 async function obterMatriculaAluno(idUsuario) {
     const [aluno] = await pool.query(
         `SELECT a.idaluno, a.curso, a.desconto_porcentagem, a.data_nascimento, a.contrato_url,
@@ -357,7 +349,6 @@ async function obterMatriculaAluno(idUsuario) {
 
     if (mensalidadeAtual[0]) mensalidadeAtual[0].status_parcela = statusDaParcela(mensalidadeAtual[0]);
 
-    // Histórico de parcelas
     const [historico] = await pool.query(
         `SELECT r.idfinanceiroRecebimento, r.data_vencimento, r.data_pagamento, r.valor, r.status_parcela, r.forma_pagamento,
                 r.comprovante_url, r.mes_referencia, ${PIX_CONFIRMADO_EM_REVISAO} AS pix_em_revisao
@@ -378,7 +369,6 @@ async function obterMatriculaAluno(idUsuario) {
     };
 }
 
-// Enviar comprovante pelo aluno com validação de propriedade (IDOR fix)
 async function enviarComprovanteAluno(idRecebimento, comprovanteUrl, idUsuario) {
     if (!idUsuario) return false;
     const [resultado] = await pool.query(
@@ -390,7 +380,6 @@ async function enviarComprovanteAluno(idRecebimento, comprovanteUrl, idUsuario) 
     return resultado.affectedRows > 0;
 }
 
-// Atualizar foto de perfil e descrição do usuário
 async function atualizarPerfil(idUsuario, { fotoUrl, descricao, telefone }) {
     const campos = [];
     const params = [];
@@ -419,7 +408,6 @@ async function atualizarPerfil(idUsuario, { fotoUrl, descricao, telefone }) {
     return resultado.affectedRows > 0;
 }
 
-// Métricas e Resumos Financeiros Exclusivos para o Owner
 async function obterResumoFinanceiroOwner() {
     const [pagoMesAtual] = await pool.query(
         `SELECT COALESCE(SUM(valor), 0) AS total, COUNT(*) AS qtd
@@ -472,7 +460,6 @@ async function obterResumoFinanceiroOwner() {
     };
 }
 
-// Dados para os gráficos do painel (comparativo mensal e evolução de usuários)
 async function obterDadosGraficosOwner() {
     async function serieMensal({ inicio, fim }) {
         const [linhas] = await pool.query(
@@ -503,7 +490,6 @@ async function obterDadosGraficosOwner() {
     };
 }
 
-// Registrar pagamento manual de mensalidade com anexo de comprovante
 async function registrarPagamento({ idRecebimento, dataPagamento, formaPagamento, comprovanteUrl }) {
     const dataFinal = dataPagamento ? `${dataPagamento} 12:00:00` : new Date();
 

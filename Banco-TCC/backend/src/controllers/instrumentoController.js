@@ -3,7 +3,6 @@ const path = require("path");
 const fs = require("fs");
 
 const instrumentoController = {
-    // GET /api/instrumentos
     async listar(req, res) {
         try {
             const { categoria, busca, aulas, eventos, ativo } = req.query;
@@ -30,7 +29,6 @@ const instrumentoController = {
         }
     },
 
-    // GET /api/instrumentos/:id
     async obterPorId(req, res) {
         try {
             const { id } = req.params;
@@ -56,7 +54,6 @@ const instrumentoController = {
         }
     },
 
-    // GET /api/instrumentos/categorias
     async listarCategorias(req, res) {
         try {
             const categorias = await instrumentoModel.listarCategorias();
@@ -73,7 +70,6 @@ const instrumentoController = {
         }
     },
 
-    // GET /api/instrumentos/estatisticas
     async obterEstatisticas(req, res) {
         try {
             const stats = await instrumentoModel.obterEstatisticas();
@@ -90,7 +86,6 @@ const instrumentoController = {
         }
     },
 
-    // POST /api/instrumentos
     async criar(req, res) {
         try {
             const {
@@ -145,7 +140,6 @@ const instrumentoController = {
         }
     },
 
-    // PUT /api/instrumentos/:id
     async atualizar(req, res) {
         try {
             const { id } = req.params;
@@ -205,11 +199,10 @@ const instrumentoController = {
         }
     },
 
-    // PATCH /api/instrumentos/:id/status
     async alternarStatus(req, res) {
         try {
             const { id } = req.params;
-            const { campo } = req.body; // 'ativo', 'disponivel_aulas', 'disponivel_eventos'
+            const { campo } = req.body;
 
             const instrumento = await instrumentoModel.buscarPorId(id);
             if (!instrumento) {
@@ -237,7 +230,6 @@ const instrumentoController = {
         }
     },
 
-    // DELETE /api/instrumentos/:id
     async excluir(req, res) {
         try {
             const { id } = req.params;

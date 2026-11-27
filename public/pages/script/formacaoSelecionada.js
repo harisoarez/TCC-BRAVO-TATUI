@@ -1,7 +1,5 @@
-// Formação Selecionada - Instituto Bravo Tatuí
 
 (function () {
-    // 1. Dicionário Completo das 16 Formações do Instituto Bravo Tatuí
     const formacoesData = {
         plus: {
             id: "plus",
@@ -468,7 +466,6 @@
         }
     };
 
-    // 2. Catálogo Completo de Instrumentos para Escolha Personalizada ('Faça do seu Jeito')
     const catalogoInstrumentos = [
         {
             categoria: "Cordas de Arco & Harpa", itens: [
@@ -514,13 +511,10 @@
         }
     ];
 
-    // Conjunto de instrumentos selecionados pelo cliente na formação personalizada (inicia vazio)
     let instrumentosSelecionados = new Set();
 
-    // Array ordenado para permitir navegação Anterior / Próximo e geração do carrossel
     const listaFormacoesIds = Object.keys(formacoesData);
 
-    // 3. Auxiliar para conversão de Hex para RGBA (para sombras, brilhos e transparências harmônicas)
     function hexParaRgba(hex, alpha) {
         let c = hex.replace("#", "");
         if (c.length === 3) {
@@ -533,14 +527,12 @@
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    // 4. Montar a Área Interativa de Escolha de Instrumentos ('Faça do seu Jeito')
 
     async function carregarInstrumentosDaApi() {
         try {
             const resp = await fetch(`/api/instrumentos?eventos=1&ativo=1`);
             const dados = await resp.json();
             if (dados.sucesso && Array.isArray(dados.dados) && dados.dados.length > 0) {
-                // Agrupa instrumentos por categoria dinamicamente
                 const mapaCategorias = {};
                 dados.dados.forEach(inst => {
                     const cat = inst.categoria || "Geral";
@@ -562,7 +554,6 @@
                 renderizarHtmlSeletorInstrumentos();
             }
         } catch (e) {
-            // Usa o catálogo padrão pré-definido
         }
     }
 
@@ -608,7 +599,6 @@
         carregarInstrumentosDaApi();
     }
 
-    // Alternar instrumento ao clicar
     window.toggleInstrumentoPersonalizado = function (nomeInstrumento) {
         if (instrumentosSelecionados.has(nomeInstrumento)) {
             instrumentosSelecionados.delete(nomeInstrumento);
@@ -616,7 +606,6 @@
             instrumentosSelecionados.add(nomeInstrumento);
         }
 
-        // Atualizar classes dos cards na interface
         document.querySelectorAll(".custom-inst-card").forEach(el => {
             const nomeCard = el.getAttribute("data-nome");
             if (instrumentosSelecionados.has(nomeCard)) {
@@ -637,7 +626,6 @@
         atualizarResumoPersonalizado();
     };
 
-    // Atualiza a caixa de resumo e o link dinâmico de orçamento no WhatsApp
     function atualizarResumoPersonalizado() {
         const contadorEl = document.getElementById("contadorInstrumentos");
         const tagsContainer = document.getElementById("tagsInstrumentosSelecionados");
@@ -661,7 +649,6 @@
         window.atualizarMensagemWhatsappPersonalizada();
     }
 
-    // Monta a mensagem personalizada do WhatsApp com base nos instrumentos e observações
     window.atualizarMensagemWhatsappPersonalizada = function () {
         const btnWhatsapp = document.getElementById("btnWhatsapp");
         const textoBtn = document.getElementById("textoBtnWhatsapp");
@@ -687,23 +674,19 @@
         }
     };
 
-    // 5. Renderização Dinâmica da Formação Selecionada
     function renderizarFormacao(formacaoId) {
         const dados = formacoesData[formacaoId] || formacoesData.plus;
         const idAtivo = dados.id;
         const isPersonalizada = idAtivo === "personalizada";
 
-        // Atualizar título da página
         const nomeCompleto = dados.prefixo ? `${dados.prefixo} ${dados.nome}` : dados.nome;
         document.title = `${nomeCompleto} | Instituto Musical Bravo Tatuí`;
 
-        // Atualizar breadcrumbs trail
         const breadcrumbCurrent = document.getElementById("breadcrumbCurrent");
         if (breadcrumbCurrent) {
             breadcrumbCurrent.textContent = nomeCompleto;
         }
 
-        // Atualizar CSS Custom Properties dinamicamente no elemento raiz
         const root = document.documentElement;
         const cor = dados.cor;
         root.style.setProperty("--formation-color", cor);
@@ -714,7 +697,6 @@
         root.style.setProperty("--navbar-formation-bg", `linear-gradient(180deg, ${hexParaRgba(cor, 0.08)} 0%, #090a12 100%)`);
         root.style.setProperty("--navbar-formation-border", hexParaRgba(cor, 0.28));
 
-        // Atualizar Header & Hero
         const badgeTexto = document.getElementById("badgeTexto");
         if (badgeTexto) badgeTexto.textContent = dados.badge;
 
@@ -733,7 +715,6 @@
         const descricaoEl = document.getElementById("descricaoLonga");
         if (descricaoEl) descricaoEl.textContent = dados.descricao;
 
-        // Alternar entre Seção de Instrumentos Padrão e o Seletor Interativo da Personalizada
         const secaoPadrao = document.getElementById("secaoInstrumentosPadrao");
         const secaoPersonalizada = document.getElementById("secaoInstrumentosPersonalizada");
         const secaoPlaylist = document.getElementById("secaoPlaylist");
@@ -747,7 +728,7 @@
             if (secaoPersonalizada) secaoPersonalizada.style.display = "block";
             if (secaoPlaylist) secaoPlaylist.style.display = "none";
             if (secaoAvisoCustom) secaoAvisoCustom.style.display = "block";
-            if (secaoOcasioes) secaoOcasioes.style.display = "none"; // Remove o card de recomendações de ocasiões na página "Faça do seu jeito"
+            if (secaoOcasioes) secaoOcasioes.style.display = "none";
             if (tituloCta) tituloCta.textContent = "Seu Projeto Sob Medida";
             if (descricaoCta) descricaoCta.textContent = "Converse diretamente com o Maestro para alinhar os arranjos, horários e sonorização para o seu evento.";
             window.limparInstrumentosPersonalizados();
@@ -760,7 +741,6 @@
             if (tituloCta) tituloCta.textContent = `Deseja a formação ${nomeCompleto} no seu Evento?`;
             if (descricaoCta) descricaoCta.textContent = "Receba atendimento exclusivo e tire todas as suas dúvidas diretamente com a equipe artística do Instituto Musical Bravo Tatuí.";
 
-            // Atualizar Instrumentos Inclusos da formação fixa
             const instContainer = document.getElementById("instrumentosContainer");
             if (instContainer) {
                 instContainer.innerHTML = dados.instrumentos.map(inst => `
@@ -774,7 +754,6 @@
                 `).join("");
             }
 
-            // Atualizar Vídeos e Demonstração de Repertório
             const playlistContainer = document.getElementById("playlistContainer");
             if (playlistContainer) {
                 if (dados.playlist && dados.playlist.length > 0) {
@@ -823,7 +802,6 @@
                 }
             }
 
-            // Atualizar link padrão do WhatsApp
             const btnWhatsapp = document.getElementById("btnWhatsapp");
             const textoBtn = document.getElementById("textoBtnWhatsapp");
             if (btnWhatsapp) {
@@ -835,7 +813,6 @@
             }
         }
 
-        // Atualizar Ocasiões Ideais
         const ocasioesContainer = document.getElementById("ocasioesContainer");
         if (ocasioesContainer) {
             ocasioesContainer.innerHTML = dados.ocasioes.map(oc => `
@@ -849,7 +826,6 @@
             `).join("");
         }
 
-        // Atualizar Estilos & Repertório
         const estilosContainer = document.getElementById("estilosContainer");
         if (estilosContainer) {
             estilosContainer.innerHTML = dados.estilos.map(estilo => `
@@ -860,7 +836,6 @@
             `).join("");
         }
 
-        // Atualizar Imagem Showcase
         const imgEl = document.getElementById("imagemFormacao");
         if (imgEl) {
             imgEl.src = dados.imagem;
@@ -872,7 +847,6 @@
             tagFoto.textContent = `Bravo Tatuí • ${nomeCompleto}`;
         }
 
-        // Atualizar Navegação Próximo / Anterior
         const currentIndex = listaFormacoesIds.indexOf(idAtivo);
         const prevIndex = (currentIndex - 1 + listaFormacoesIds.length) % listaFormacoesIds.length;
         const nextIndex = (currentIndex + 1) % listaFormacoesIds.length;
@@ -896,11 +870,9 @@
             labelNext.style.color = nextFormacao.cor;
         }
 
-        // Atualizar os Pills de Todas as Formações no Rodapé
         atualizarPillsStrip(idAtivo);
     }
 
-    // 6. Montar Pill Strip de Todas as Formações no Rodapé
     function popularControlesDeNavegacao() {
         const pillsTrack = document.getElementById("pillsTrack");
         if (pillsTrack) {
@@ -938,11 +910,9 @@
         });
     }
 
-    // 7. Efeito Interativo de Play nas Músicas da Playlist
     window.toggleTrackPlay = function (elementoTrack) {
         const estaAtivo = elementoTrack.classList.contains("tocando");
 
-        // Pausar outros
         document.querySelectorAll(".playlist-track").forEach(tr => {
             tr.classList.remove("tocando");
             const btn = tr.querySelector(".btn-play-sim");
@@ -960,7 +930,6 @@
         }
     };
 
-    // 8. Inicialização
     function iniciar() {
         popularControlesDeNavegacao();
         inicializarSeletorDeInstrumentos();
@@ -974,7 +943,6 @@
 
         renderizarFormacao(idParam);
 
-        // Suporte ao botão voltar/avançar do navegador
         window.addEventListener("popstate", () => {
             const currentParams = new URLSearchParams(window.location.search);
             const currentId = currentParams.get("id") || "plus";

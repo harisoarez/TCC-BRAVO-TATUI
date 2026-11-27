@@ -1,29 +1,24 @@
-// Instrumento Selecionado - Instituto Bravo Tatuí
 
 (function () {
 
     const params = new URLSearchParams(window.location.search);
     const idParam = params.get("id");
 
-    // Elementos do DOM - Instrumento
     const elTitulo = document.getElementById("instrumentoTitulo");
     const elCategoriaBadge = document.getElementById("instrumentoCategoriaBadge");
     const elDescricao = document.getElementById("instrumentoDescricao");
     const elImagem = document.getElementById("instrumentoImagem");
 
-    // Elementos do DOM - Professores (Card Inferior)
     const elProfTitulo = document.getElementById("professoresTitulo");
     const elProfTexto = document.getElementById("professoresTexto");
     const elProfDestaques = document.getElementById("professoresDestaques");
     const elBtnAcaoProfessores = document.getElementById("btnAcaoProfessores");
 
-    // Elementos do DOM - Admin
     const elAdminControls = document.getElementById("adminControlsInstrumento");
     const elAdminTopBar = document.getElementById("adminTopBarIndicador");
     const elLinkPainelAdmin = document.getElementById("linkPainelAdmin");
     const elBtnEditarDescricao = document.getElementById("btnEditarDescricao");
 
-    // Elementos do DOM - Modal de Edição
     const elModal = document.getElementById("modalEditarDescricao");
     const elModalCard = document.querySelector(".modal-card-inst");
     const elFormEdicao = document.getElementById("formEditarDescricao");
@@ -38,7 +33,6 @@
     const elModalFeedback = document.getElementById("modalFeedbackMsg");
     const elToast = document.getElementById("toastNotificacao");
 
-    // Mapa oficial das imagens da página de instrumentos
     const IMAGENS_INSTRUMENTOS_PAGINA = {
         "1": "../images/piano.png",
         "2": "../images/violino.png",
@@ -149,7 +143,6 @@
         }
     };
 
-    // Estado da Aplicação
     const idInicial = idParam || "1";
     const instInicial = CATALOGO_PADRAO[String(idInicial)] || CATALOGO_PADRAO["1"];
     let instrumentoAtual = { ...instInicial };
@@ -157,7 +150,6 @@
     let usuarioLogado = null;
     let isAdmin = false;
 
-    // Autenticação e permissões
 
     function checarPermissoesAdmin() {
         let u = null;
@@ -190,9 +182,7 @@
         }
     }
 
-    // Carregamento do instrumento
     async function carregarDetalhesInstrumento() {
-        // Se idParam estiver ausente, carrega instrumento 1 (Piano por padrão)
         const idFinal = idParam || 1;
         const padrao = CATALOGO_PADRAO[String(idFinal)] || {
             id_instrumento: idFinal,
@@ -202,7 +192,7 @@
             descricao: "Carregando informações e detalhes do instrumento no Instituto Bravo Tatuí..."
         };
 
-        // Pré-carregamento imediato via catálogo padrão (0ms) para evitar qualquer flash
+        // Exibe o catálogo local enquanto aguarda a API para evitar a tela vazia.
         instrumentoAtual = { ...padrao };
         descricaoOriginal = instrumentoAtual.descricao;
         renderizarInstrumentoNaTela();
@@ -266,7 +256,6 @@
         }
     }
 
-    // Informações dos professores
     async function carregarInformacoesProfessores() {
         const nomeInst = instrumentoAtual.nome || "Instrumento";
 
@@ -283,7 +272,6 @@
             elBtnAcaoProfessores.href = `https://wa.me/5515996257683?text=${msgWhatsApp}`;
         }
 
-        // Consulta professores cadastrados no sistema que lecionam o instrumento
         try {
             const resp = await fetch(`/api/professores`);
             const dados = await resp.json();
@@ -346,7 +334,6 @@
         }
     }
 
-    // Edição da descrição do instrumento
     function abrirModalEdicao() {
         if (!isAdmin) {
             exibirToast("Acesso restrito: faça login como administrador.", "erro");
@@ -412,7 +399,6 @@
             return;
         }
 
-        // Estado visual de carregamento
         if (elBtnSalvarDesc) elBtnSalvarDesc.disabled = true;
         if (elTextoBtnSalvar) elTextoBtnSalvar.textContent = "Salvando...";
 
@@ -431,7 +417,6 @@
             const dados = await resp.json();
 
             if (dados.sucesso) {
-                // Atualiza o estado em memória e na interface imediatamente
                 instrumentoAtual.descricao = novaDescricao;
                 if (elDescricao) {
                     elDescricao.textContent = novaDescricao;
@@ -488,7 +473,6 @@
             elBtnCancelarEdicao.addEventListener("click", fecharModalEdicao);
         }
 
-        // Clique fora do card fecha o modal
         if (elModal) {
             elModal.addEventListener("click", function (e) {
                 if (e.target === elModal) {
@@ -497,19 +481,16 @@
             });
         }
 
-        // Tecla Escape fecha o modal
         document.addEventListener("keydown", function (e) {
             if (e.key === "Escape" && elModal && elModal.style.display === "flex") {
                 fecharModalEdicao();
             }
         });
 
-        // Contador de caracteres em tempo real
         if (elTextareaDesc) {
             elTextareaDesc.addEventListener("input", atualizarContadorCaracteres);
         }
 
-        // Botão Restaurar Original
         if (elBtnRestaurar) {
             elBtnRestaurar.addEventListener("click", restaurarDescricaoOriginal);
         }

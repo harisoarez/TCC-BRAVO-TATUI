@@ -1,4 +1,3 @@
-// Cardápio - Coffee Bravo
 
 (function () {
     const STORAGE_CARRINHO_KEY = "coffee_bravo_carrinho_v1";
@@ -25,7 +24,6 @@
 
     
 
-    // Permissões
     function checarPermissoesAdmin() {
         let u = null;
         try {
@@ -57,7 +55,6 @@
         }
     }
 
-    // Carregar cardápio
     async function carregarCardapio() {
         const grid = document.getElementById("gridProdutos");
         if (!grid) return;
@@ -96,7 +93,6 @@
         }
     }
 
-    // Categorias
     function construirAbasCategorias() {
         const container = document.getElementById("categoriasTabs");
         if (!container) return;
@@ -141,7 +137,6 @@
         });
     }
 
-    // Renderizar produtos
     function renderizarProdutos() {
         const grid = document.getElementById("gridProdutos");
         const contador = document.getElementById("contadorTotalItens");
@@ -265,7 +260,6 @@
             .join("");
     }
 
-    // Eventos de busca e modais
     function configurarEventos() {
         const inputBusca = document.getElementById("campoBuscaCardapio");
         if (inputBusca) {
@@ -319,7 +313,6 @@
         });
     }
 
-    // Funções administrativas
     window.abrirModalPublicNovo = function () {
         const modal = document.getElementById("modalPublicItem");
         const form = document.getElementById("formCardapioPublic");
@@ -488,7 +481,6 @@
         }
     }
 
-    // Carrinho
 
     function carregarCarrinhoStorage() {
         try {
@@ -496,7 +488,6 @@
             if (salvo) {
                 const parsed = JSON.parse(salvo);
                 if (Array.isArray(parsed)) {
-                    // Garante que nenhum item no carrinho ultrapasse o limite de 5 unidades
                     carrinho = parsed.map((item) => ({
                         ...item,
                         quantidade: Math.min(Math.max(Number(item.quantidade) || 1, 1), LIMITE_QTD_POR_ITEM),
@@ -730,7 +721,6 @@
         }, 3200);
     }
 
-    // Ações do carrinho
     window.adicionarAoCarrinho = function (id) {
         const item = todosItens.find((i) => Number(i.id_item) === Number(id));
         if (!item) return;
@@ -938,7 +928,6 @@
         window.location.assign(url);
     };
 
-    // Inicialização
     function iniciar() {
         carregarCarrinhoStorage();
         checarPermissoesAdmin();

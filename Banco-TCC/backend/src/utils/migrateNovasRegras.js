@@ -4,7 +4,6 @@ async function migrateNovasRegras() {
     try {
         console.log("Iniciando migração de banco para novas regras (Cursos, Descontos, Status em Análise e Perfil)...");
 
-        // 1. Tabela curso_mensalidade
         await pool.query(`
             CREATE TABLE IF NOT EXISTS curso_mensalidade (
                 idcurso INT AUTO_INCREMENT PRIMARY KEY,
@@ -15,7 +14,6 @@ async function migrateNovasRegras() {
         `);
         console.log("✓ Tabela curso_mensalidade pronta.");
 
-        // Inserir cursos padrão do Instituto Bravo se não existirem
         const cursosPadrao = [
             { nome: "Piano", valor: 210.00 },
             { nome: "Violino", valor: 195.00 },
@@ -38,7 +36,6 @@ async function migrateNovasRegras() {
         }
         console.log("✓ Cursos padrão inseridos/atualizados.");
 
-        // 2. Colunas em aluno (curso e desconto_porcentagem)
         const [colsAlunoCurso] = await pool.query("SHOW COLUMNS FROM aluno LIKE 'curso'");
         if (colsAlunoCurso.length === 0) {
             await pool.query("ALTER TABLE aluno ADD COLUMN curso VARCHAR(100) NULL DEFAULT 'Piano'");
@@ -51,7 +48,6 @@ async function migrateNovasRegras() {
             console.log("✓ Coluna aluno.desconto_porcentagem adicionada.");
         }
 
-        // 3. Coluna descricao em usuario_login e ampliação de colunas para suportar multi-seleção
         const [colsUserDesc] = await pool.query("SHOW COLUMNS FROM usuario_login LIKE 'descricao'");
         if (colsUserDesc.length === 0) {
             await pool.query("ALTER TABLE usuario_login ADD COLUMN descricao TEXT NULL");
@@ -63,14 +59,13 @@ async function migrateNovasRegras() {
         await pool.query("ALTER TABLE aula MODIFY COLUMN instrumento VARCHAR(150) NULL");
         console.log("✓ Colunas tipo_instrumento e curso ampliadas para VARCHAR(500) para suportar múltiplos cursos e especialidades.");
 
-        // 4. Modificar status_parcela em financeiro_recebimento para incluir 'em_analise'
         await pool.query(`
             ALTER TABLE financeiro_recebimento 
             MODIFY COLUMN status_parcela ENUM('pendente', 'em_analise', 'pago', 'atrasado') DEFAULT 'pendente'
         `);
         console.log("✓ status_parcela atualizado com 'em_analise'.");
 
-        // 5. Associar cursos variados aos alunos para testar
+        // Os comandos abaixo alteram registros existentes para simular dados de teste.
         const cursosAtribuir = ["Piano", "Violino", "Bateria", "Canto", "Violão", "Clarinete", "Saxofone", "Flauta"];
         const [alunos] = await pool.query("SELECT idaluno FROM aluno ORDER BY idaluno ASC");
         for (let i = 0; i < alunos.length; i++) {
@@ -79,7 +74,6 @@ async function migrateNovasRegras() {
         }
         console.log("✓ Alunos associados a cursos com sucesso.");
 
-        // 6. Colocar um aluno em 'em_analise' com comprovante para teste de verificação
         if (alunos.length > 2) {
             await pool.query(`
                 UPDATE financeiro_recebimento

@@ -2,7 +2,6 @@ const cardapioModel = require("../models/cardapioModel");
 const { ehAdmin, ehOwner } = require("../utils/admin");
 
 const paginaCardapioController = {
-    // Renderiza a página administrativa de gestão do cardápio
     async paginaCardapio(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario);
@@ -14,7 +13,6 @@ const paginaCardapioController = {
             const isAdmin = ehAdmin(usuario);
             const isOwner = ehOwner(usuario);
 
-            // Alunos são redirecionados para a visualização pública do cardápio
             if (!isAdmin) {
                 return res.redirect("/site/cardapio.html");
             }
@@ -42,7 +40,6 @@ const paginaCardapioController = {
         }
     },
 
-    // Criar item via formulário SSR do painel
     async criarItem(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;
@@ -77,7 +74,6 @@ const paginaCardapioController = {
         }
     },
 
-    // Atualizar item via formulário SSR do painel
     async atualizarItem(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;
@@ -113,7 +109,6 @@ const paginaCardapioController = {
         }
     },
 
-    // Alternar status de disponibilidade
     async alternarStatus(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;
@@ -135,7 +130,6 @@ const paginaCardapioController = {
         }
     },
 
-    // Excluir item
     async excluirItem(req, res) {
         try {
             const usuario = res.locals.usuario || (req.session && req.session.usuario) || req.user;

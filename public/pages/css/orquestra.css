@@ -2,29 +2,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap');
 
 :root {
-    /* Paleta Nobre Dourada Sinfônica - Instituto Bravo Tatuí */
-    --orq-bg-principal: #090807;       /* Base profunda escura clássica */
-    --orq-bg-card: #181511;            /* Tom escuro com toque nobre dourado */
-    --orq-bg-card-hover: #241e16;      /* Destaque dourado nobre no hover */
-    --orq-bg-elevated: #12100d;        /* Fundo elevado / caixas internas */
-    --orq-borda-sutil: rgba(245, 214, 150, 0.14); /* Borda dourada discreta */
-    --orq-borda-suave: rgba(245, 214, 150, 0.25); /* Borda dourada luminosa sutil */
-    --orq-borda-destaque: #d4af37;     /* Dourado nobre clássico */
-    --orq-borda-hover: #F5D696;        /* Dourado Instituto Bravo Tatuí */
+    --orq-bg-principal: #090807;
+    --orq-bg-card: #181511;
+    --orq-bg-card-hover: #241e16;
+    --orq-bg-elevated: #12100d;
+    --orq-borda-sutil: rgba(245, 214, 150, 0.14);
+    --orq-borda-suave: rgba(245, 214, 150, 0.25);
+    --orq-borda-destaque: #d4af37;
+    --orq-borda-hover: #F5D696;
 
-    /* Gradiente de Fundo com as Cores Institucionais Douradas & Ébano */
-    --orq-gradiente-bg-1: #1a1610;   /* Cor central iluminada com nuance dourada */
-    --orq-gradiente-bg-2: #100e0a;   /* Transição escura suave */
-    --orq-gradiente-bg-3: #080706;   /* Base ultra profunda clássica */
+    --orq-gradiente-bg-1: #1a1610;
+    --orq-gradiente-bg-2: #100e0a;
+    --orq-gradiente-bg-3: #080706;
 
-    /* Tipografia e Textos Suaves */
-    --orq-texto-principal: #f5f0e6;   /* Marfim suave claríssimo */
-    --orq-texto-titulo: #ffffff;      /* Branco puro para títulos */
-    --orq-texto-secundario: #d1c7b7; /* Tom quente elegante */
-    --orq-texto-muted: #968e82;      /* Tom atenuado elegante */
-    --orq-acento-vinho: #c59f48;      /* Dourado de destaque */
-    --orq-acento-rosa: #F5D696;       /* Dourado Instituto Bravo Tatuí */
-    --orq-acento-gelo: #fff5dd;       /* Champanhe dourado claríssimo */
+    --orq-texto-principal: #f5f0e6;
+    --orq-texto-titulo: #ffffff;
+    --orq-texto-secundario: #d1c7b7;
+    --orq-texto-muted: #968e82;
+    --orq-acento-vinho: #c59f48;
+    --orq-acento-rosa: #F5D696;
+    --orq-acento-gelo: #fff5dd;
 }
 
 * {
@@ -47,7 +44,6 @@ body {
     position: relative;
 }
 
-/* Fundo com iluminação pontilhada ambiente sutil na trama */
 body::before {
     content: "";
     position: fixed;
@@ -62,7 +58,6 @@ body::before {
     z-index: 0;
 }
 
-/* Ambient Golden Glow no Topo (Semelhante às Formações) */
 body::after {
     content: "";
     position: fixed;
@@ -79,7 +74,6 @@ body::after {
 }
 
 
-/* Cabeçalho Superior Instagram - Branco Puro */
 .container-orquestra .header,
 .header {
     background-color: transparent !important;
@@ -114,7 +108,6 @@ body::after {
 
 
 
-/* Topo e Ações */
 .orquestra-topo-acoes-wrapper {
     width: 100%;
     padding: 16px 2% 0 2%;
@@ -155,7 +148,6 @@ body::after {
     box-shadow: 0 4px 14px rgba(245, 214, 150, 0.25);
 }
 
-/* Card de Edição Administrativa (Centralizado, Sofisticado e Limpo) */
 .barra-admin-orquestra {
     width: 100%;
     max-width: 580px;
@@ -176,7 +168,7 @@ body::after {
 }
 
 @keyframes slideDownBar {
-    from { opacity: 0; /* hover float removed */ }
+    from { opacity: 0; }
     to { opacity: 1; transform: translateY(0); }
 }
 
@@ -240,9 +232,6 @@ body::after {
     border-color: rgba(245, 214, 150, 0.6);
 }
 
-/* =========================================================
-   Conteúdo Principal da Página
-   ========================================================= */
 .orquestra-main {
     width: 100%;
     max-width: 1080px;
@@ -276,7 +265,6 @@ body::after {
     text-align: center;
 }
 
-/* Palavra ORQUESTRA com cor sólida dourada nobre - SEM degradê de fonte */
 .palavra-orquestra {
     color: var(--orq-acento-rosa, #F5D696);
     background: none !important;
@@ -303,9 +291,6 @@ body::after {
     letter-spacing: 0.2px;
 }
 
-/* =========================================================
-   Hero Section: Imagem em Concerto
-   ========================================================= */
 .orquestra-hero-section {
     width: 100%;
     max-width: 1040px;
@@ -355,9 +340,6 @@ body::after {
     font-weight: 400;
 }
 
-/* =========================================================
-   Grid de Conteúdo em Duas Colunas
-   ========================================================= */
 .orquestra-content-grid {
     display: grid;
     grid-template-columns: 1fr 340px;
@@ -368,7 +350,6 @@ body::after {
     margin: 0 auto;
 }
 
-/* Cabeçalho da Seção com Linha Decorativa */
 .secao-header-com-linha {
     display: flex;
     align-items: center;
@@ -392,9 +373,6 @@ body::after {
     background: linear-gradient(90deg, rgba(245, 214, 150, 0.4) 0%, rgba(245, 214, 150, 0.04) 100%);
 }
 
-/* =========================================================
-   Coluna Principal: História
-   ========================================================= */
 .secao-historia {
     margin-bottom: 10px;
 }
@@ -446,9 +424,6 @@ body::after {
     border-radius: 6px;
 }
 
-/* =========================================================
-   Divisor Ornamental Dourado / Nobre
-   ========================================================= */
 .divisor-ornamental {
     display: flex;
     align-items: center;
@@ -470,9 +445,6 @@ body::after {
     justify-content: center;
 }
 
-/* =========================================================
-   Coluna Principal: Vídeos e Apresentações
-   ========================================================= */
 .grid-videos {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -499,7 +471,6 @@ body::after {
 }
 
 .card-video:hover .video-thumbnail-container {
-    /* hover float removed */
     border-color: #F5D696;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8), 0 0 16px rgba(245, 214, 150, 0.25);
 }
@@ -539,7 +510,6 @@ body::after {
     letter-spacing: 0.5px;
 }
 
-/* Botão Play Translúcido */
 .video-play-btn {
     position: absolute;
     top: 50%;
@@ -587,7 +557,6 @@ body::after {
     color: var(--orq-texto-secundario, #cbd5e1);
 }
 
-/* Botão YouTube Oficial */
 .youtube-btn-wrapper {
     display: flex;
     justify-content: center;
@@ -615,13 +584,9 @@ body::after {
     background-color: #382e1e;
     border-color: #F5D696;
     color: #ffffff;
-    /* hover float removed */
     box-shadow: 0 6px 18px rgba(245, 214, 150, 0.25);
 }
 
-/* =========================================================
-   Coluna Lateral: Cards Refinados (Informações, Maestro, Convite)
-   ========================================================= */
 .coluna-lateral {
     display: flex;
     flex-direction: column;
@@ -659,7 +624,6 @@ body::after {
     text-transform: uppercase;
 }
 
-/* Itens de Informações Gerais */
 .card-lateral-conteudo {
     display: flex;
     flex-direction: column;
@@ -723,7 +687,6 @@ body::after {
     transform: translateX(4px);
 }
 
-/* Card O Maestro */
 .maestro-header {
     display: flex;
     align-items: center;
@@ -798,7 +761,6 @@ body::after {
     text-align: justify;
 }
 
-/* Card 3: Audições */
 .card-audicoes {
     background: linear-gradient(180deg, rgba(32, 27, 19, 0.92) 0%, rgba(16, 14, 10, 0.98) 100%);
     border-color: rgba(245, 214, 150, 0.32);
@@ -833,9 +795,6 @@ body::after {
     color: #080808;
 }
 
-/* =========================================================
-   Modal de Reprodução de Vídeo (Lightbox)
-   ========================================================= */
 .video-modal {
     position: fixed;
     inset: 0;
@@ -935,9 +894,6 @@ body::after {
     border: none;
 }
 
-/* =========================================================
-   Modal de Edição CRUD (In-Page Admin)
-   ========================================================= */
 .modal-admin-backdrop {
     position: fixed;
     inset: 0;
@@ -1231,9 +1187,6 @@ body::after {
     background: linear-gradient(135deg, #fff0cf 0%, #F5D696 100%);
 }
 
-/* =========================================================
-   Responsividade
-   ========================================================= */
 @media (max-width: 960px) {
     .orquestra-content-grid {
         grid-template-columns: 1fr;
@@ -1335,9 +1288,6 @@ body::after {
 }
 
 
-/* ==========================================================================
-   ACESSIBILIDADE: FOCO & REDUÇÃO DE MOVIMENTO
-   ========================================================================== */
 :focus-visible {
     outline: 2px solid #F5D696;
     outline-offset: 2px;

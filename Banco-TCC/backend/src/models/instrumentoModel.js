@@ -1,7 +1,6 @@
 const pool = require("../config/database");
 
 const instrumentoModel = {
-    // Garante que a tabela exista e tenha itens padrão iniciais
     async garantirTabela() {
         try {
             await pool.query(`
@@ -50,7 +49,6 @@ const instrumentoModel = {
         }
     },
 
-    // Listar todos com filtros flexíveis
     async listarTodos(filtros = {}) {
         try {
             let sql = `
@@ -123,7 +121,6 @@ const instrumentoModel = {
         }
     },
 
-    // Buscar instrumento por ID
     async buscarPorId(id) {
         try {
             const sql = `
@@ -147,7 +144,6 @@ const instrumentoModel = {
         }
     },
 
-    // Criar novo instrumento
     async criar(dados) {
         try {
             const sql = `
@@ -174,7 +170,6 @@ const instrumentoModel = {
         }
     },
 
-    // Atualizar instrumento existente
     async atualizar(id, dados) {
         try {
             const campos = [];
@@ -230,7 +225,6 @@ const instrumentoModel = {
         }
     },
 
-    // Alternar status (ativo, aulas, eventos)
     async alternarStatus(id, campo = "ativo") {
         try {
             const camposPermitidos = ["ativo", "disponivel_aulas", "disponivel_eventos"];
@@ -247,7 +241,6 @@ const instrumentoModel = {
         }
     },
 
-    // Excluir instrumento
     async excluir(id) {
         try {
             const [resultado] = await pool.query("DELETE FROM instrumento WHERE id_instrumento = ?", [id]);
@@ -258,7 +251,6 @@ const instrumentoModel = {
         }
     },
 
-    // Listar categorias distintas cadastradas
     async listarCategorias() {
         try {
             const [linhas] = await pool.query("SELECT DISTINCT categoria FROM instrumento ORDER BY categoria ASC");
@@ -269,7 +261,6 @@ const instrumentoModel = {
         }
     },
 
-    // Estatísticas para o Dashboard Administrativo
     async obterEstatisticas() {
         try {
             const [linhasTotal] = await pool.query("SELECT COUNT(*) AS total FROM instrumento");

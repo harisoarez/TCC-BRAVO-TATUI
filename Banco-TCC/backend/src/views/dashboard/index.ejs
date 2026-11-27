@@ -22,14 +22,12 @@
         </div>
     </header>
 
-    <!-- Mensagem de Sucesso -->
     <% if (locals.sucesso) { %>
         <div style="background: #dcfce7; border: 1px solid #bbf7d0; color: #15803d; padding: 12px 18px; border-radius: 8px; font-size: 13.5px; font-weight: 600;">
             ✓ Operação realizada com sucesso!
         </div>
     <% } %>
 
-    <!-- Resumo Geral -->
     <section class="kpi-grid">
         <% if (isOwner && resumoFinanceiro) { %>
             <div class="kpi-card destaque-verde">
@@ -68,7 +66,6 @@
                 <div class="kpi-subtexto">Corpo discente do Instituto Bravo</div>
             </div>
         <% } else { %>
-            <!-- Indicadores operacionais do mês -->
             <div class="kpi-card destaque-verde">
                 <div class="kpi-header">
                     <span class="kpi-label">Mensalidades em Dia</span>
@@ -174,7 +171,6 @@
         </section>
     <% } %>
 
-    <!-- SEÇÃO DE ANIVERSARIANTES DO MÊS (ADMIN E OWNER) -->
     <section class="aniversariantes-card">
         <div class="secao-header">
             <h2>Aniversariantes de <%= mesAtual %></h2>
@@ -211,7 +207,6 @@
         </div>
     </section>
 
-    <!-- Controle de Mensalidades -->
     <section class="mensalidades-card">
         <div class="mensalidades-header">
             <div class="secao-header" style="margin-bottom: 0;">
@@ -339,7 +334,6 @@
     </section>
 </main>
 
-<!-- MODAL PARA EDITAR VALOR DA MENSALIDADE DO CURSO (OWNER) -->
 <div id="modalEditarCurso" class="modal-overlay oculto">
     <div class="modal-card">
         <div class="modal-header">
@@ -370,7 +364,6 @@
     </div>
 </div>
 
-<!-- MODAL DE CONFIRMAÇÃO DE COMPROVANTE (ADMIN E OWNER) -->
 <div id="modalConfirmacaoComprovante" class="modal-overlay oculto">
     <div class="modal-card">
         <div class="modal-header">
@@ -397,7 +390,6 @@
     </div>
 </div>
 
-<!-- MODAL PARA ANEXAR COMPROVANTE E REGISTRAR PAGAMENTO MANUAL -->
 <div id="modalAnexoComprovante" class="modal-overlay oculto">
     <div class="modal-card">
         <div class="modal-header">
@@ -447,7 +439,6 @@
     </div>
 </div>
 
-<!-- Scripts do Painel -->
 <script>
     function filtrarTabela(status, btn) {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
@@ -464,7 +455,6 @@
         });
     }
 
-    // Modal Pagamento Manual
     function abrirModalPagamento(id, nome, valor, vencimento) {
         document.getElementById('modalIdRecebimento').value = id;
         document.getElementById('modalNomeAluno').value = nome;
@@ -507,7 +497,6 @@
         }
     });
 
-    // Modal Editar Curso
     function abrirModalEditarCurso(id, nome, valor) {
         document.getElementById('modalIdCurso').value = id;
         document.getElementById('modalNomeCurso').value = nome;
@@ -556,7 +545,6 @@
         });
     }
 
-    // Modal Confirmar Comprovante
     let idRecebimentoConfirmando = null;
 
     function abrirModalConfirmacaoComprovante(id, nome, valor, anexoUrl) {

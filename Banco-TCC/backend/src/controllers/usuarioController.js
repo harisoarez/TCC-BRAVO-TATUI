@@ -59,7 +59,6 @@ async function criarConta(req, res) {
         let tipoFinal = (tipo_usuario || "normal").toLowerCase();
         if (tipoFinal === "aluno") tipoFinal = "normal";
 
-        // Regra: Administrador normal não pode criar contas admin ou owner
         if (!isOwner) {
             if (tipoFinal === "admin" || tipoFinal === "owner") {
                 return res.status(403).json({
@@ -71,13 +70,11 @@ async function criarConta(req, res) {
                 tipoFinal = "normal";
             }
         } else {
-            // Owner pode escolher 'admin', 'professor' ou 'normal' (aluno)
             if (tipoFinal !== "admin" && tipoFinal !== "normal" && tipoFinal !== "professor") {
                 tipoFinal = "normal";
             }
         }
 
-        // Formatação de cursos do aluno
         let cursosFormatados = null;
         const cursosInput = cursos || curso;
         if (Array.isArray(cursosInput)) {
@@ -86,7 +83,6 @@ async function criarConta(req, res) {
             cursosFormatados = cursosInput.trim();
         }
 
-        // Formatação de especialidades do professor
         let especialidadesFormatadas = null;
         const espInput = especialidades || especialidade;
         if (Array.isArray(espInput)) {
@@ -103,7 +99,6 @@ async function criarConta(req, res) {
         const conexao = await pool.getConnection();
 
         try {
-            // 1. Verificar se o e-mail já está em uso
             const [existentes] = await conexao.query(
                 "SELECT id_usuario FROM usuario_login WHERE email = ? LIMIT 1",
                 [email.trim().toLowerCase()]
@@ -117,7 +112,6 @@ async function criarConta(req, res) {
                 });
             }
 
-            // 2. Se informado CPF, verificar unicidade
             const cpfLimpo = cpf ? cpf.replace(/\D/g, "") : null;
             if (cpfLimpo) {
                 const [existenteCpf] = await conexao.query(
@@ -155,7 +149,6 @@ async function criarConta(req, res) {
 
             const idUsuario = resUsuario.insertId;
 
-            // Se for conta de usuário normal / aluno, vincula na tabela aluno
             if (tipoFinal === "normal") {
                 const dataNascFinal = data_nascimento || null;
                 const [alunoCriado] = await conexao.query(
@@ -166,7 +159,6 @@ async function criarConta(req, res) {
                 await vincularResponsaveis(conexao, alunoCriado.insertId, responsaveis);
             }
 
-            // Se for conta de professor, vincula na tabela professor
             if (tipoFinal === "professor") {
                 await conexao.query(
                     `INSERT INTO professor (CPF, usuario_login_id)
@@ -206,7 +198,6 @@ async function criarConta(req, res) {
     }
 }
 
-// Listar contas para administração (Owner / Admin)
 async function listarContas(req, res) {
     try {
         const [usuarios] = await pool.query(
@@ -221,7 +212,6 @@ async function listarContas(req, res) {
     }
 }
 
-// Alterar cargo (apenas Owner)
 async function alterarCargo(req, res) {
     try {
         if (!ehOwner(req.user)) {
@@ -248,7 +238,6 @@ async function alterarCargo(req, res) {
     }
 }
 
-// Editar usuário completo (Owner tem poder total em qualquer conta; Admin pode editar alunos)
 async function editarUsuario(req, res) {
     try {
         const idUsuario = req.params.id;
@@ -271,7 +260,6 @@ async function editarUsuario(req, res) {
 
         const alvo = usuariosAlvo[0];
 
-        // Regra de segurança: Apenas Owner pode editar outros administradores ou a conta Owner
         if (alvo.tipo_usuario === "owner" && !isOwner) {
             return res.status(403).json({ sucesso: false, mensagem: "Apenas o Owner pode editar esta conta." });
         }
@@ -333,7 +321,6 @@ async function editarUsuario(req, res) {
                 }
             }
 
-            // Tratamento de especialidades do professor
             let especialidadeFinal = null;
             const espInput = especialidades || especialidade;
             if (Array.isArray(espInput)) {
@@ -342,7 +329,6 @@ async function editarUsuario(req, res) {
                 especialidadeFinal = espInput.trim();
             }
 
-            // Tratamento de cursos do aluno
             let cursosFinal = null;
             const cursosInput = cursos || curso;
             if (Array.isArray(cursosInput)) {
@@ -351,7 +337,6 @@ async function editarUsuario(req, res) {
                 cursosFinal = cursosInput.trim();
             }
 
-            // Apenas o Owner pode alterar o tipo de usuário (e nunca rebaixar outro owner)
             let novoTipo = alvo.tipo_usuario;
             if (isOwner && tipo_usuario && alvo.tipo_usuario !== "owner") {
                 const tiposPermitidos = ["admin", "normal", "aluno", "professor"];
@@ -381,7 +366,6 @@ async function editarUsuario(req, res) {
                 ]
             );
 
-            // Atualização ou inserção nas tabelas específicas (aluno / professor)
             if (novoTipo === "normal" || novoTipo === "aluno") {
                 const [alunoExistente] = await conexao.query(
                     "SELECT idaluno FROM aluno WHERE usuario_login_id = ?",
@@ -477,7 +461,6 @@ async function editarUsuario(req, res) {
     }
 }
 
-// Deletar conta (Owner pode deletar qualquer um exceto ele mesmo; Admin só pode deletar contas normais)
 async function deletarConta(req, res) {
     try {
         const { id } = req.params;

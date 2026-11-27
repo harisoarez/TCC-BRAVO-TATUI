@@ -87,12 +87,10 @@ async function listar(req, res) {
         
         let filtro = {};
 
-        // Regra de segurança: Se o usuário logado for aluno ou normal, ele vê SOMENTE as suas próprias aulas
         if (tipoUsuario === "aluno" || tipoUsuario === "normal") {
             filtro.usuario_login_id = usuario.id_usuario;
         }
 
-        // Se for staff (owner, admin, professor), permite filtrar por sala
         if (req.query.sala && req.query.sala !== "todas") {
             const salaNum = parseInt(req.query.sala, 10);
             if (!isNaN(salaNum)) {
@@ -158,7 +156,7 @@ async function atualizar(req, res) {
 async function moverStatus(req, res) {
     try {
         const { id } = req.params;
-        const { status, escopo } = req.body; // 'cancelada', 'normal', 'reposicao'
+        const { status, escopo } = req.body;
 
         if (!idValido(id) || !STATUS_VALIDOS.includes(status)) {
             return res.status(400).json({ sucesso: false, mensagem: "Status inválido." });

@@ -1,4 +1,4 @@
-// Middleware compatível - redireciona para o authMiddleware padrão (JWT)
+// Nome legado para o middleware JWT.
 const authMiddleware = require("./authMiddleware");
 
 module.exports = authMiddleware;

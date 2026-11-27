@@ -1,4 +1,3 @@
-// Calendário de Aulas - Instituto Bravo Tatuí
 
 
 function escapeHtml(str) {
@@ -19,7 +18,6 @@ let listaAlunos = [];
 let salaSelecionada = "todas"; // 'todas', '1', '2', '3', '4', '5' (Sala de Bateria)
 
 
-// Helpers de Perfil e Acesso
 function isStaff() {
     return usuarioAtivo && (
         usuarioAtivo.tipo === "owner" ||
@@ -36,7 +34,6 @@ function isAluno() {
     return usuarioAtivo && (usuarioAtivo.tipo === "aluno" || usuarioAtivo.tipo === "normal");
 }
 
-// Formatador padronizado de salas
 function formatarNomeSala(sala) {
     if (sala === null || sala === undefined || sala === "") return "Sala não definida";
     const s = String(sala).trim().toLowerCase();
@@ -72,12 +69,11 @@ function aulaPertenceASala(aula, salaFiltro) {
     return s === f;
 }
 
-// Base de aulas carregada via API
 let aulas = [];
 
 document.addEventListener("DOMContentLoaded", async () => {
     const autenticado = await inicializarAutenticacao();
-    if (!autenticado) return; // Interrompe execução para visitantes não logados
+    if (!autenticado) return;
     configurarNavegacao();
     configurarFiltroSalas();
     const cadastros = Promise.all([carregarProfessores(), carregarAlunos()]);
@@ -132,9 +128,7 @@ function renderizarAreaUsuario() {
         }
     }
 
-    // Regras Visuais de Acordo com o Perfil (Owner/Admin/Professor vs Aluno)
     if (isStaff()) {
-        // Staff vê o filtro e o calendário das 5 salas
         if (secaoFiltroSalas) secaoFiltroSalas.classList.remove("oculto");
         if (secaoBannerAluno) secaoBannerAluno.classList.add("oculto");
 
@@ -149,7 +143,6 @@ function renderizarAreaUsuario() {
             bannerModo.style.color = "#f4f4f6";
         }
     } else {
-        // Aluno vê estritamente as suas aulas
         if (secaoFiltroSalas) secaoFiltroSalas.classList.add("oculto");
         if (secaoBannerAluno) secaoBannerAluno.classList.remove("oculto");
 
@@ -212,7 +205,6 @@ async function fazerLogout() {
     window.location.href = "./login.html";
 }
 
-// Carregamento de Professores e Alunos
 async function carregarProfessores() {
     const selectProf = document.getElementById("formProfessor");
     if (!selectProf || !isPrivilegiado()) return;
@@ -255,9 +247,6 @@ async function carregarAlunos() {
     }
 }
 
-// ==========================================================================
-// FILTRO DE SALAS (DROPDOWN) - Owner, Admin, Professor
-// ==========================================================================
 const METADADOS_SALAS = {
     todas: { nome: "Todas as Salas", rotulo: "Todas as Salas" },
     "1": { nome: "Sala 1", rotulo: "Sala 1" },
@@ -318,7 +307,6 @@ function configurarFiltroSalas() {
         });
     });
 
-    // Fechar ao clicar fora do dropdown
     document.addEventListener("click", (e) => {
         const menu = document.getElementById("dropdownMenuSala");
         if (menu && !menu.contains(e.target)) {
@@ -326,7 +314,6 @@ function configurarFiltroSalas() {
         }
     });
 
-    // Fechar ao pressionar Escape
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
             fecharDropdownSalas();
@@ -337,7 +324,6 @@ function configurarFiltroSalas() {
 function definirSalaSelecionada(sala) {
     salaSelecionada = sala || "todas";
 
-    // Destaca o item ativo no menu dropdown
     const itens = document.querySelectorAll(".dropdown-item-sala");
     itens.forEach(item => {
         const dataSala = item.getAttribute("data-sala");
@@ -348,7 +334,6 @@ function definirSalaSelecionada(sala) {
         }
     });
 
-    // Atualiza botão trigger do dropdown
     const meta = METADADOS_SALAS[salaSelecionada] || { nome: `Sala ${salaSelecionada}`, rotulo: `Sala ${salaSelecionada}` };
     const elTexto = document.getElementById("textoSalaSelecionada");
     const trigger = document.getElementById("btnDropdownSalaTrigger");
@@ -363,7 +348,6 @@ function definirSalaSelecionada(sala) {
         }
     }
 
-    // Atualiza indicador textual de sala ativa
     const indicador = document.getElementById("indicadorSalaAtual");
     if (indicador) {
         if (salaSelecionada === "5") {
@@ -423,11 +407,9 @@ function atualizarContadoresSalas() {
     }
 }
 
-// Retorna as aulas visíveis de acordo com a sala selecionada e o perfil do usuário
 function obterAulasVisiveis() {
     let lista = [...aulas];
 
-    // Se o usuário for Aluno, vê SOMENTE as suas próprias aulas
     if (isAluno()) {
         lista = lista.filter(a => {
             if (a.aluno_usuario_id && Number(a.aluno_usuario_id) === Number(usuarioAtivo.id)) return true;
@@ -436,7 +418,6 @@ function obterAulasVisiveis() {
         return lista;
     }
 
-    // Se o usuário for Staff (Owner, Admin, Professor), aplica o filtro por sala
     if (salaSelecionada && salaSelecionada !== "todas") {
         lista = lista.filter(a => aulaPertenceASala(a, salaSelecionada));
     }
@@ -444,7 +425,6 @@ function obterAulasVisiveis() {
     return lista;
 }
 
-// Carregamento de aulas
 async function carregarAulas() {
     const mensagem = document.getElementById("mensagemAgenda");
     mensagem.textContent = "";
@@ -467,7 +447,6 @@ async function carregarAulas() {
     renderizarAgendaDia(dataSelecionada);
 }
 
-// Navegação do calendário
 function configurarNavegacao() {
     const btnAnt = document.getElementById("btnAnterior");
     if (btnAnt) {
@@ -606,7 +585,6 @@ function filtrarAulasBusca(termo) {
     }).join("");
 }
 
-// Renderização do Calendário Mensal
 function renderizarCalendario() {
     window.renderizarGradeSemanal?.();
     const ano = dataAtual.getFullYear();
@@ -634,7 +612,6 @@ function renderizarCalendario() {
 
     const aulasVisiveis = obterAulasVisiveis();
 
-    // Dias do mês anterior
     for (let i = 0; i < primeiroDiaSemana; i++) {
         const diaNum = ultimoDiaMesAnterior - primeiroDiaSemana + 1 + i;
         const clsDom = (i === 0) ? "dia-domingo" : "";
@@ -645,7 +622,6 @@ function renderizarCalendario() {
         `;
     }
 
-    // Dias do mês atual
     for (let dia = 1; dia <= ultimoDia; dia++) {
         const dataObj = new Date(ano, mes, dia);
         const diaSemana = dataObj.getDay();
@@ -654,7 +630,6 @@ function renderizarCalendario() {
         const isSelecionado = dataFormatada === formatarData(dataSelecionada) ? "selecionado" : "";
         const clsDomingo = diaSemana === 0 ? "dia-domingo" : "";
 
-        // Indicadores mobile coloridos
         let indicadoresMobileHtml = "";
         if (aulasDoDia.length > 0) {
             const temNormal = aulasDoDia.some(a => a.tipo === "normal");
@@ -670,7 +645,6 @@ function renderizarCalendario() {
             indicadoresMobileHtml += `</div>`;
         }
 
-        // Mini-aulas desktop (com indicação da sala)
         const htmlAulasDesktop = aulasDoDia.slice(0, 3).map(aula => {
             const salaTag = formatarNomeSalaCurto(aula.sala);
             const rotuloAula = escapeHtml(`${aula.hora ? aula.hora + ' ' : ''}${aula.titulo || 'Aula'} [${salaTag}]`);
@@ -689,7 +663,6 @@ function renderizarCalendario() {
         `;
     }
 
-    // Dias do mês seguinte
     const totalCelulas = primeiroDiaSemana + ultimoDia;
     const celulasFaltantes = (totalCelulas % 7 === 0) ? 0 : 7 - (totalCelulas % 7);
     for (let j = 1; j <= celulasFaltantes; j++) {
@@ -705,7 +678,6 @@ function renderizarCalendario() {
     grade.innerHTML = htmlDias;
 }
 
-// Renderização da Agenda do Dia Selecionado
 function renderizarAgendaDia(dataObj) {
     const dataStr = formatarData(dataObj);
     const aulasVisiveis = obterAulasVisiveis();
@@ -909,7 +881,6 @@ function configurarControlesRecorrencia() {
     });
 }
 
-// 1. Resumo da Aula (Modal de Leitura)
 function abrirResumo(id, evento) {
     if (evento) evento.stopPropagation();
     const aula = aulas.find(a => a.id === id);
@@ -949,7 +920,6 @@ function abrirResumo(id, evento) {
     abrirModalAgenda("modalResumo");
 }
 
-// 2. Novo Agendamento (Admin e Owner)
 function abrirNovoAgendamento() {
     if (!isPrivilegiado()) {
         alert("Apenas administradores podem agendar aulas.");
@@ -997,7 +967,6 @@ function abrirNovoAgendamento() {
     abrirModalAgenda("modalFormulario");
 }
 
-// 3. Edição de Aula (Admin e Owner)
 function abrirEdicao(id) {
     if (!isPrivilegiado()) {
         alert("Apenas administradores podem editar aulas.");
@@ -1020,7 +989,7 @@ function abrirEdicao(id) {
     document.getElementById("formTipo").value = aula.tipo || "normal";
     document.getElementById("formObs").value = aula.observacoes || "";
 
-    // Na edição/remarcação, oculta opção de gerar nova série e exibe aviso de que a remarcação é somente pontual
+    // A remarcação afeta apenas esta ocorrência da série.
     const blocoRecorrencia = document.getElementById("blocoRecorrencia");
     const avisoRemarcacao = document.getElementById("avisoRemarcacao");
     if (blocoRecorrencia) blocoRecorrencia.classList.add("oculto");
@@ -1051,7 +1020,6 @@ function abrirEdicao(id) {
     abrirModalAgenda("modalFormulario");
 }
 
-// 4. Salvar Aula via API (Admin e Owner)
 async function salvarAula(evento) {
     evento.preventDefault();
     if (!isPrivilegiado()) return;

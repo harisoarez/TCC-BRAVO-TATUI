@@ -14,7 +14,6 @@
     font-display: swap;
 }
 
-/* Cabeçalho Superior */
 .header,
 .header-top,
 .container .header,
@@ -76,11 +75,6 @@ header.header a:hover {
     text-decoration: none !important;
 }
 
-/* ================================================================
-   WRAPPER UNIFICADO DE CABEÇALHO (Elimina colisão e travamento no topo)
-   Agrupa o cabeçalho superior (.header) e o navbar (#nav-bar) em um único elemento sticky em y=0
-   Mescla perfeitamente o cabeçalho superior e o navbar sem faixas transparentes
-   ================================================================ */
 #bravoHeaderGlobalWrapper {
     position: sticky !important;
     top: 0 !important;
@@ -108,7 +102,6 @@ header.header a:hover {
     transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Quando agrupado no wrapper unificado, o cabeçalho superior e o navbar se mesclam em um bloco único */
 #bravoHeaderGlobalWrapper .header,
 #bravoHeaderGlobalWrapper .header-top,
 #bravoHeaderGlobalWrapper header.header {
@@ -130,7 +123,6 @@ header.header a:hover {
     transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease !important;
 }
 
-/* Navbar */
 
 #nav-bar {
     background-color: var(--navbar-bg, #0b0d13);
@@ -155,7 +147,6 @@ header.header a:hover {
     will-change: transform;
 }
 
-/* Navbar Inteligente: Hide on Scroll Down, Show on Scroll Up (Fallback direto) */
 #nav-bar.nav-hidden {
     transform: translateY(-110%) !important;
     box-shadow: none !important;
@@ -169,12 +160,7 @@ header.header a:hover {
     transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-/* ================================================================
-   VARIAÇÕES SUTIS DE COR DA NAVBAR DE ACORDO COM CADA PÁGINA
-   Harmonização suave com a identidade cromática de cada ambiente
-   ================================================================ */
 
-/* 1. Página Inicial / Index (Onyx e grafite escuro refinado) */
 #bravoHeaderGlobalWrapper.nav-tema-index,
 #nav-bar.nav-tema-index,
 .header.nav-tema-index,
@@ -185,7 +171,6 @@ header.header.nav-tema-index {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
-/* 2. Coffee Bravo / Cardápio (Tonalidade quente marrom café torrado e caramelo) */
 #bravoHeaderGlobalWrapper.nav-tema-cardapio,
 #nav-bar.nav-tema-cardapio,
 .header.nav-tema-cardapio,
@@ -196,7 +181,6 @@ header.header.nav-tema-cardapio {
     box-shadow: 0 4px 24px rgba(24, 15, 10, 0.6);
 }
 
-/* 3. Calendário Acadêmico (Cinza escuro, grafite e cinza claro sofisticado) */
 #bravoHeaderGlobalWrapper.nav-tema-calendario,
 #nav-bar.nav-tema-calendario,
 .header.nav-tema-calendario,
@@ -207,7 +191,6 @@ header.header.nav-tema-calendario {
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
 }
 
-/* 4. Formações Musicais (Índigo e ardósia erudito elegante) */
 #bravoHeaderGlobalWrapper.nav-tema-formacoes,
 #nav-bar.nav-tema-formacoes,
 .header.nav-tema-formacoes,
@@ -218,7 +201,6 @@ header.header.nav-tema-formacoes {
     box-shadow: 0 4px 24px rgba(17, 20, 35, 0.6);
 }
 
-/* 5. Formação Selecionada (Matiz sutil da formação ativa com brilho harmônico) */
 #bravoHeaderGlobalWrapper.nav-tema-formacao-selecionada,
 #nav-bar.nav-tema-formacao-selecionada,
 .header.nav-tema-formacao-selecionada,
@@ -229,7 +211,6 @@ header.header.nav-tema-formacao-selecionada {
     box-shadow: 0 4px 24px var(--formation-glow, rgba(0, 0, 0, 0.55));
 }
 
-/* 6. Aulas e Instrumentos — Instituto Musical Bravo Tatuí (Página Principal: Sólida, Sem Degradê) */
 #bravoHeaderGlobalWrapper.nav-tema-instrumentos,
 #nav-bar.nav-tema-instrumentos,
 .header.nav-tema-instrumentos,
@@ -240,7 +221,6 @@ header.header.nav-tema-instrumentos {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
 }
 
-/* 7. Instrumento Selecionado — Instituto Musical Bravo Tatuí (Navbar 100% Sólida com Degradê Dourado) */
 #bravoHeaderGlobalWrapper.nav-tema-inst-selecionado,
 #nav-bar.nav-tema-inst-selecionado,
 .header.nav-tema-inst-selecionado,
@@ -251,7 +231,6 @@ header.header.nav-tema-inst-selecionado {
     box-shadow: 0 4px 28px rgba(245, 214, 150, 0.22), 0 14px 40px rgba(0, 0, 0, 0.75);
 }
 
-/* 8. Login e Autenticação (Grafite escuro com cinza acetinado) */
 #bravoHeaderGlobalWrapper.nav-tema-login,
 #nav-bar.nav-tema-login,
 .header.nav-tema-login,
@@ -262,7 +241,6 @@ header.header.nav-tema-login {
     box-shadow: 0 4px 22px rgba(9, 11, 18, 0.55);
 }
 
-/* 9. Orquestra Bravo Tatuí — Instituto Musical Bravo Tatuí (Navbar 100% Sólida com Degradê Dourado) */
 #bravoHeaderGlobalWrapper.nav-tema-orquestra,
 #nav-bar.nav-tema-orquestra,
 .header.nav-tema-orquestra,
@@ -272,7 +250,6 @@ header.header.nav-tema-orquestra {
     border-bottom: 1px solid rgba(245, 214, 150, 0.35);
     box-shadow: 0 4px 28px rgba(245, 214, 150, 0.22), 0 14px 40px rgba(0, 0, 0, 0.75);
 }
-/* Logo Oficial Bravo Tatuí */
 #nav-bar .logo-container {
     display: flex;
     align-items: center;
@@ -312,7 +289,6 @@ header.header.nav-tema-orquestra {
     line-height: 1 !important;
 }
 
-/* Links de Navegação Centrais */
 #nav-bar .nav-links-center {
     display: flex !important;
     align-items: center !important;
@@ -348,21 +324,18 @@ header.header.nav-tema-orquestra {
     background: rgba(245, 214, 150, 0.1);
 }
 
-/* Botão do Calendário na Navbar */
 #nav-bar .nav-link-calendario {
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
 
-/* Área de Usuário no Canto Superior Direito */
 #nav-bar .nav-user-area {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-/* Estado DESLOGADO: Ícone cinza de pessoa + Botão Entrar */
 .user-guest-box {
     display: flex;
     align-items: center;
@@ -396,17 +369,14 @@ header.header.nav-tema-orquestra {
 
 .btn-entrar-nav:hover {
     background: #e2c178;
-    /* transform removed */
 }
 
-/* Estado LOGADO */
 .user-logged-box {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-/* Botão Adicionar Conta (Owner / Admin) */
 .btn-nav-adicionar-conta {
     background: #1e293b;
     color: #f1f5f9;
@@ -428,7 +398,6 @@ header.header.nav-tema-orquestra {
     color: #F5D696;
 }
 
-/* Avatar com Borda por Cargo */
 .avatar-perfil {
     width: 38px;
     height: 38px;
@@ -442,11 +411,6 @@ header.header.nav-tema-orquestra {
     flex-shrink: 0;
 }
 
-/* BORDAS REQUISITADAS PELO USUÁRIO:
-   - Owner: borda PRETA (com realce de contraste)
-   - Admin: borda AMARELA
-   - Normal: borda AZUL CLARO
-*/
 .avatar-perfil.borda-owner {
     border: 3.5px solid #000000 !important;
     background: #0f172a;
@@ -455,20 +419,19 @@ header.header.nav-tema-orquestra {
 }
 
 .avatar-perfil.borda-admin {
-    border: 3.5px solid #facc15 !important; /* Amarelo */
+    border: 3.5px solid #facc15 !important;
     background: #1c1917;
     box-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
     color: #facc15;
 }
 
 .avatar-perfil.borda-normal {
-    border: 3.5px solid #38bdf8 !important; /* Azul Claro */
+    border: 3.5px solid #38bdf8 !important;
     background: #082f49;
     box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
     color: #38bdf8;
 }
 
-/* Textos e Badges do Usuário */
 .user-info-col {
     display: flex;
     flex-direction: column;
@@ -505,7 +468,6 @@ header.header.nav-tema-orquestra {
     color: #38bdf8;
 }
 
-/* Botão Sair */
 .btn-nav-sair-logout {
     background: transparent;
     color: #9ca3af;
@@ -523,9 +485,6 @@ header.header.nav-tema-orquestra {
     border-color: #ef4444;
 }
 
-/* ================================================================
-   MODAL DE CADASTRO DE CONTAS (OWNER / ADMIN)
-   ================================================================ */
 .modal-overlay-conta {
     position: fixed;
     inset: 0;
@@ -617,7 +576,6 @@ header.header.nav-tema-orquestra {
     border-color: #F5D696;
 }
 
-/* Área de Senha Automática */
 .box-senha-gerada {
     background: #090d16;
     border: 1px solid #1f2a40;
@@ -709,7 +667,6 @@ header.header.nav-tema-orquestra {
     color: #86efac;
 }
 
-/* Grade de Chips / Checkboxes no Modal da Navbar */
 .chips-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -758,9 +715,6 @@ header.header.nav-tema-orquestra {
     font-weight: 700;
 }
 
-/* ================================================================ */
-/* BOTÃO MENU HAMBÚRGUER (MOBILE & TABLET)                          */
-/* ================================================================ */
 .nav-right-cluster {
     display: flex;
     align-items: center;
@@ -787,7 +741,6 @@ header.header.nav-tema-orquestra {
 .btn-hamburger-nav:hover {
     background: #1e2433;
     border-color: #F5D696;
-    /* transform removed */
 }
 
 .btn-hamburger-nav .hamburger-bar {
@@ -799,9 +752,6 @@ header.header.nav-tema-orquestra {
     transition: all 0.25s ease;
 }
 
-/* ================================================================ */
-/* DRAWER OVERLAY DO MENU HAMBÚRGUER MOBILE                         */
-/* ================================================================ */
 .menu-mobile-drawer-overlay {
     position: fixed;
     inset: 0;
@@ -847,9 +797,6 @@ header.header.nav-tema-orquestra {
     background: rgba(255, 255, 255, 0.02);
 }
 
-/* ================================================================
-   ADAPTAÇÃO SUTIL DO MENU MOBILE DRAWER POR PÁGINA
-   ================================================================ */
 .drawer-nav-tema-cardapio .menu-mobile-drawer {
     background: #150e09;
     border-left-color: rgba(228, 184, 126, 0.28);
@@ -949,7 +896,6 @@ header.header.nav-tema-orquestra {
     gap: 16px;
 }
 
-/* Usuário no Drawer */
 .menu-mobile-user-card {
     background: #131722;
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1057,7 +1003,6 @@ header.header.nav-tema-orquestra {
     cursor: pointer;
 }
 
-/* Links de Navegação Mobile */
 .menu-mobile-nav {
     display: flex;
     flex-direction: column;
@@ -1085,7 +1030,6 @@ header.header.nav-tema-orquestra {
     background: rgba(245, 214, 150, 0.08);
     color: #F5D696;
     border-color: rgba(245, 214, 150, 0.2);
-    /* transform removed */
 }
 
 .menu-mobile-link.link-ativo-mobile {
@@ -1120,7 +1064,6 @@ header.header.nav-tema-orquestra {
     text-align: center;
 }
 
-/* Rodapé do Menu Mobile */
 .menu-mobile-footer {
     margin-top: auto;
     padding-top: 14px;
@@ -1149,7 +1092,6 @@ header.header.nav-tema-orquestra {
 
 .btn-drawer-whatsapp:hover {
     background: linear-gradient(135deg, #2bf074 0%, #20b859 100%);
-    /* transform removed */
     box-shadow: 0 6px 22px rgba(37, 211, 102, 0.6);
 }
 
@@ -1166,9 +1108,6 @@ header.header.nav-tema-orquestra {
     text-decoration: none;
 }
 
-/* ================================================================ */
-/* RESPONSIVIDADE GLOBAL DA NAVBAR (MOBILE & TABLET <= 960px)        */
-/* ================================================================ */
 @media (max-width: 960px) {
     #nav-bar {
         height: 58px !important;
@@ -1182,17 +1121,17 @@ header.header.nav-tema-orquestra {
     }
 
     #nav-bar .nav-links-center {
-        display: none !important; /* Esconde os links horizontais no tablet/celular */
+        display: none !important;
     }
 
     .btn-hamburger-nav {
-        display: inline-flex !important; /* Exibe o botão hamburguer da imagem */
+        display: inline-flex !important;
     }
 
     .btn-nav-adicionar-conta,
     .user-info-col,
     .btn-nav-sair-logout {
-        display: none !important; /* O menu hamburguer substitui no mobile */
+        display: none !important;
     }
 
     .modal-perfil-card,
@@ -1231,10 +1170,6 @@ header.header.nav-tema-orquestra {
     max-height: 20px !important;
 }
 
-/* ================================================================
-   BARRA DE ROLAGEM (SCROLLBAR) DISCRETA E ELEGANTE (PRETA / QUASE INVISÍVEL)
-   Garante apenas uma única barra padrão de navegação com overflow controlado
-   ================================================================ */
 html {
     overflow-y: auto;
     overflow-x: clip;
@@ -1246,7 +1181,6 @@ body {
     overflow-y: visible;
 }
 
-/* Scrollbar estilizada em tom preto discreto e quase imperceptível */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -1278,9 +1212,6 @@ body {
 
 
 
-/* ================================================================
-   ACESSIBILIDADE: FOCO & REDUÇÃO DE MOVIMENTO
-   ================================================================ */
 :focus-visible {
     outline: 2px solid #F5D696;
     outline-offset: 2px;

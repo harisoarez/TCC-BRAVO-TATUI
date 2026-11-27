@@ -6,7 +6,6 @@ const verificarSessao = require("../middleware/verificarSessao");
 
 router.use(verificarSessao);
 
-// Regra Rígida do Usuário: Administradores só podem ver o Dashboard. As outras abas são exclusivas do Owner!
 router.use((req, res, next) => {
     const tipo = (req.session?.usuario?.tipo_usuario || "").toLowerCase();
     if (tipo !== "owner") {

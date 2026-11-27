@@ -1,7 +1,6 @@
 CREATE DATABASE IF NOT EXISTS instituto_bravo;
 USE instituto_bravo;
 
--- Tabela de login e dados básicos dos usuários (sem dependência de Firebase)
 CREATE TABLE IF NOT EXISTS usuario_login (
   id_usuario INT PRIMARY KEY AUTO_INCREMENT,
   senha VARCHAR(255) NOT NULL,
@@ -21,7 +20,6 @@ CREATE TABLE IF NOT EXISTS usuario_login (
   versao_sessao INT UNSIGNED NOT NULL DEFAULT 0
 );
 
--- Tabela de cursos e valores de mensalidade
 CREATE TABLE IF NOT EXISTS curso_mensalidade (
   idcurso INT AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(100) NOT NULL UNIQUE,
@@ -29,7 +27,6 @@ CREATE TABLE IF NOT EXISTS curso_mensalidade (
   ativo TINYINT(1) DEFAULT 1
 );
 
--- Tabela de alunos
 CREATE TABLE IF NOT EXISTS aluno (
   idaluno INT PRIMARY KEY AUTO_INCREMENT,
   CPF VARCHAR(14) UNIQUE,
@@ -48,7 +45,6 @@ CREATE TABLE IF NOT EXISTS aluno (
     ON DELETE CASCADE
 );
 
--- Tabela de professores
 CREATE TABLE IF NOT EXISTS professor (
   idprofessor INT PRIMARY KEY AUTO_INCREMENT,
   CNPJ VARCHAR(18) UNIQUE,
@@ -59,7 +55,6 @@ CREATE TABLE IF NOT EXISTS professor (
     ON DELETE CASCADE
 );
 
--- Tabela de responsáveis legais para alunos menores de idade
 CREATE TABLE IF NOT EXISTS responsavel_legal (
   idResponsavel INT PRIMARY KEY AUTO_INCREMENT,
   nome VARCHAR(100) NOT NULL,
@@ -67,7 +62,6 @@ CREATE TABLE IF NOT EXISTS responsavel_legal (
   email VARCHAR(85) NOT NULL
 );
 
--- Vínculo entre aluno e responsável legal
 CREATE TABLE IF NOT EXISTS aluno_responsavel (
   aluno_idaluno INT NOT NULL,
   responsavel_legal_idResponsavel INT NOT NULL,
@@ -82,7 +76,6 @@ CREATE TABLE IF NOT EXISTS aluno_responsavel (
     ON DELETE CASCADE
 );
 
--- Tabela de agendamento de aulas
 CREATE TABLE IF NOT EXISTS aula (
   idaula INT PRIMARY KEY AUTO_INCREMENT,
   titulo VARCHAR(100) NOT NULL,
@@ -104,7 +97,6 @@ CREATE TABLE IF NOT EXISTS aula (
     ON DELETE SET NULL
 );
 
--- Tabela de contas a receber (mensalidades / matrículas)
 CREATE TABLE IF NOT EXISTS financeiro_recebimento (
   idfinanceiroRecebimento INT PRIMARY KEY AUTO_INCREMENT,
   data_vencimento DATE NOT NULL,
@@ -137,7 +129,6 @@ CREATE TABLE IF NOT EXISTS financeiro_pix (
   FOREIGN KEY (recebimento_id) REFERENCES financeiro_recebimento(idfinanceiroRecebimento)
 );
 
--- Tabela de contas a pagar (remuneração docente / despesas)
 CREATE TABLE IF NOT EXISTS financeiro_pagamento (
   idfinanceiroPagamento INT PRIMARY KEY AUTO_INCREMENT,
   data_vencimento DATE NOT NULL,
@@ -151,7 +142,6 @@ CREATE TABLE IF NOT EXISTS financeiro_pagamento (
     ON DELETE CASCADE
 );
 
--- Tabela de itens do cardápio do Coffee Bravo
 CREATE TABLE IF NOT EXISTS cardapio_item (
   id_item INT PRIMARY KEY AUTO_INCREMENT,
   nome VARCHAR(100) NOT NULL,
@@ -166,7 +156,6 @@ CREATE TABLE IF NOT EXISTS cardapio_item (
   data_atualizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Tabela de instrumentos musicais (Aulas no IMBT e Formações de Eventos)
 CREATE TABLE IF NOT EXISTS instrumento (
   id_instrumento INT PRIMARY KEY AUTO_INCREMENT,
   nome VARCHAR(100) NOT NULL,

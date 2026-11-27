@@ -4,7 +4,6 @@ async function buscarTodas(filtro = {}) {
     const whereClauses = [];
     const params = [];
 
-    // Se o filtro for para restringir ao aluno logado:
     if (filtro.usuario_login_id) {
         whereClauses.push("(al.usuario_login_id = ? OR a.aluno_idaluno IN (SELECT idaluno FROM aluno WHERE usuario_login_id = ?))");
         params.push(filtro.usuario_login_id, filtro.usuario_login_id);
@@ -13,7 +12,6 @@ async function buscarTodas(filtro = {}) {
         params.push(filtro.aluno_idaluno);
     }
 
-    // Se o filtro for por sala específica:
     if (filtro.sala !== undefined && filtro.sala !== null && filtro.sala !== "todas" && filtro.sala !== "") {
         whereClauses.push("(a.sala = ?)");
         params.push(filtro.sala);

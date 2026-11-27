@@ -24,7 +24,6 @@ async function paginaDashboard(req, res) {
 
     const isOwner = tipo === "owner";
 
-    // 1. Dados comuns (visíveis para Admin e Owner)
     const [
         totalAlunos,
         totalProfessores,
@@ -39,7 +38,6 @@ async function paginaDashboard(req, res) {
         dashboardModel.listarCursos(),
     ]);
 
-    // 2. Dados financeiros e gráficos (EXCLUSIVOS DO OWNER)
     let resumoFinanceiro = null;
     let dadosGraficos = null;
 
@@ -71,7 +69,6 @@ async function paginaDashboard(req, res) {
     });
 }
 
-// Atualizar valor da mensalidade de um curso (EXCLUSIVO OWNER)
 async function atualizarValorCurso(req, res) {
     try {
         const usuario = req.session?.usuario;
@@ -99,7 +96,6 @@ async function atualizarValorCurso(req, res) {
     }
 }
 
-// Confirmar comprovante / validar mensalidade (Admin e Owner)
 async function confirmarComprovante(req, res) {
     try {
         const usuario = req.session?.usuario;

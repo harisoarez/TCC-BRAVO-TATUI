@@ -2,6 +2,7 @@ const { createHmac, timingSafeEqual } = require("node:crypto");
 
 const ID_ORDEM = /^ORD[A-Z0-9]{8,61}$/i;
 
+// A ativação do Pix em produção aguarda a definição do ambiente de implantação pelo cliente.
 function configuracao() {
     const token = process.env.MP_ACCESS_TOKEN?.trim();
     const segredo = process.env.MP_WEBHOOK_SECRET?.trim();

@@ -11,21 +11,11 @@ const orquestraController = {
                 dados: {
                     conteudo: conteudo || {
                         titulo: "ORQUESTRA DO INSTITUTO MUSICAL BRAVO TATUÍ",
-                        subtitulo: "A excelência da música sinfônica e a formação de concerto na Capital da Música",
-                        imagem_hero: "../images/orquestra/orquestra_hero.jpg",
-                        legenda_hero: "Nossa Orquestra em concerto no teatro da cidade",
-                        historia_p1: "A Orquestra Bravo Tatuí viabiliza a formação e a evolução e a realização em harmonia no Instituto Musical Bravo Tatuí, e é a orquestra mais uma evolução musical a passo do encanto cultural e celeiro de música, como elemento-evolução no Instituto Musical Bravo Tatuí.",
-                        historia_p2: "Nossa missão contemporânea abraça músicos com repertório ativo e sinfônico, a orquestra é de um orgulho imenso para quem ouve e um orgulho de fazer música na Capital da Música (Tatuí).",
-                        ensaios: "Sábados, das 14h às 17h",
-                        participacao: "Alunos e músicos da comunidade",
-                        inscricoes: "Abertas no início de cada semestre",
-                        instrumentos: "Cordas, Sopros e Percussão",
-                        maestro_nome: "Maestro Gabriel Lima",
-                        maestro_cargo: "O MAESTRO",
-                        maestro_subtitulo: "Regente Titular & Diretor Musical",
-                        maestro_foto: "../images/orquestra/maestro.jpg",
-                        maestro_bio: "Maestro Gabriel Lima é um músico com expressiva trajetória na regência e formação orquestral. Com paixão pela música de concerto e realização no Instituto Musical Bravo Tatuí, lidera a orquestra unindo técnica, emoção e excelência artística na Capital da Música.",
-                        youtube_url: "https://www.youtube.com/@bravo_tatui"
+                        subtitulo: "Música, formação e transformação social na Capital da Música",
+                        imagem_hero: "../images/orquestra/orquestra-imbt-principal.webp",
+                        legenda_hero: "Integrantes da Orquestra do Instituto Musical Bravo Tatuí",
+                        historia_p1: "Fundada em 2023, a Orquestra do Instituto Musical Bravo Tatuí é um projeto cultural sem fins lucrativos que promove a formação musical de crianças e jovens. Com 28 integrantes, já se apresentou em espaços como o Museu Paulo Setúbal, a Praça da Matriz de Tatuí, o Céu das Artes e instituições da região.",
+                        historia_p2: "Seu repertório reúne obras de Bach, Mozart, Beethoven e Tchaikovsky, trilhas sonoras e músicas populares. A Orquestra integra o trabalho do IMBT, fundado em 2020, e aproxima a comunidade da música por meio de ensaios, apresentações públicas e prática coletiva."
                     },
                     videos: videos || []
                 }
@@ -96,7 +86,7 @@ const orquestraController = {
             const id = await orquestraModel.criarVideo({
                 titulo: titulo.trim(),
                 video_url: urlFinal,
-                thumbnail_url: thumbnail_url ? thumbnail_url.trim() : "../images/orquestra/video1.jpg",
+                thumbnail_url: thumbnail_url ? thumbnail_url.trim() : "/images/orquestra/orquestra-imbt-principal.webp",
                 data_apresentacao: data_apresentacao ? data_apresentacao.trim() : "",
                 ordem: ordem ? Number(ordem) : 0
             });

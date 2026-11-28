@@ -50,16 +50,25 @@
                     <span class="palavra-bravo">DO INSTITUTO MUSICAL BRAVO TATUÍ</span>
                 </h1>
                 <p class="orquestra-subtitulo" id="displaySubtitulo">
-                    A excelência da música sinfônica e a formação de concerto na Capital da Música
+                    Música, formação e transformação social na Capital da Música
                 </p>
             </section>
 
             <section class="orquestra-hero-section" aria-label="Apresentação da Orquestra">
                 <div class="hero-image-wrapper">
-                    <img src="../images/orquestra/orquestra_hero.jpg" alt="Orquestra Bravo Tatuí em concerto no teatro da cidade" class="hero-image" id="heroOrquestraImg">
+                    <img src="../images/orquestra/orquestra-imbt-principal.webp" alt="Integrantes da Orquestra do Instituto Musical Bravo Tatuí com seus instrumentos" class="hero-image" id="heroOrquestraImg">
                     <div class="hero-glow-overlay"></div>
                 </div>
-                <p class="hero-caption" id="displayLegendaHero">Nossa Orquestra em concerto no teatro da cidade</p>
+                <p class="hero-caption" id="displayLegendaHero">Integrantes da Orquestra do Instituto Musical Bravo Tatuí</p>
+                <a class="orquestra-release" href="../documentos/release-orquestra-imbt.pdf">Ler o release da Orquestra (PDF)</a>
+            </section>
+
+            <section class="orquestra-galeria" aria-labelledby="tituloGaleriaOrquestra">
+                <h2 class="secao-titulo" id="tituloGaleriaOrquestra">REGISTROS DA ORQUESTRA</h2>
+                <div class="orquestra-galeria-grid">
+                    <img src="../images/orquestra/orquestra-imbt-encontro.webp" alt="Músicos da Orquestra reunidos com seus instrumentos" loading="lazy">
+                    <img src="../images/orquestra/orquestra-imbt-apresentacao.webp" alt="Orquestra reunida no palco após uma apresentação" loading="lazy">
+                </div>
             </section>
 
             <div class="orquestra-content-grid">
@@ -71,21 +80,24 @@
                         </div>
 
                         <div class="historia-destaque-frase">
-                            "A música sinfônica como elo de formação artística, emoção e evolução na Capital da Música."
+                            Formação musical e prática coletiva na Capital da Música.
                         </div>
 
                         <div class="historia-texto">
                             <p id="displayHistoriaP1">
-                                A Orquestra do Instituto Musical Bravo Tatuí viabiliza a formação e a evolução e a realização em harmonia no Instituto Musical Bravo Tatuí, e é a orquestra mais uma evolução musical a passo do encanto cultural e celeiro de música, como elemento-evolução no Instituto Musical Bravo Tatuí.
+                                Fundada em 2023, a Orquestra do Instituto Musical Bravo Tatuí é um projeto cultural sem fins lucrativos que promove a formação musical de crianças e jovens. Com 28 integrantes, já se apresentou em espaços como o Museu Paulo Setúbal, a Praça da Matriz de Tatuí, o Céu das Artes e instituições da região.
                             </p>
                             <p id="displayHistoriaP2">
-                                Nossa missão contemporânea abraça músicos com repertório ativo e sinfônico, a orquestra é de um orgulho imenso para quem ouve e um orgulho de fazer música na Capital da Música (Tatuí).
+                                Seu repertório reúne obras de Bach, Mozart, Beethoven e Tchaikovsky, trilhas sonoras e músicas populares. A Orquestra integra o trabalho do IMBT, fundado em 2020, e aproxima a comunidade da música por meio de ensaios, apresentações públicas e prática coletiva.
+                            </p>
+                            <p>
+                                A Orquestra também se apresentou no Auditório Ayrton Senna (Nebam), no Instituto Lonjevita, no Núcleo do Câncer, no Lar São Vicente de Paulo e na Comunidade Pró-Família, em Boituva (SP).
                             </p>
                         </div>
 
                         <div class="historia-pilulas">
                             <span class="pilula-destaque">Repertório Clássico & Contemporâneo</span>
-                            <span class="pilula-destaque">Concertos em Teatros & Igrejas</span>
+                            <span class="pilula-destaque">Apresentações na comunidade</span>
                             <span class="pilula-destaque">Formação de Novos Músicos</span>
                         </div>
                     </section>
@@ -102,64 +114,16 @@
                         <span class="linha-ornamento"></span>
                     </div>
 
-                    <section class="secao-videos">
+                    <section class="secao-videos" id="secaoVideosPublicos" hidden>
                         <div class="secao-header-com-linha">
                             <h2 class="secao-titulo">VÍDEOS E APRESENTAÇÕES</h2>
                             <div class="linha-decorativa-titulo"></div>
                         </div>
 
-                        <div class="grid-videos" id="containerGridVideos">
-                            <article class="card-video" onclick="abrirVideoModal('Concerto de Primavera - 2025', 'https://www.youtube.com/embed/jfKfPfyJRdk')" title="Assistir Concerto de Primavera">
-                                <div class="video-thumbnail-container">
-                                    <img src="../images/orquestra/video1.jpg" alt="Concerto de Primavera - 2025" class="video-thumb">
-                                    <div class="video-overlay-gradient"></div>
-                                    <div class="video-play-btn" aria-label="Reproduzir vídeo">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#0c0c0c" style="margin-left: 2px;">
-                                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <div class="video-info-box">
-                                    <h3 class="video-titulo">Concerto de Primavera - 2025</h3>
-                                    <span class="video-subtitulo">Gravação Oficial • Teatro da Cidade</span>
-                                </div>
-                            </article>
+                        <div class="grid-videos" id="containerGridVideos"></div>
 
-                            <article class="card-video" onclick="abrirVideoModal('Apresentação Especial de Fim de Ano', 'https://www.youtube.com/embed/5qap5aO4i9A')" title="Assistir Apresentação de Fim de Ano">
-                                <div class="video-thumbnail-container">
-                                    <img src="../images/orquestra/video2.jpg" alt="Apresentação Especial de Fim de Ano" class="video-thumb">
-                                    <div class="video-overlay-gradient"></div>
-                                    <div class="video-play-btn" aria-label="Reproduzir vídeo">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#0c0c0c" style="margin-left: 2px;">
-                                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <div class="video-info-box">
-                                    <h3 class="video-titulo">Apresentação Especial de Fim de Ano</h3>
-                                    <span class="video-subtitulo">Concerto Comemorativo de Gala</span>
-                                </div>
-                            </article>
-
-                            <article class="card-video" onclick="abrirVideoModal('Ensaio Geral Aberto', 'https://www.youtube.com/embed/kJQP7kiw5Fk')" title="Assistir Ensaio Geral Aberto">
-                                <div class="video-thumbnail-container">
-                                    <img src="../images/orquestra/video3.jpg" alt="Ensaio Geral Aberto" class="video-thumb">
-                                    <div class="video-overlay-gradient"></div>
-                                    <div class="video-play-btn" aria-label="Reproduzir vídeo">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#0c0c0c" style="margin-left: 2px;">
-                                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                        </svg>
-                                    </div>
-                                </div>
-                                <div class="video-info-box">
-                                    <h3 class="video-titulo">Ensaio Geral Aberto</h3>
-                                    <span class="video-subtitulo">Preparação e Regência ao Vivo</span>
-                                </div>
-                            </article>
-                        </div>
-
-                        <div class="youtube-btn-wrapper">
-                            <a id="linkYoutubeOficial" href="https://www.youtube.com/@bravo_tatui" target="_blank" rel="noopener noreferrer" class="btn-youtube">
+                        <div class="youtube-btn-wrapper" hidden>
+                            <a id="linkYoutubeOficial" target="_blank" rel="noopener noreferrer" class="btn-youtube">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 8px;">
                                     <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                                 </svg>
@@ -172,62 +136,60 @@
                 <aside class="coluna-lateral">
                     <div class="card-lateral card-informacoes">
                         <div class="card-lateral-header">
-                            <h3 class="card-lateral-titulo">INFORMAÇÕES GERAIS</h3>
+                            <h3 class="card-lateral-titulo">CONTATO</h3>
                         </div>
                         <div class="card-lateral-conteudo">
-                            <div class="info-item">
+                            <div class="info-item" hidden>
                                 <span class="info-label">Ensaios:</span>
-                                <span class="info-valor" id="displayEnsaios">Sábados, das 14h às 17h</span>
+                                <span class="info-valor" id="displayEnsaios"></span>
                             </div>
 
-                            <div class="info-item">
+                            <div class="info-item" hidden>
                                 <span class="info-label">Quem pode participar:</span>
-                                <span class="info-valor" id="displayParticipacao">Alunos e músicos da comunidade</span>
+                                <span class="info-valor" id="displayParticipacao"></span>
                             </div>
 
-                            <div class="info-item">
+                            <div class="info-item" hidden>
                                 <span class="info-label">Inscrições:</span>
-                                <span class="info-valor" id="displayInscricoes">Abertas no início de cada semestre</span>
+                                <span class="info-valor" id="displayInscricoes"></span>
                             </div>
 
-                            <div class="info-item">
+                            <div class="info-item" hidden>
                                 <span class="info-label">Instrumentos:</span>
-                                <span class="info-valor" id="displayInstrumentos">Cordas, Sopros e Percussão</span>
+                                <span class="info-valor" id="displayInstrumentos"></span>
                             </div>
                         </div>
 
                         <div class="card-lateral-rodape">
                             <a href="https://wa.me/5515996257683?text=Ol%C3%A1!%20Gostaria%20de%20tirar%20d%C3%BAvidas%20sobre%20os%20ensaios%20da%20Orquestra%20Bravo%20Tatu%C3%AD." target="_blank" rel="noopener noreferrer" class="btn-card-lateral">
-                                <span>Tirar Dúvidas sobre Ensaios</span>
+                                <span>Falar com o Instituto</span>
                                 <span class="seta-lateral">→</span>
                             </a>
                         </div>
                     </div>
 
-                    <div class="card-lateral card-maestro">
+                    <div class="card-lateral card-maestro" hidden>
                         <div class="maestro-header">
                             <div class="maestro-foto-box">
-                                <img src="../images/orquestra/maestro.jpg" alt="Maestro Gabriel Lima" id="displayMaestroFoto" class="maestro-foto" onerror="this.onerror=null; this.src='../images/logo_bravo.png';">
+                                <img alt="" id="displayMaestroFoto" class="maestro-foto">
                             </div>
                             <div class="maestro-identificacao">
-                                <h4 class="maestro-nome" id="displayMaestroNome">Maestro Gabriel Lima</h4>
-                                <span class="maestro-subtitulo-cargo" id="displayMaestroSubtitulo">Regente Titular & Diretor Musical</span>
+                                <h4 class="maestro-nome" id="displayMaestroNome"></h4>
+                                <span class="maestro-subtitulo-cargo" id="displayMaestroSubtitulo"></span>
                             </div>
                         </div>
                         <div class="maestro-bio-box">
                             <span class="aspas-douradas">“</span>
-                            <p class="maestro-bio" id="displayMaestroBio">
-                                Maestro Gabriel Lima possui uma expressiva trajetória na regência e formação orquestral. Com paixão pela música de concerto e realização no Instituto Musical Bravo Tatuí, lidera a orquestra unindo técnica, emoção e excelência artística na Capital da Música.
-                            </p>
+                            <p class="maestro-bio" id="displayMaestroBio"></p>
                         </div>
                     </div>
 
                     <div class="card-lateral card-audicoes">
                         <div class="card-lateral-header">
-                            <h3 class="card-lateral-titulo" style="font-size: 14px;">VENHA TOCAR CONOSCO</h3>
+                            <h3 class="card-lateral-titulo" style="font-size: 14px;">AULAS NO IMBT</h3>
                         </div>
                         <p class="audicoes-texto">
-                            Tem experiência em instrumento de orquestra e deseja tocar no corpo sinfônico de Tatuí? Acompanhe as audições abertas semestrais.
+                            Conheça as aulas do Instituto Musical Bravo Tatuí.
                         </p>
                         <a href="./instrumentos.html" class="btn-audicao-link">
                             <span>Conhecer Aulas de Aperfeiçoamento</span>
@@ -353,14 +315,14 @@
                         <div id="boxNovoVideoRapido" class="box-novo-video" style="display: none;">
                             <h4 style="color: #F5D696; font-size: 13px; margin-bottom: 8px;">Adicionar Novo Vídeo</h4>
                             <div class="form-campo">
-                                <input type="text" id="novoVideoTitulo" placeholder="Título (Ex: Concerto de Primavera)">
+                                <input type="text" id="novoVideoTitulo" placeholder="Título da apresentação">
                             </div>
                             <div class="form-campo">
                                 <input type="text" id="novoVideoUrl" placeholder="Link do YouTube (watch ou embed)">
                             </div>
                             <div class="form-grid-dupla">
                                 <input type="text" id="novoVideoThumb" placeholder="Thumbnail URL (ou deixe em branco)">
-                                <input type="text" id="novoVideoTemporada" placeholder="Temporada (Ex: Temporada 2025)">
+                                <input type="text" id="novoVideoTemporada" placeholder="Data ou temporada">
                             </div>
                             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                                 <button type="button" onclick="esconderFormNovoVideo()" class="btn-cancelar-pequeno">Cancelar</button>

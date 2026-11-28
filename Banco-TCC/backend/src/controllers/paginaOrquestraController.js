@@ -77,7 +77,7 @@ const paginaOrquestraController = {
             await orquestraModel.criarVideo({
                 titulo: titulo.trim(),
                 video_url: urlFinal,
-                thumbnail_url: thumbnail_url ? thumbnail_url.trim() : "../images/orquestra/video1.jpg",
+                thumbnail_url: thumbnail_url ? thumbnail_url.trim() : "/images/orquestra/orquestra-imbt-principal.webp",
                 data_apresentacao: data_apresentacao ? data_apresentacao.trim() : "",
                 ordem: ordem ? Number(ordem) : 0
             });

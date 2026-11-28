@@ -108,44 +108,60 @@
         const p2 = document.getElementById("displayHistoriaP2");
         if (p2 && c.historia_p2) p2.textContent = c.historia_p2;
 
-        const ensaios = document.getElementById("displayEnsaios");
-        if (ensaios && c.ensaios) ensaios.textContent = c.ensaios;
-
-        const participacao = document.getElementById("displayParticipacao");
-        if (participacao && c.participacao) participacao.textContent = c.participacao;
-
-        const inscricoes = document.getElementById("displayInscricoes");
-        if (inscricoes && c.inscricoes) inscricoes.textContent = c.inscricoes;
-
-        const instrumentos = document.getElementById("displayInstrumentos");
-        if (instrumentos && c.instrumentos) instrumentos.textContent = c.instrumentos;
+        for (const [id, valor] of Object.entries({
+            displayEnsaios: c.ensaios, displayParticipacao: c.participacao,
+            displayInscricoes: c.inscricoes, displayInstrumentos: c.instrumentos,
+        })) {
+            const campo = document.getElementById(id);
+            campo.textContent = valor || "";
+            campo.closest(".info-item").hidden = !valor?.trim();
+        }
 
         const maestroNome = document.getElementById("displayMaestroNome");
-        if (maestroNome && c.maestro_nome) maestroNome.textContent = c.maestro_nome;
+        if (maestroNome) {
+            maestroNome.textContent = c.maestro_nome || "";
+            maestroNome.closest(".card-maestro").hidden = !c.maestro_nome?.trim();
+        }
 
         const maestroCargo = document.getElementById("displayMaestroCargo");
         if (maestroCargo && c.maestro_cargo) maestroCargo.textContent = c.maestro_cargo;
 
         const maestroSub = document.getElementById("displayMaestroSubtitulo");
-        if (maestroSub && c.maestro_subtitulo) maestroSub.textContent = c.maestro_subtitulo;
+        if (maestroSub) maestroSub.textContent = c.maestro_subtitulo || "";
 
         const maestroFoto = document.getElementById("displayMaestroFoto");
-        if (maestroFoto && c.maestro_foto) maestroFoto.src = c.maestro_foto;
+        if (maestroFoto) {
+            maestroFoto.closest(".maestro-foto-box").hidden = !c.maestro_foto;
+            if (c.maestro_foto) maestroFoto.src = c.maestro_foto;
+            else maestroFoto.removeAttribute("src");
+        }
 
         const maestroBio = document.getElementById("displayMaestroBio");
-        if (maestroBio && c.maestro_bio) maestroBio.textContent = c.maestro_bio;
+        if (maestroBio) {
+            maestroBio.textContent = c.maestro_bio || "";
+            maestroBio.closest(".maestro-bio-box").hidden = !c.maestro_bio;
+        }
 
         const linkYt = document.getElementById("linkYoutubeOficial");
-        if (linkYt && c.youtube_url) linkYt.href = c.youtube_url;
+        if (linkYt) {
+            linkYt.removeAttribute("href");
+            try {
+                const url = new URL(c.youtube_url);
+                if (url.protocol === "https:" && ["youtube.com", "www.youtube.com"].includes(url.hostname)) {
+                    linkYt.href = url.href;
+                }
+            } catch {}
+            linkYt.closest(".youtube-btn-wrapper").hidden = !linkYt.hasAttribute("href");
+        }
     }
 
     function renderizarVideosNaPagina(videos) {
         const container = document.getElementById("containerGridVideos");
         if (!container || !Array.isArray(videos)) return;
+        const canal = document.getElementById("linkYoutubeOficial");
+        container.closest(".secao-videos").hidden = videos.length === 0 && !canal?.hasAttribute("href");
         if (!videos.length) {
-            const vazio = document.createElement("p");
-            vazio.textContent = "Nenhum vídeo disponível no momento.";
-            container.replaceChildren(vazio);
+            container.replaceChildren();
             return;
         }
         container.replaceChildren(...videos.map(video => {
@@ -158,7 +174,7 @@
             const imagem = card.querySelector("img");
             imagem.alt = "";
             imagem.loading = "lazy";
-            const padrao = "/images/orquestra/video1.jpg";
+            const padrao = "/images/orquestra/orquestra-imbt-principal.webp";
             imagem.addEventListener("error", () => { imagem.src = padrao; }, { once: true });
             try {
                 const thumb = new URL(video.thumbnail_url || padrao, location.href);
@@ -224,23 +240,23 @@
         };
 
         setVal("adminInputTitulo", c.titulo, "ORQUESTRA DO INSTITUTO MUSICAL BRAVO TATUÍ");
-        setVal("adminInputSubtitulo", c.subtitulo, "A excelência da música sinfônica e a formação de concerto na Capital da Música");
-        setVal("adminInputHeroImg", c.imagem_hero, "../images/orquestra/orquestra_hero.jpg");
-        setVal("adminInputHeroLegenda", c.legenda_hero, "Nossa Orquestra em concerto no teatro da cidade");
+        setVal("adminInputSubtitulo", c.subtitulo, "Música, formação e transformação social na Capital da Música");
+        setVal("adminInputHeroImg", c.imagem_hero, "../images/orquestra/orquestra-imbt-principal.webp");
+        setVal("adminInputHeroLegenda", c.legenda_hero, "Integrantes da Orquestra do Instituto Musical Bravo Tatuí");
         setVal("adminInputHistoriaP1", c.historia_p1, "");
         setVal("adminInputHistoriaP2", c.historia_p2, "");
 
-        setVal("adminInputEnsaios", c.ensaios, "Sábados, das 14h às 17h");
-        setVal("adminInputParticipacao", c.participacao, "Alunos e músicos da comunidade");
-        setVal("adminInputInscricoes", c.inscricoes, "Abertas no início de cada semestre");
-        setVal("adminInputInstrumentos", c.instrumentos, "Cordas, Sopros e Percussão");
+        setVal("adminInputEnsaios", c.ensaios, "");
+        setVal("adminInputParticipacao", c.participacao, "");
+        setVal("adminInputInscricoes", c.inscricoes, "");
+        setVal("adminInputInstrumentos", c.instrumentos, "");
 
-        setVal("adminInputMaestroNome", c.maestro_nome, "Maestro Gabriel Lima");
-        setVal("adminInputMaestroSubtitulo", c.maestro_subtitulo, "Regente Titular & Diretor Musical");
-        setVal("adminInputMaestroFoto", c.maestro_foto, "../images/orquestra/maestro.jpg");
+        setVal("adminInputMaestroNome", c.maestro_nome, "");
+        setVal("adminInputMaestroSubtitulo", c.maestro_subtitulo, "");
+        setVal("adminInputMaestroFoto", c.maestro_foto, "");
         setVal("adminInputMaestroBio", c.maestro_bio, "");
 
-        setVal("adminInputYoutube", c.youtube_url, "https://www.youtube.com/@bravo_tatui");
+        setVal("adminInputYoutube", c.youtube_url, "");
 
         renderizarListaVideosModal();
 

@@ -94,6 +94,29 @@ a {
     overflow: hidden;
 }
 
+.coffee-bravo-logo {
+    display: block;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+}
+
+.cardapio-link-pdf {
+    display: inline-block;
+    margin-top: 16px;
+    color: var(--cafe-ouro-caramelo);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.cardapio-nota-fotos {
+    margin: 8px 0 0;
+    color: var(--cafe-texto-secundario);
+    font-size: 0.8125rem;
+}
+
 .hero-tag {
     display: inline-block;
     padding: 4px 14px;

@@ -134,28 +134,45 @@
                 </div>
             </div>
 
-        <% } else if (pixDisponivel && Number(mensAtual.valor) > 0) { %>
-            <div class="mensalidades-card" data-mensalidade-pix="<%= mensAtual.idfinanceiroRecebimento %>" data-pix-aberto="<%= Boolean(mensAtual.pix_aberto) %>">
-                <h3>Pagar mensalidade via Pix</h3>
-                <% if (pixTeste) { %><p>Ambiente de teste do Mercado Pago</p><% } %>
-                <p role="status" aria-live="polite">Gere um Pix para pagar esta mensalidade.</p>
-                <button type="button" data-pix-gerar class="btn-acao-comprovante">Pagar com Pix</button>
-                <div data-pix-instrucoes hidden>
-                    <p>Escaneie o QR Code ou copie o código Pix no aplicativo do seu banco.</p>
-                    <img alt="QR Code para pagar a mensalidade" width="210" height="210" hidden>
-                    <label class="form-grupo" hidden>
-                        Pix Copia e Cola
-                        <textarea readonly rows="3"></textarea>
-                    </label>
-                    <button type="button" data-pix-copiar class="btn-acao-comprovante" hidden>Copiar código Pix</button>
-                    <a class="link-ver-comprovante" target="_blank" rel="noopener noreferrer" hidden>Ver cobrança no Mercado Pago</a>
+        <% } else if (Number(mensAtual.valor) > 0) { %>
+            <section class="matricula-pix" aria-labelledby="tituloPagamentoPix"
+                <% if (pixDisponivel) { %>data-mensalidade-pix="<%= mensAtual.idfinanceiroRecebimento %>" data-pix-aberto="<%= Boolean(mensAtual.pix_aberto) %>"<% } %>>
+                <div class="matricula-pix-cabecalho">
+                    <h3 id="tituloPagamentoPix">Pagar mensalidade via Pix</h3>
+                    <span>Mercado Pago<%= pixTeste ? ' · Ambiente de teste' : '' %></span>
                 </div>
-                <button type="button" data-pix-consulta class="btn-acao-comprovante" hidden>Consultar pagamento</button>
-            </div>
-            <script src="/script/matricula-pix.js" defer></script>
-        <% } else if (mensAtual.pix_aberto) { %>
-            <p>Há uma cobrança Pix em aberto. Consulte a secretaria para verificar seu pagamento.</p>
+                <p>O pagamento é feito por QR Code ou Pix Copia e Cola no app do seu banco. A confirmação é automática.</p>
+                <% if (pixDisponivel) { %>
+                    <p role="status" aria-live="polite">Gere um Pix para pagar esta mensalidade.</p>
+                    <button type="button" data-pix-gerar class="btn-acao-comprovante">Pagar com Pix</button>
+                    <div data-pix-instrucoes hidden>
+                        <p>Escaneie o QR Code ou copie o código Pix no aplicativo do seu banco.</p>
+                        <img alt="QR Code para pagar a mensalidade" width="210" height="210" hidden>
+                        <label class="form-grupo" hidden>
+                            Pix Copia e Cola
+                            <textarea readonly rows="3"></textarea>
+                        </label>
+                        <button type="button" data-pix-copiar class="btn-acao-comprovante" hidden>Copiar código Pix</button>
+                        <a class="link-ver-comprovante" target="_blank" rel="noopener noreferrer" hidden>Ver cobrança no Mercado Pago</a>
+                    </div>
+                    <button type="button" data-pix-consulta class="btn-acao-comprovante" hidden>Consultar pagamento</button>
+                <% } else { %>
+                    <p id="avisoPixIndisponivel"><%= mensAtual.pix_aberto
+                        ? 'Há um Pix em aberto. Consulte a secretaria para verificar o pagamento.'
+                        : 'O pagamento online estará disponível após a ativação do Mercado Pago pelo Instituto.' %></p>
+                    <button type="button" class="btn-acao-comprovante" aria-describedby="avisoPixIndisponivel" disabled>Pagar com Pix</button>
+                <% } %>
+            </section>
+            <% if (pixDisponivel) { %>
+                <script src="/script/matricula-pix.js" defer></script>
+            <% } %>
         <% } else { %>
+            <p>Consulte a secretaria para verificar a situação desta mensalidade.</p>
+        <% } %>
+
+        <% if ((statusAtual === 'pendente' || statusAtual === 'atrasado') && Number(mensAtual.valor) > 0 && !pixDisponivel && !mensAtual.pix_aberto && !mensAtual.pix_em_revisao) { %>
+            <details class="matricula-comprovante">
+            <summary>Já paguei por outro meio e quero enviar o comprovante</summary>
             <div style="background: #0f172a; border: 2px solid #000000; border-radius: 14px; padding: 24px; box-shadow: 0 4px 14px rgba(0,0,0,0.3);">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
                     <div>
@@ -163,7 +180,7 @@
                             Pagamento Pendente - Vencimento <%= dataVencFormatada %>
                         </h3>
                         <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
-                            Efetue a transferência no valor exato de <strong style="color: #F5D696;">R$ <%= valorExato %></strong> e anexe o comprovante abaixo.
+                            Se você já efetuou o pagamento de <strong style="color: #F5D696;">R$ <%= valorExato %></strong>, anexe o comprovante abaixo.
                         </p>
                     </div>
 
@@ -192,6 +209,7 @@
                     </button>
                 </form>
             </div>
+            </details>
         <% } %>
     </section>
 

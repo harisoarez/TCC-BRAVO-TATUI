@@ -4,6 +4,15 @@ const session = require("express-session");
 const path = require("path");
 const helmet = require("helmet");
 const { sessionSecret } = require("./src/config/ambiente");
+const demoLocal = require.main === module && process.env.BRAVO_DEMO_LOCAL === "true";
+if (demoLocal) {
+    const hostBanco = process.env.DB_HOST || "127.0.0.1";
+    if (process.env.NODE_ENV === "production" || !["127.0.0.1", "localhost", "::1"].includes(hostBanco) || process.env.DB_SOCKET) {
+        throw new Error("npm run local exige um banco TCP neste computador e um ambiente fora de produção.");
+    }
+    if (!process.env.DB_NAME?.endsWith("_demo")) process.env.DB_NAME = "instituto_bravo_demo";
+    process.env.MIGRATE_LEGACY_RECEIPTS = "false";
+}
 const pool = require("./src/config/database");
 const { SessaoMysql, OITO_HORAS } = require("./src/config/sessaoMysql");
 const autoInicializarBanco = require("./src/config/databaseAutoInit");
@@ -226,8 +235,19 @@ app.use((erro, req, res, next) => {
 
 const PORTA = process.env.PORT || 3000;
 if (require.main === module) {
-    autoInicializarBanco().then(() => {
-        app.listen(PORTA, () => console.log("Servidor pronto na porta " + PORTA));
+    const preparar = demoLocal
+        ? require("./src/utils/seed").popularDemo(undefined, {
+            senhasLocais: {
+                owner: process.env.BRAVO_DEMO_OWNER_PASSWORD,
+                aluno: process.env.BRAVO_DEMO_ALUNO_PASSWORD,
+            },
+        })
+        : autoInicializarBanco();
+    preparar.then(() => {
+        if (demoLocal) console.log("Contas de demonstração prontas em " + process.env.DB_NAME);
+        const aoIniciar = () => console.log("Servidor pronto na porta " + PORTA);
+        if (demoLocal) app.listen(PORTA, "127.0.0.1", aoIniciar);
+        else app.listen(PORTA, aoIniciar);
     }).catch(erro => {
         console.error("Falha ao preparar o banco:", erro.code || erro.message);
         process.exitCode = 1;

@@ -4,7 +4,7 @@ function validarCPF(cpf) {
     const digitos = cpf.replace(/\D/g, "");
 
     if (digitos.length !== 11) return false;
-    if (/^(\d)\1{10}$/.test(digitos)) return false; // todos os dígitos iguais
+    if (/^(\d)\1{10}$/.test(digitos)) return false;
 
     let soma = 0;
     for (let i = 0; i < 9; i++) {

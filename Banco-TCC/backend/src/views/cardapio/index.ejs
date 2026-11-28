@@ -215,13 +215,13 @@
                 <div class="form-grupo">
                     <label for="campoItemCategoria" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #cbd5e1;">Categoria *</label>
                     <select id="campoItemCategoria" name="categoria" onchange="verificarCategoriaNova(this)" required style="width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: #0b0d13; color: #fff; font-size: 14px; box-sizing: border-box;">
+                        <option value="Doces">Doces</option>
+                        <option value="Pães">Pães</option>
+                        <option value="Salgados">Salgados</option>
                         <option value="Cafés">Cafés</option>
-                        <option value="Bebidas Geladas">Bebidas Geladas</option>
-                        <option value="Salgados & Lanches">Salgados & Lanches</option>
-                        <option value="Doces & Sobremesas">Doces & Sobremesas</option>
-                        <option value="Combos">Combos</option>
+                        <option value="Bebidas">Bebidas</option>
                         <% categorias.forEach(function(c) { %>
-                            <% if (!['Cafés', 'Bebidas Geladas', 'Salgados & Lanches', 'Doces & Sobremesas', 'Combos'].includes(c)) { %>
+                            <% if (!['Doces', 'Pães', 'Salgados', 'Cafés', 'Bebidas'].includes(c)) { %>
                                 <option value="<%= c %>"><%= c %></option>
                             <% } %>
                         <% }); %>

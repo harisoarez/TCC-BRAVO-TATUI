@@ -15,7 +15,7 @@ let dataSelecionada = new Date();
 let usuarioAtivo = { tipo: "visitante" };
 let listaProfessores = [];
 let listaAlunos = [];
-let salaSelecionada = "todas"; // 'todas', '1', '2', '3', '4', '5' (Sala de Bateria)
+let salaSelecionada = "todas";
 
 
 function isStaff() {
@@ -410,13 +410,7 @@ function atualizarContadoresSalas() {
 function obterAulasVisiveis() {
     let lista = [...aulas];
 
-    if (isAluno()) {
-        lista = lista.filter(a => {
-            if (a.aluno_usuario_id && Number(a.aluno_usuario_id) === Number(usuarioAtivo.id)) return true;
-            return true; // O backend já realizou o filtro estrito
-        });
-        return lista;
-    }
+    if (isAluno()) return lista;
 
     if (salaSelecionada && salaSelecionada !== "todas") {
         lista = lista.filter(a => aulaPertenceASala(a, salaSelecionada));

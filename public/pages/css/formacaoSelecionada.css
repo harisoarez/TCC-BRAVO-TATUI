@@ -640,6 +640,13 @@ a {
     transition: transform 0.5s ease;
 }
 
+.formacao-nota-foto {
+    margin: 0;
+    padding: 8px 14px;
+    color: #c8ccd8;
+    font-size: 0.8125rem;
+}
+
 .card-media:hover .formation-img {
     transform: scale(1.03);
 }

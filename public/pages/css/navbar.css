@@ -1161,7 +1161,7 @@ header.header.nav-tema-orquestra {
     }
 }
 
-/* Fallback de segurança para elementos legados de pesquisa */
+/* Oculta a busca legada quando o elemento ainda existe na página. */
 #search {
     display: none !important;
 }

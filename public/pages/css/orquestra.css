@@ -313,8 +313,6 @@ body::after {
 .hero-image {
     width: 100%;
     height: auto;
-    max-height: 380px;
-    object-fit: cover;
     display: block;
     transition: transform 0.5s ease;
 }
@@ -338,6 +336,33 @@ body::after {
     text-align: center;
     letter-spacing: 0.3px;
     font-weight: 400;
+}
+
+.orquestra-galeria {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto 36px;
+}
+
+.orquestra-galeria-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.orquestra-galeria img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.orquestra-release {
+    display: inline-block;
+    margin-top: 16px;
+    color: #f5d696;
+    text-underline-offset: 4px;
 }
 
 .orquestra-content-grid {
@@ -561,6 +586,10 @@ body::after {
     display: flex;
     justify-content: center;
     margin-top: 10px;
+}
+
+.orquestra-main [hidden] {
+    display: none;
 }
 
 .btn-youtube {

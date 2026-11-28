@@ -974,6 +974,63 @@ body {
     width: min(100%, 560px);
 }
 
+.matricula-pix {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid rgba(245, 214, 150, 0.45);
+    border-radius: 14px;
+    background: rgba(245, 214, 150, 0.07);
+}
+
+.matricula-pix-cabecalho {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.matricula-pix-cabecalho span,
+.matricula-pix p {
+    color: var(--text-secondary);
+}
+
+.matricula-pix [data-pix-instrucoes] {
+    width: 100%;
+    min-width: 0;
+}
+
+.matricula-pix [data-pix-instrucoes] img {
+    max-width: 100%;
+    height: auto;
+    margin: 10px 0;
+    padding: 8px;
+    background: #fff;
+    border-radius: 8px;
+}
+
+.matricula-pix button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.matricula-comprovante {
+    margin-top: 16px;
+}
+
+.matricula-comprovante summary {
+    width: fit-content;
+    padding: 8px 0;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.matricula-comprovante summary:focus-visible {
+    outline: 2px solid #f5d696;
+    outline-offset: 4px;
+}
+
 .btn-acao-comprovante {
     background: #1e293b;
     border: 1.5px solid #000000;

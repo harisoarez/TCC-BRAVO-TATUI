@@ -3,6 +3,7 @@
     const STORAGE_CARRINHO_KEY = "coffee_bravo_carrinho_v1";
     const STORAGE_CLIENTE_KEY = "coffee_bravo_cliente_v1";
     const LIMITE_QTD_POR_ITEM = 5;
+    const CATEGORIAS_OFICIAIS = ["Doces", "Pães", "Salgados", "Cafés", "Bebidas"];
 
     let todosItens = [];
     let carrinho = [];
@@ -72,6 +73,15 @@
 
             if (dados.sucesso && Array.isArray(dados.itens)) {
                 todosItens = dados.itens;
+                const disponiveis = new Map(todosItens.filter(item => item.disponivel).map(item => [item.id_item, item]));
+                carrinho = carrinho.flatMap(salvo => {
+                    const item = disponiveis.get(salvo.id_item);
+                    return item && item.nome === salvo.nome
+                        ? [{ ...item, preco: Number(item.preco), quantidade: salvo.quantidade }]
+                        : [];
+                });
+                salvarCarrinhoStorage();
+                atualizarUiCarrinho(false);
                 construirAbasCategorias();
                 renderizarProdutos();
             } else {
@@ -98,7 +108,7 @@
         if (!container) return;
 
         
-        const categoriasSet = new Set(["Todos", "Cafés", "Bebidas Geladas", "Salgados & Lanches", "Doces & Sobremesas", "Combos"]);
+        const categoriasSet = new Set(["Todos", ...CATEGORIAS_OFICIAIS]);
         todosItens.forEach((item) => {
             if (item.categoria) categoriasSet.add(item.categoria);
         });
@@ -108,20 +118,21 @@
         container.innerHTML = categoriasLista
             .map((cat) => {
                 const ativaClass = cat === categoriaAtiva ? "ativo" : "";
-                return `<button type="button" class="categoria-tab-btn ${ativaClass}" data-categoria="${cat}">${cat}</button>`;
+                const rotulo = escapeHtml(cat);
+                return `<button type="button" class="categoria-tab-btn ${ativaClass}" data-categoria="${rotulo}">${rotulo}</button>`;
             })
             .join("");
 
         
         const selModal = document.getElementById("modalCampoCategoria");
         if (selModal) {
-            const opcoes = ["Cafés", "Bebidas Geladas", "Salgados & Lanches", "Doces & Sobremesas", "Combos"];
+            const opcoes = [...CATEGORIAS_OFICIAIS];
             todosItens.forEach((i) => {
                 if (i.categoria && !opcoes.includes(i.categoria)) opcoes.push(i.categoria);
             });
 
             selModal.innerHTML = `
-                ${opcoes.map((c) => `<option value="${c}">${c}</option>`).join("")}
+                ${opcoes.map(escapeHtml).map(c => `<option value="${c}">${c}</option>`).join("")}
                 <option value="__nova__">+ Outra / Criar Nova Categoria</option>
             `;
         }
@@ -178,10 +189,10 @@
                 const idSanitizado = Number(item.id_item) || 0;
                 const nomeEscapado = escapeHtml(item.nome);
                 const categoriaEscapada = escapeHtml(item.categoria);
-                const descricaoEscapada = escapeHtml(item.descricao || "Sem descrição disponível.");
+                const descricaoEscapada = escapeHtml(item.descricao);
 
                 const imagemHtml = item.imagem_url
-                    ? `<img src="${encodeURI(item.imagem_url)}" alt="${nomeEscapado}" loading="lazy" onerror="this.onerror=null;this.src='../images/mocha.jpg';">`
+                    ? `<img src="${escapeHtml(item.imagem_url)}" alt="${nomeEscapado}" loading="lazy" onerror="this.onerror=null;this.alt='Coffee Bravo';this.src='/images/coffee-bravo-logo.webp';">`
                     : `<div class="produto-imagem-placeholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg></div>`;
 
                 const badgeDestaqueHtml = (estaDestaque && estaDisponivel)
@@ -245,7 +256,7 @@
                         <div class="produto-info">
                             <span class="produto-categoria-tag">${categoriaEscapada}</span>
                             <h3 class="produto-nome">${nomeEscapado}</h3>
-                            <p class="produto-descricao">${descricaoEscapada}</p>
+                            ${descricaoEscapada ? `<p class="produto-descricao">${descricaoEscapada}</p>` : ""}
                             <div class="produto-rodape">
                                 <div class="produto-preco">
                                     <span class="produto-preco-prefixo">R$</span>${precoFormatado}
@@ -672,7 +683,7 @@
                 const limiteAtingido = item.quantidade >= LIMITE_QTD_POR_ITEM;
 
                 const fotoHtml = item.imagem_url
-                    ? `<img src="${encodeURI(item.imagem_url)}" alt="${nomeEscapado}" loading="lazy">`
+                    ? `<img src="${escapeHtml(item.imagem_url)}" alt="${nomeEscapado}" loading="lazy" onerror="this.onerror=null;this.alt='Coffee Bravo';this.src='/images/coffee-bravo-logo.webp';">`
                     : `<span class="carrinho-item-sem-foto">☕</span>`;
 
                 const badgeLimiteHtml = limiteAtingido

@@ -132,11 +132,15 @@ function obterUsuarioRequisicao(req) {
     return req.user;
 }
 
+function professorDeDemonstracao(professor) {
+    return /(?:@|\.)demo\.invalid$/i.test(professor.email || "");
+}
+
 async function listar(req, res) {
     try {
         const professores = await professorModel.buscarTodos();
         const usuarioLogado = obterUsuarioRequisicao(req);
-        const isAdmin = ehAdmin(usuarioLogado);
+        const isAdmin = req.query.publico !== "1" && ehAdmin(usuarioLogado);
 
         if (isAdmin) {
             return res.status(200).json({
@@ -145,7 +149,7 @@ async function listar(req, res) {
             });
         }
 
-        const professoresPublicos = professores.map((p) => ({
+        const professoresPublicos = professores.filter(p => !professorDeDemonstracao(p)).map((p) => ({
             idprofessor: p.idprofessor,
             nome: p.nome,
             tipo_instrumento: p.tipo_instrumento,
@@ -187,6 +191,10 @@ async function buscarPorId(req, res) {
                 sucesso: true,
                 professor,
             });
+        }
+
+        if (professorDeDemonstracao(professor)) {
+            return res.status(404).json({ sucesso: false, mensagem: "Professor não encontrado." });
         }
 
         return res.status(200).json({

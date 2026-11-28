@@ -273,7 +273,7 @@
         }
 
         try {
-            const resp = await fetch(`/api/professores`);
+            const resp = await fetch("/api/professores?publico=1");
             const dados = await resp.json();
 
             if (dados.sucesso && Array.isArray(dados.professores) && dados.professores.length > 0) {

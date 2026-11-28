@@ -3,7 +3,7 @@ const pool = require("../config/database");
 const agenda = require("../models/aulaModel");
 const { dataBravo, mesBravo } = require("./datasBravo");
 const { vincularResponsaveis } = require("./matricula");
-const { popularDemo } = require("./seed");
+const { popularDemo, emails } = require("./seed");
 
 const DOMINIO_DEMO = "@apresentacao.demo.invalid";
 const PROFESSORES = [
@@ -78,7 +78,7 @@ async function criarMensalidades(db, aluno, curso, desde, situacao, indice, hoje
     return inseridas;
 }
 
-async function preencherCadastros(db, hash, hoje) {
+async function preencherCadastros(db, hash, hoje, idUsuarioDemo) {
     for (const [nome, valor] of Object.entries(PRECOS)) {
         await db.query("INSERT IGNORE INTO curso_mensalidade (nome, valor_mensalidade) VALUES (?, ?)", [nome, valor]);
     }
@@ -94,6 +94,8 @@ async function preencherCadastros(db, hash, hoje) {
     }
 
     const alunos = {};
+    const [[alunoDemo]] = await db.query("SELECT idaluno FROM aluno WHERE usuario_login_id = ?", [idUsuarioDemo]);
+    alunos.demo = alunoDemo.idaluno;
     const aniversario = new Date(hoje + "T12:00:00Z");
     aniversario.setUTCFullYear(aniversario.getUTCFullYear() - 13);
     const menor = dataBravo(aniversario);
@@ -128,6 +130,7 @@ async function preencherAgenda({ professores, alunos }, hoje) {
         [4, "14:00", "Piano: prática de repertório", "Piano", "helena", "bianca", 1, "normal"],
         [5, "10:00", "Bateria: prática com metrônomo", "Bateria", "leo", "nina", 5, "normal"],
         [5, "10:00", "Violão: acordes e repertório", "Violão", "miguel", "enzo", 4, "normal"],
+        [5, "14:00", "Piano: aula de demonstração", "Piano", "helena", "demo", 1, "normal"],
     ];
     const chaveAula = aula => [aula.professor_idprofessor, aula.aluno_idaluno, aula.data, aula.hora].join("|");
     const existentes = new Set((await agenda.buscarTodas()).map(chaveAula));
@@ -153,7 +156,7 @@ async function popularApresentacao(senha) {
     if (process.env.NODE_ENV === "production" || !banco?.endsWith("_demo")) {
         throw new Error("Selecione uma base de demonstração com nome terminado em _demo.");
     }
-    await popularDemo(senha);
+    const contas = await popularDemo(senha);
     const db = await pool.getConnection();
     const bloqueio = "bravo:seed:" + banco;
     try {
@@ -162,7 +165,7 @@ async function popularApresentacao(senha) {
         const hash = await bcrypt.hash(senha, 10);
         const hoje = dataBravo();
         await db.beginTransaction();
-        const cadastros = await preencherCadastros(db, hash, hoje);
+        const cadastros = await preencherCadastros(db, hash, hoje, contas.aluno);
         await db.commit();
         const aulas = await preencherAgenda(cadastros, hoje);
         return { aulas, mensalidades: cadastros.mensalidades };
@@ -181,7 +184,7 @@ async function popularApresentacao(senha) {
 if (require.main === module) {
     popularApresentacao(process.env.BRAVO_DEMO_PASSWORD).then(({ aulas, mensalidades }) => {
         console.log("Base de apresentação pronta.", aulas, "aulas e", mensalidades, "mensalidades novas.");
-        console.log("Gestão: owner@demo.invalid | Aluno: bianca" + DOMINIO_DEMO);
+        console.log("Gestão:", emails.owner, "| Aluno:", emails.aluno, "ou bianca" + DOMINIO_DEMO);
     }).catch(erro => {
         console.error(erro.message);
         process.exitCode = 1;

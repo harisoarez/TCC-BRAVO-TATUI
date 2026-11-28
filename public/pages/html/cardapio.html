@@ -21,10 +21,13 @@
         </div>
 
         <section class="cardapio-hero">
+            <img class="coffee-bravo-logo" src="../images/coffee-bravo-logo.webp" width="88" height="88" alt="">
             <h1 class="hero-title">COFFEE BRAVO</h1>
             <p class="hero-subtitle">
                 O sabor que harmoniza com a sua música. Desfrute de nossos cafés especiais, opções artesanais, doces e salgados preparados diariamente com excelência e carinho.
             </p>
+            <a class="cardapio-link-pdf" href="../documentos/cardapio-oficial-coffee-bravo.pdf">Ver cardápio oficial (PDF)</a>
+            <p class="cardapio-nota-fotos">Fotos ilustrativas dos produtos.</p>
         </section>
 
         <div id="adminToolbar" class="admin-toolbar-cardapio" style="display: none;">
@@ -47,11 +50,11 @@
         <section class="cardapio-controles">
             <div class="categorias-tabs" id="categoriasTabs">
                 <button type="button" class="categoria-tab-btn ativo" data-categoria="Todos">Todos</button>
+                <button type="button" class="categoria-tab-btn" data-categoria="Doces">Doces</button>
+                <button type="button" class="categoria-tab-btn" data-categoria="Pães">Pães</button>
+                <button type="button" class="categoria-tab-btn" data-categoria="Salgados">Salgados</button>
                 <button type="button" class="categoria-tab-btn" data-categoria="Cafés">Cafés</button>
-                <button type="button" class="categoria-tab-btn" data-categoria="Bebidas Geladas">Bebidas Geladas</button>
-                <button type="button" class="categoria-tab-btn" data-categoria="Salgados & Lanches">Salgados & Lanches</button>
-                <button type="button" class="categoria-tab-btn" data-categoria="Doces & Sobremesas">Doces & Sobremesas</button>
-                <button type="button" class="categoria-tab-btn" data-categoria="Combos">Combos</button>
+                <button type="button" class="categoria-tab-btn" data-categoria="Bebidas">Bebidas</button>
             </div>
 
             <div class="busca-container">
@@ -192,11 +195,11 @@
                     <div>
                         <label for="modalCampoCategoria" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--cafe-texto-secundario);">Categoria *</label>
                         <select id="modalCampoCategoria" name="categoria" style="width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--cafe-borda-sutil); background: var(--cafe-input-bg); color: var(--cafe-texto-principal); font-size: 14px;">
+                            <option value="Doces">Doces</option>
+                            <option value="Pães">Pães</option>
+                            <option value="Salgados">Salgados</option>
                             <option value="Cafés">Cafés</option>
-                            <option value="Bebidas Geladas">Bebidas Geladas</option>
-                            <option value="Salgados & Lanches">Salgados & Lanches</option>
-                            <option value="Doces & Sobremesas">Doces & Sobremesas</option>
-                            <option value="Combos">Combos</option>
+                            <option value="Bebidas">Bebidas</option>
                             <option value="__nova__">+ Outra / Criar Nova Categoria</option>
                         </select>
                     </div>

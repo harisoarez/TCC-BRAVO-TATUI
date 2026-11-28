@@ -281,7 +281,6 @@
             const modalConta = document.getElementById("modalCriarContaGlobal");
             if (modalConta && !modalConta.classList.contains("oculto")) return true;
 
-            // Se o foco de teclado/acessibilidade estiver dentro da navbar, mantém visível
             if (nav.contains(document.activeElement) && document.activeElement !== document.body) return true;
 
             return false;

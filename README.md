@@ -4,7 +4,18 @@ Portal público e sistema de gestão da escola de música. Inclui agenda, matrí
 
 ## Executar no computador
 
-No primeiro uso, com o Node.js 22 instalado, inicie o MySQL no XAMPP e execute `npm.cmd run local` na pasta que contém este README (no Linux ou macOS, use `npm run local`). O comando cria a configuração local se necessário, instala o backend e inicia o site em [localhost:3000](http://localhost:3000). Se seu banco usa outra porta, usuário ou senha, ajuste a configuração local. Nas próximas vezes, com as dependências instaladas, use `npm.cmd start` no Windows ou `npm start` nos demais sistemas.
+Com o Node.js 22 instalado, inicie o MySQL no Laragon ou XAMPP e execute `npm.cmd run local` na pasta que contém este README. No Linux ou macOS, use `npm run local`. O comando cria a configuração se necessário, instala o backend, garante as duas contas fictícias abaixo e abre o servidor em [127.0.0.1:3000](http://127.0.0.1:3000). Use o mesmo comando nas próximas vezes.
+
+| Perfil | E-mail | Senha inicial |
+| --- | --- | --- |
+| Proprietário (owner) | `owner@demo.invalid` | `BRAVO_DEMO_OWNER_PASSWORD` |
+| Aluno | `aluno@demo.invalid` | `BRAVO_DEMO_ALUNO_PASSWORD` |
+
+O comando gera uma senha individual para cada conta e salva os valores no `.env.local` da raiz, que fica fora do Git. Abra esse arquivo para consultar as senhas. Ao iniciar o modo local, as contas de demonstração usam os valores desse arquivo, inclusive se você os tiver alterado.
+
+O modo local usa `instituto_bravo_demo` por padrão. Para escolher outro banco de demonstração, defina `DB_NAME` com um nome terminado em `_demo`. Se seu MySQL usa outra porta, usuário ou senha, ajuste `DB_PORT`, `DB_USER` ou `DB_PASS` na configuração local.
+
+### Inicialização manual
 
 1. Instale Node.js 22 e inicie o servidor MariaDB ou MySQL. O MySQL Workbench é um cliente de administração.
 2. Copie `Banco-TCC/backend/.env.example` para `.env.local` na raiz e ajuste `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASS`. Use `DB_CREATE=true` se o usuário tiver permissão para criar o banco. Para um banco já provisionado, use `DB_CREATE=false`.

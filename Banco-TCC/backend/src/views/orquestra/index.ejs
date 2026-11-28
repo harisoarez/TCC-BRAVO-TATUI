@@ -56,8 +56,8 @@
                 <span class="kpi-label">Regente Responsável</span>
                 
             </div>
-            <div class="kpi-valor" style="font-size: 18px;"><%= conteudo ? conteudo.maestro_nome : 'Maestro Gabriel Lima' %></div>
-            <div class="kpi-subtexto"><%= conteudo ? conteudo.maestro_cargo : 'O MAESTRO' %></div>
+            <div class="kpi-valor" style="font-size: 18px;"><%= conteudo ? conteudo.maestro_nome : '' %></div>
+            <div class="kpi-subtexto"><%= conteudo ? conteudo.maestro_cargo : '' %></div>
         </div>
     </section>
 
@@ -85,12 +85,12 @@
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">URL da Foto Hero (Palco / Concerto):</label>
-                <input type="text" name="imagem_hero" value="<%= conteudo ? conteudo.imagem_hero : '../images/orquestra/orquestra_hero.jpg' %>" required style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="imagem_hero" value="<%= conteudo ? conteudo.imagem_hero : '../images/orquestra/orquestra-imbt-principal.webp' %>" required style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Legenda da Foto Hero:</label>
-                <input type="text" name="legenda_hero" value="<%= conteudo ? conteudo.legenda_hero : 'Nossa Orquestra em concerto no teatro da cidade' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="legenda_hero" value="<%= conteudo ? conteudo.legenda_hero : 'Integrantes da Orquestra do Instituto Musical Bravo Tatuí' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 2;">
@@ -105,42 +105,42 @@
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Horário dos Ensaios:</label>
-                <input type="text" name="ensaios" value="<%= conteudo ? conteudo.ensaios : 'Sábados, das 14h às 17h' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="ensaios" value="<%= conteudo ? conteudo.ensaios : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Quem Pode Participar:</label>
-                <input type="text" name="participacao" value="<%= conteudo ? conteudo.participacao : 'Alunos e músicos da comunidade' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="participacao" value="<%= conteudo ? conteudo.participacao : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Status das Inscrições / Audições:</label>
-                <input type="text" name="inscricoes" value="<%= conteudo ? conteudo.inscricoes : 'Abertas no início de cada semestre' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="inscricoes" value="<%= conteudo ? conteudo.inscricoes : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Naipes / Instrumentos Aceitos:</label>
-                <input type="text" name="instrumentos" value="<%= conteudo ? conteudo.instrumentos : 'Cordas, Sopros e Percussão' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="instrumentos" value="<%= conteudo ? conteudo.instrumentos : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Nome do Maestro:</label>
-                <input type="text" name="maestro_nome" value="<%= conteudo ? conteudo.maestro_nome : 'Maestro Gabriel Lima' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="maestro_nome" value="<%= conteudo ? conteudo.maestro_nome : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Cargo / Subtítulo do Maestro:</label>
-                <input type="text" name="maestro_subtitulo" value="<%= conteudo ? (conteudo.maestro_subtitulo || 'Regente Titular & Diretor Musical') : 'Regente Titular & Diretor Musical' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="maestro_subtitulo" value="<%= conteudo ? (conteudo.maestro_subtitulo || '') : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Foto do Maestro (URL):</label>
-                <input type="text" name="maestro_foto" value="<%= conteudo ? conteudo.maestro_foto : '../images/orquestra/maestro.jpg' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="maestro_foto" value="<%= conteudo ? conteudo.maestro_foto : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 1;">
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 6px;">Link do Canal no YouTube:</label>
-                <input type="text" name="youtube_url" value="<%= conteudo ? conteudo.youtube_url : 'https://www.youtube.com/@bravo_tatui' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
+                <input type="text" name="youtube_url" value="<%= conteudo ? conteudo.youtube_url : '' %>" style="width: 100%; padding: 10px 14px; background: #0b0d17; border: 1px solid rgba(245, 214, 150, 0.25); border-radius: 8px; color: #FFF; font-size: 14px; box-sizing: border-box;">
             </div>
 
             <div style="grid-column: span 2;">
@@ -192,7 +192,7 @@
                             <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #cbd5e1; font-size: 13px;">
                                 <td style="padding: 10px 14px; width: 80px;">
                                     <div style="width: 70px; height: 42px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.3); background: #000;">
-                                        <img src="<%= v.thumbnail_url || '../images/orquestra/video1.jpg' %>" alt="<%= v.titulo %>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='../images/orquestra/video1.jpg';">
+                                        <img src="<%= v.thumbnail_url || '/images/orquestra/orquestra-imbt-principal.webp' %>" alt="<%= v.titulo %>" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='/images/orquestra/orquestra-imbt-principal.webp';">
                                     </div>
                                 </td>
                                 <td style="padding: 10px 14px; font-weight: 600; color: #FFF;">
@@ -247,7 +247,7 @@
         <form action="/paginas/orquestra/videos/criar" method="POST" style="display: flex; flex-direction: column; gap: 14px;">
             <div>
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px;">Título da Apresentação:</label>
-                <input type="text" name="titulo" placeholder="Ex: Concerto de Primavera - 2025" required style="width: 100%; padding: 10px; background: #0c0a07; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; color: #FFF; box-sizing: border-box;">
+                <input type="text" name="titulo" placeholder="Título da apresentação" required style="width: 100%; padding: 10px; background: #0c0a07; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; color: #FFF; box-sizing: border-box;">
             </div>
 
             <div>
@@ -257,7 +257,7 @@
 
             <div>
                 <label style="display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px;">URL da Miniatura (Thumbnail):</label>
-                <input type="text" name="thumbnail_url" placeholder="../images/orquestra/video1.jpg ou link da imagem" style="width: 100%; padding: 10px; background: #0c0a07; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; color: #FFF; box-sizing: border-box;">
+                <input type="text" name="thumbnail_url" placeholder="/images/orquestra/orquestra-imbt-principal.webp ou link da imagem" style="width: 100%; padding: 10px; background: #0c0a07; border: 1px solid rgba(212,175,55,0.3); border-radius: 6px; color: #FFF; box-sizing: border-box;">
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">

@@ -336,6 +336,43 @@ body {
     max-width: 86%;
 }
 
+.equipe-docente {
+    margin: 56px 0 36px;
+}
+
+.equipe-docente h2 {
+    color: #f5d696;
+    margin-bottom: 16px;
+}
+
+.equipe-docente-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+}
+
+.equipe-docente article {
+    background: #171411;
+    border: 1px solid rgba(245, 214, 150, 0.25);
+    border-radius: 12px;
+    padding: 20px;
+    color: #ede5d8;
+}
+
+.equipe-docente h3 {
+    color: #fff4dd;
+    margin-bottom: 8px;
+}
+
+.equipe-docente p {
+    line-height: 1.55;
+}
+
+.equipe-docente-especialidade {
+    color: #f5d696;
+    margin-bottom: 8px;
+}
+
 .card .imagem img[src*="clarinete" i] {
     max-height: 94%;
     transform: rotate(-18deg) scale(1.08);
@@ -617,7 +654,8 @@ body {
         transition-duration: 0.01ms !important;
     }
 }
-.titulo-instrumentos { text-align: center; margin: 1rem 0 1.5rem; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.titulo-instrumentos { text-align: center; margin: 1rem 0 .5rem; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.resumo-instrumentos { text-align: center; margin: 0 auto 1.5rem; max-width: 44rem; }
 
 .card, .card-orquestra-topo { text-decoration: none; color: inherit; }
 #estadoInstrumentos:not(:empty) { text-align: center; margin: 1rem 0; }
